@@ -1,0 +1,87 @@
+{
+  "meta": {
+    "title": "COH3 Wiki - mechaniki Company of Heroes 3 wyjaśnione",
+    "description": "Szczegółowe artykuły o mechanikach Company of Heroes 3: szybkostrzelność, szybkość ataku, celność, rozrzut, weterania i nie tylko.",
+    "keywords": [
+      "coh3 wiki",
+      "coh3 mechanics",
+      "company of heroes 3 guide",
+      "coh3 accuracy",
+      "coh3 veterancy"
+    ]
+  },
+  "title": "COH3 Wiki",
+  "home": "Wiki",
+  "siteHome": "Strona główna",
+  "browse": "Przeglądaj",
+  "overview": "Przegląd",
+  "onThisPage": "Na tej stronie",
+  "intro": "Szczegółowe wyjaśnienia, jak Company of Heroes 3 działa od środka. Jak bronie strzelają, trafiają i pudłują, jak osłona chroni twoje jednostki, jak jednostki zdobywają weteranię i nie tylko.",
+  "explorerHint": "Szukasz statystyk jednostek, grup bojowych, broni lub map? Wszystkie dane gry znajdziesz w Eksploratorze COH3.",
+  "explorerLink": "Otwórz Eksplorator",
+  "categories": "Kategorie",
+  "articleCount_one": "{{count}} artykuł",
+  "articleCount_few": "{{count}} artykuły",
+  "articleCount_many": "{{count}} artykułów",
+  "articleCount_other": "{{count}} artykułu",
+  "minutesRead": "{{count}} min czytania",
+  "part": "Część {{part}}",
+  "partOf": "Część {{part}} z {{total}}",
+  "series": "Seria",
+  "latest": "Zacznij czytać",
+  "by": "Autor",
+  "written": "Napisano",
+  "updated": "Zaktualizowano",
+  "patch": "Patch {{patch}}",
+  "previous": "Poprzedni",
+  "next": "Następny",
+  "allArticlesIn": "Wszystkie artykuły w kategorii {{category}}",
+  "feedback": "Znalazłeś błąd lub chcesz napisać artykuł? Daj nam znać na Discordzie lub GitHubie.",
+  "tipCount_one": "{{count}} wskazówka",
+  "tipCount_few": "{{count}} wskazówki",
+  "tipCount_many": "{{count}} wskazówek",
+  "tipCount_other": "{{count}} wskazówki",
+  "tipsUnavailable": "Nie udało się wczytać wskazówek dla tej strony. Spróbuj ponownie później.",
+  "categoryNames": {
+    "basics": {
+      "title": "Pierwsze kroki",
+      "description": "Podstawy Company of Heroes 3 i jak czytać liczby na kartach jednostek."
+    },
+    "tips": {
+      "title": "Wskazówki",
+      "description": "Wszystkie wskazówki z ekranów ładowania gry, posortowane według tematu: walka, pojazdy, saperzy, ekonomia i nie tylko."
+    },
+    "combat": {
+      "title": "Mechaniki walki",
+      "description": "Jak bronie naprawdę strzelają, trafiają i pudłują. Cykle strzału, szybkość ataku, celność, rozrzut, pociski i osłona."
+    },
+    "veterancy": {
+      "title": "Jednostki i weterania",
+      "description": "Jak jednostki zdobywają doświadczenie i co zmienia weterania."
+    },
+    "economy": {
+      "title": "Ekonomia i zasoby",
+      "description": "Siła robocza, amunicja, paliwo i jak działa dochód."
+    },
+    "multiplayer": {
+      "title": "Tryb wieloosobowy",
+      "description": "Gra przeciwko innym graczom: gry rankingowe, ligi i rangi, ELO oraz rankingi."
+    },
+    "site": {
+      "title": "Korzystanie z COH3 Stats",
+      "description": "Jak obliczane są liczby na tej stronie."
+    }
+  },
+  "groupNames": {
+    "cover": "Osłona",
+    "firing": "Strzelanie i szybkość ataku",
+    "accuracy": "Celność i rozrzut",
+    "territory": "Terytorium"
+  },
+  "seriesNames": {
+    "firing-cycles": "Szybkostrzelność i szybkość ataku w szczegółach",
+    "accuracy-scatter": "Celność i rozrzut wyjaśnione",
+    "cover": "Jak działa osłona",
+    "territory-capture": "Przejmowanie terytorium jak profesjonalista"
+  }
+}

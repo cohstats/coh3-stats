@@ -4,6 +4,7 @@ import WikiCategoryPage, { WikiCategoryPageProps } from "../../../screens/wiki/w
 import { getWikiNavigation } from "../../../src/wiki/get-wiki";
 import { WIKI_TIPS_CATEGORY } from "../../../src/wiki/tips/wiki-tips";
 import { getWikiTipCounts } from "../../../src/wiki/tips/get-wiki-tips";
+import { getWikiLabels, localizeWikiNavigation } from "../../../src/wiki/wiki-labels";
 
 // The content lives in the code, every page is built at build time.
 export const getStaticPaths: GetStaticPaths = async ({ locales = ["en"] }) => ({
@@ -23,10 +24,12 @@ export const getStaticProps: GetStaticProps<WikiCategoryPageProps> = async ({
     return { notFound: true };
   }
 
+  const translations = await serverSideTranslations(locale, ["common", "wiki"]);
+
   return {
     props: {
-      ...(await serverSideTranslations(locale, ["common", "wiki"])),
-      navigation,
+      ...translations,
+      navigation: localizeWikiNavigation(navigation, getWikiLabels(translations, locale)),
       categorySlug,
       // The tip pages show how many tips they list instead of the reading time.
       tipCounts: categorySlug === WIKI_TIPS_CATEGORY ? await getWikiTipCounts(locale) : null,
