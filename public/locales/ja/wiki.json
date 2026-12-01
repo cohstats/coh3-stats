@@ -1,0 +1,81 @@
+{
+  "meta": {
+    "title": "COH3 Wiki - Company of Heroes 3 のゲームメカニクス解説",
+    "description": "Company of Heroes 3 のゲームメカニクスに関する詳しい記事：射撃速度、攻撃速度、命中率、散布、ベテランシーなど。",
+    "keywords": [
+      "coh3 wiki",
+      "coh3 mechanics",
+      "company of heroes 3 guide",
+      "coh3 accuracy",
+      "coh3 veterancy"
+    ]
+  },
+  "title": "COH3 Wiki",
+  "home": "Wiki",
+  "siteHome": "ホーム",
+  "browse": "一覧",
+  "overview": "概要",
+  "onThisPage": "このページの内容",
+  "intro": "Company of Heroes 3 の内部の仕組みを詳しく解説します。武器がどのように射撃・命中・外れるのか、遮蔽物がどのようにユニットを守るのか、ユニットがどのようにベテランシーを獲得するのかなど。",
+  "explorerHint": "ユニットのステータス、バトルグループ、武器、マップをお探しですか？ゲームデータはすべて COH3 エクスプローラーにあります。",
+  "explorerLink": "エクスプローラーを開く",
+  "categories": "カテゴリー",
+  "articleCount_other": "{{count}} 件の記事",
+  "minutesRead": "{{count}} 分で読めます",
+  "part": "パート {{part}}",
+  "partOf": "パート {{part}} / {{total}}",
+  "series": "シリーズ",
+  "latest": "読み始める",
+  "by": "著者",
+  "written": "作成",
+  "updated": "更新",
+  "patch": "パッチ {{patch}}",
+  "previous": "前へ",
+  "next": "次へ",
+  "allArticlesIn": "{{category}} のすべての記事",
+  "feedback": "間違いを見つけた、または記事を書きたいですか？ Discord または GitHub でお知らせください。",
+  "tipCount_other": "{{count}} 件のヒント",
+  "tipsUnavailable": "このページのヒントを読み込めませんでした。後でもう一度お試しください。",
+  "categoryNames": {
+    "basics": {
+      "title": "はじめに",
+      "description": "Company of Heroes 3 の基本と、ユニットカードの数値の読み方。"
+    },
+    "tips": {
+      "title": "ゲームのヒント",
+      "description": "ゲームのロード画面に表示されるすべてのヒントをトピック別に整理：戦闘、車両、工兵、経済など。"
+    },
+    "combat": {
+      "title": "戦闘メカニクス",
+      "description": "武器が実際にどのように射撃・命中・外れるのか。射撃サイクル、攻撃速度、命中率、散布、弾道、遮蔽物。"
+    },
+    "veterancy": {
+      "title": "ユニットとベテランシー",
+      "description": "ユニットが経験値を獲得する方法と、ベテランシーで何が変わるのか。"
+    },
+    "economy": {
+      "title": "経済と資源",
+      "description": "人的資源、弾薬、燃料、そして収入の仕組み。"
+    },
+    "multiplayer": {
+      "title": "マルチプレイ",
+      "description": "他のプレイヤーとの対戦：ランクマッチ、リーグとティア、ELO、リーダーボード。"
+    },
+    "site": {
+      "title": "COH3 Stats の使い方",
+      "description": "このサイトの数値がどのように計算されているか。"
+    }
+  },
+  "groupNames": {
+    "cover": "遮蔽物",
+    "firing": "射撃と攻撃速度",
+    "accuracy": "命中率と散布",
+    "territory": "領域"
+  },
+  "seriesNames": {
+    "firing-cycles": "射撃速度と攻撃速度の徹底解説",
+    "accuracy-scatter": "命中率と散布の解説",
+    "cover": "遮蔽物の仕組み",
+    "territory-capture": "プロのように領域を占領する"
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "meta": {
+    "title": "COH3 维基 - 《英雄连3》游戏机制详解",
+    "description": "关于《英雄连3》游戏机制的深度文章：射速、攻击速度、命中率、散布、老兵等级等。",
+    "keywords": [
+      "coh3 wiki",
+      "coh3 mechanics",
+      "company of heroes 3 guide",
+      "coh3 accuracy",
+      "coh3 veterancy"
+    ]
+  },
+  "title": "COH3 维基",
+  "home": "维基",
+  "siteHome": "首页",
+  "browse": "浏览",
+  "overview": "概览",
+  "onThisPage": "本页内容",
+  "intro": "深入讲解《英雄连3》的底层运作方式。武器如何开火、命中和未命中，掩体如何保护你的单位，单位如何获得老兵等级等等。",
+  "explorerHint": "在找单位数据、战斗群、武器或地图？所有游戏数据都在 COH3 浏览器中。",
+  "explorerLink": "打开浏览器",
+  "categories": "分类",
+  "articleCount_other": "{{count}} 篇文章",
+  "minutesRead": "阅读约 {{count}} 分钟",
+  "part": "第 {{part}} 部分",
+  "partOf": "第 {{part}} 部分，共 {{total}} 部分",
+  "series": "系列",
+  "latest": "开始阅读",
+  "by": "作者",
+  "written": "撰写于",
+  "updated": "更新于",
+  "patch": "补丁 {{patch}}",
+  "previous": "上一篇",
+  "next": "下一篇",
+  "allArticlesIn": "{{category}} 中的所有文章",
+  "feedback": "发现错误或想写文章？请在 Discord 或 GitHub 上告诉我们。",
+  "tipCount_other": "{{count}} 条提示",
+  "tipsUnavailable": "无法加载此页面的提示，请稍后再试。",
+  "categoryNames": {
+    "basics": {
+      "title": "入门",
+      "description": "《英雄连3》的基础知识以及如何阅读单位卡片上的数值。"
+    },
+    "tips": {
+      "title": "游戏提示",
+      "description": "游戏加载画面中的所有提示，按主题分类：战斗、载具、工兵、经济等。"
+    },
+    "combat": {
+      "title": "战斗机制",
+      "description": "武器实际上如何开火、命中和未命中。射击循环、攻击速度、命中率、散布、弹道和掩体。"
+    },
+    "veterancy": {
+      "title": "单位与老兵等级",
+      "description": "单位如何获得经验以及老兵等级带来的变化。"
+    },
+    "economy": {
+      "title": "经济与资源",
+      "description": "人力、弹药、燃料以及收入的运作方式。"
+    },
+    "multiplayer": {
+      "title": "多人游戏",
+      "description": "与其他玩家对战：排位赛、联赛与段位、ELO 和排行榜。"
+    },
+    "site": {
+      "title": "使用 COH3 Stats",
+      "description": "本网站上的数值是如何计算的。"
+    }
+  },
+  "groupNames": {
+    "cover": "掩体",
+    "firing": "射击与攻击速度",
+    "accuracy": "命中率与散布",
+    "territory": "领地"
+  },
+  "seriesNames": {
+    "firing-cycles": "射速与攻击速度深度解析",
+    "accuracy-scatter": "命中率与散布详解",
+    "cover": "掩体如何运作",
+    "territory-capture": "像高手一样占领领地"
+  }
+}

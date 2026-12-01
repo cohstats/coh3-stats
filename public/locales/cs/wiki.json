@@ -1,0 +1,87 @@
+{
+  "meta": {
+    "title": "COH3 Wiki - Herní mechaniky Company of Heroes 3 vysvětlené",
+    "description": "Podrobné články o herních mechanikách Company of Heroes 3: kadence palby, rychlost útoku, přesnost, rozptyl, veteránství a další.",
+    "keywords": [
+      "coh3 wiki",
+      "coh3 mechanics",
+      "company of heroes 3 guide",
+      "coh3 accuracy",
+      "coh3 veterancy"
+    ]
+  },
+  "title": "COH3 Wiki",
+  "home": "Wiki",
+  "siteHome": "Domů",
+  "browse": "Procházet",
+  "overview": "Přehled",
+  "onThisPage": "Na této stránce",
+  "intro": "Podrobná vysvětlení, jak Company of Heroes 3 funguje pod kapotou. Jak zbraně střílí, zasahují a minou, jak kryt chrání vaše jednotky, jak jednotky získávají veteránství a další.",
+  "explorerHint": "Hledáte statistiky jednotek, bojové skupiny, zbraně nebo mapy? Všechna herní data najdete v COH3 Průzkumníku.",
+  "explorerLink": "Otevřít Průzkumníka",
+  "categories": "Kategorie",
+  "articleCount_one": "{{count}} článek",
+  "articleCount_few": "{{count}} články",
+  "articleCount_many": "{{count}} článku",
+  "articleCount_other": "{{count}} článků",
+  "minutesRead": "{{count}} min čtení",
+  "part": "Část {{part}}",
+  "partOf": "Část {{part}} z {{total}}",
+  "series": "Série",
+  "latest": "Začít číst",
+  "by": "Autor",
+  "written": "Napsáno",
+  "updated": "Aktualizováno",
+  "patch": "Patch {{patch}}",
+  "previous": "Předchozí",
+  "next": "Další",
+  "allArticlesIn": "Všechny články v kategorii {{category}}",
+  "feedback": "Našli jste chybu nebo chcete napsat článek? Dejte nám vědět na Discordu nebo GitHubu.",
+  "tipCount_one": "{{count}} tip",
+  "tipCount_few": "{{count}} tipy",
+  "tipCount_many": "{{count}} tipu",
+  "tipCount_other": "{{count}} tipů",
+  "tipsUnavailable": "Tipy pro tuto stránku se nepodařilo načíst. Zkuste to prosím později.",
+  "categoryNames": {
+    "basics": {
+      "title": "Začínáme",
+      "description": "Základy Company of Heroes 3 a jak číst čísla na kartách jednotek."
+    },
+    "tips": {
+      "title": "Herní tipy",
+      "description": "Všechny tipy z načítacích obrazovek hry seřazené podle témat: boj, vozidla, ženisté, ekonomika a další."
+    },
+    "combat": {
+      "title": "Bojové mechaniky",
+      "description": "Jak zbraně doopravdy střílí, zasahují a minou. Palebné cykly, rychlost útoku, přesnost, rozptyl, projektily a kryt."
+    },
+    "veterancy": {
+      "title": "Jednotky a veteránství",
+      "description": "Jak jednotky získávají zkušenosti a co mění veteránství."
+    },
+    "economy": {
+      "title": "Ekonomika a suroviny",
+      "description": "Lidská síla, munice, palivo a jak funguje příjem."
+    },
+    "multiplayer": {
+      "title": "Multiplayer",
+      "description": "Hra proti ostatním hráčům: hodnocené hry, ligy a úrovně, ELO a žebříčky."
+    },
+    "site": {
+      "title": "Jak používat COH3 Stats",
+      "description": "Jak se počítají čísla na tomto webu."
+    }
+  },
+  "groupNames": {
+    "cover": "Kryt",
+    "firing": "Palba a rychlost útoku",
+    "accuracy": "Přesnost a rozptyl",
+    "territory": "Území"
+  },
+  "seriesNames": {
+    "firing-cycles": "Kadence palby a rychlost útoku do hloubky",
+    "accuracy-scatter": "Přesnost a rozptyl vysvětlené",
+    "cover": "Jak funguje kryt",
+    "territory-capture": "Obsazování území jako profík"
+  }
+}

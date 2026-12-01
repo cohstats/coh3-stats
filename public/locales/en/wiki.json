@@ -37,5 +37,47 @@
   "feedback": "Found a mistake or want to write an article? Let us know on Discord or GitHub.",
   "tipCount_one": "{{count}} tip",
   "tipCount_other": "{{count}} tips",
-  "tipsUnavailable": "The tips couldn't be loaded for this page. Please try again later."
+  "tipsUnavailable": "The tips couldn't be loaded for this page. Please try again later.",
+  "categoryNames": {
+    "basics": {
+      "title": "Getting Started",
+      "description": "The basics of Company of Heroes 3 and how to read the numbers on unit cards."
+    },
+    "tips": {
+      "title": "Game Tips",
+      "description": "Every tip from the loading screens of the game, sorted by topic: combat, vehicles, engineers, economy and more."
+    },
+    "combat": {
+      "title": "Combat Mechanics",
+      "description": "How weapons actually fire, hit and miss. Firing cycles, attack speed, accuracy, scatter, projectiles and cover."
+    },
+    "veterancy": {
+      "title": "Units & Veterancy",
+      "description": "How units gain experience and what veterancy changes."
+    },
+    "economy": {
+      "title": "Economy & Resources",
+      "description": "Manpower, munitions, fuel and how income works."
+    },
+    "multiplayer": {
+      "title": "Multiplayer",
+      "description": "Playing against other players: ranked play, leagues and tiers, ELO and the leaderboards."
+    },
+    "site": {
+      "title": "Using COH3 Stats",
+      "description": "How the numbers on this site are calculated."
+    }
+  },
+  "groupNames": {
+    "cover": "Cover",
+    "firing": "Firing & Attack Speed",
+    "accuracy": "Accuracy & Scatter",
+    "territory": "Territory"
+  },
+  "seriesNames": {
+    "firing-cycles": "Rate of fire & attack speed deep dive",
+    "accuracy-scatter": "Accuracy & scatter explained",
+    "cover": "How cover works",
+    "territory-capture": "Capturing territory like a pro"
+  }
 }

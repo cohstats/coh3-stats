@@ -1,0 +1,81 @@
+{
+  "meta": {
+    "title": "COH3 위키 - Company of Heroes 3 게임 메커니즘 설명",
+    "description": "Company of Heroes 3 게임 메커니즘에 대한 심층 기사: 연사 속도, 공격 속도, 명중률, 탄 퍼짐, 숙련도 등.",
+    "keywords": [
+      "coh3 wiki",
+      "coh3 mechanics",
+      "company of heroes 3 guide",
+      "coh3 accuracy",
+      "coh3 veterancy"
+    ]
+  },
+  "title": "COH3 위키",
+  "home": "위키",
+  "siteHome": "홈",
+  "browse": "둘러보기",
+  "overview": "개요",
+  "onThisPage": "이 페이지의 내용",
+  "intro": "Company of Heroes 3가 내부적으로 어떻게 작동하는지에 대한 심층 설명. 무기가 어떻게 발사하고 명중하고 빗나가는지, 엄폐가 유닛을 어떻게 보호하는지, 유닛이 어떻게 숙련도를 얻는지 등.",
+  "explorerHint": "유닛 능력치, 전투단, 무기 또는 맵을 찾고 계신가요? 모든 게임 데이터는 COH3 탐색기에 있습니다.",
+  "explorerLink": "탐색기 열기",
+  "categories": "카테고리",
+  "articleCount_other": "기사 {{count}}개",
+  "minutesRead": "{{count}}분 분량",
+  "part": "{{part}}부",
+  "partOf": "{{total}}부 중 {{part}}부",
+  "series": "시리즈",
+  "latest": "읽기 시작",
+  "by": "작성자",
+  "written": "작성일",
+  "updated": "수정일",
+  "patch": "패치 {{patch}}",
+  "previous": "이전",
+  "next": "다음",
+  "allArticlesIn": "{{category}}의 모든 기사",
+  "feedback": "오류를 발견했거나 기사를 쓰고 싶으신가요? Discord 또는 GitHub로 알려주세요.",
+  "tipCount_other": "팁 {{count}}개",
+  "tipsUnavailable": "이 페이지의 팁을 불러올 수 없습니다. 나중에 다시 시도해 주세요.",
+  "categoryNames": {
+    "basics": {
+      "title": "시작하기",
+      "description": "Company of Heroes 3의 기본과 유닛 카드의 숫자를 읽는 방법."
+    },
+    "tips": {
+      "title": "게임 팁",
+      "description": "게임 로딩 화면의 모든 팁을 주제별로 정리: 전투, 차량, 공병, 경제 등."
+    },
+    "combat": {
+      "title": "전투 메커니즘",
+      "description": "무기가 실제로 어떻게 발사하고 명중하고 빗나가는지. 사격 주기, 공격 속도, 명중률, 탄 퍼짐, 투사체, 엄폐."
+    },
+    "veterancy": {
+      "title": "유닛과 숙련도",
+      "description": "유닛이 경험치를 얻는 방법과 숙련도가 바꾸는 것."
+    },
+    "economy": {
+      "title": "경제와 자원",
+      "description": "인력, 군수품, 연료 그리고 수입의 작동 방식."
+    },
+    "multiplayer": {
+      "title": "멀티플레이",
+      "description": "다른 플레이어와의 대전: 랭크 게임, 리그와 티어, ELO, 리더보드."
+    },
+    "site": {
+      "title": "COH3 Stats 사용법",
+      "description": "이 사이트의 숫자가 계산되는 방법."
+    }
+  },
+  "groupNames": {
+    "cover": "엄폐",
+    "firing": "사격과 공격 속도",
+    "accuracy": "명중률과 탄 퍼짐",
+    "territory": "영토"
+  },
+  "seriesNames": {
+    "firing-cycles": "연사 속도와 공격 속도 심층 분석",
+    "accuracy-scatter": "명중률과 탄 퍼짐 설명",
+    "cover": "엄폐의 작동 방식",
+    "territory-capture": "프로처럼 영토 점령하기"
+  }
+}
