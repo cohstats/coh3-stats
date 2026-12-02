@@ -1,0 +1,163 @@
+import { useEffect, useRef, useState } from "react";
+import Head from "next/head";
+import { useRouter } from "next/router";
+import { generateNextSeo } from "next-seo/pages";
+import { serverSideTranslations } from "next-i18next/pages/serverSideTranslations";
+import { Alert, Button, Container, Loader, Stack, Text, Title } from "@mantine/core";
+import * as Sentry from "@sentry/nextjs";
+import { useAuth } from "../src/auth/useAuth";
+import { getAuthState, setSession } from "../src/auth/auth-store";
+import { LOGIN_PAGE_PATH, pickOpenIdParams } from "../src/auth/steam-openid";
+import { getPlayerCardRoute } from "../src/routes";
+
+/**
+ * Hidden Steam login page (not linked anywhere, English only).
+ * See docs/specs/steam-login.md section 3.
+ */
+
+type LoginError = { kind: "profile-not-found"; message: string } | { kind: "failed" };
+
+const PROFILE_NOT_FOUND_FALLBACK =
+  "We could not find a Company of Heroes 3 profile for this Steam account. Play at least one match and try again.";
+
+class LoginServerError extends Error {
+  constructor(status: number, code?: string) {
+    super(`Login failed with status ${status}${code ? ` (${code})` : ""}`);
+    this.name = "LoginServerError";
+  }
+}
+
+const LoginPage = () => {
+  const router = useRouter();
+  const { status, user, login } = useAuth();
+  const [completing, setCompleting] = useState(false);
+  const [error, setError] = useState<LoginError | null>(null);
+  const loginStarted = useRef(false);
+
+  const openIdParams = router.isReady ? pickOpenIdParams(router.query) : {};
+  const hasParams = Object.keys(openIdParams).length > 0;
+
+  // Steam redirected back with openid.* params → finish the login
+  useEffect(() => {
+    if (!router.isReady || !hasParams || loginStarted.current) return;
+    loginStarted.current = true;
+    setCompleting(true);
+
+    const completeLogin = async () => {
+      try {
+        const response = await fetch("/api/auth/login", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(openIdParams),
+        });
+
+        let data: any = null;
+        try {
+          data = await response.json();
+        } catch {
+          data = null;
+        }
+
+        if (response.ok && data?.accessToken && setSession(data.accessToken, data.expiresIn)) {
+          const { user: loggedInUser } = getAuthState();
+          if (loggedInUser) {
+            // Replacing drops the openid params from the URL and the history
+            await router.replace(getPlayerCardRoute(loggedInUser.profileID));
+            return;
+          }
+        }
+
+        if (response.status === 403 && data?.code === "PROFILE_NOT_FOUND") {
+          setError({
+            kind: "profile-not-found",
+            message: data?.message || PROFILE_NOT_FOUND_FALLBACK,
+          });
+        } else {
+          if (response.status >= 500) {
+            Sentry.captureException(new LoginServerError(response.status, data?.code));
+          }
+          setError({ kind: "failed" });
+        }
+      } catch {
+        // Network failure, not reported
+        setError({ kind: "failed" });
+      }
+
+      setCompleting(false);
+      // Remove the one-time openid params so a reload does not resend them
+      router.replace(LOGIN_PAGE_PATH, undefined, { shallow: true });
+    };
+
+    completeLogin();
+  }, [router.isReady, hasParams]);
+
+  // Already logged in (hint cookie + successful refresh) → straight to the player card
+  useEffect(() => {
+    if (hasParams || loginStarted.current || status !== "authenticated" || !user) return;
+    router.replace(getPlayerCardRoute(user.profileID));
+  }, [status, user, hasParams]);
+
+  const showLoader =
+    !router.isReady ||
+    completing ||
+    (hasParams && !error) ||
+    (!error && status !== "unauthenticated");
+
+  let content: React.ReactNode;
+  if (error?.kind === "profile-not-found") {
+    content = (
+      <Alert color="yellow" title="No Company of Heroes 3 profile found">
+        <Text size="sm">{error.message}</Text>
+      </Alert>
+    );
+  } else if (error?.kind === "failed") {
+    content = (
+      <>
+        <Alert color="red" title="Login failed">
+          <Text size="sm">Something went wrong while logging in with Steam.</Text>
+        </Alert>
+        <Button onClick={login}>Try again</Button>
+      </>
+    );
+  } else if (showLoader) {
+    content = <Loader />;
+  } else {
+    content = (
+      <>
+        <Text>Log in with your Steam account.</Text>
+        <Button size="md" onClick={login}>
+          Sign in through Steam
+        </Button>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <Head>
+        {generateNextSeo({
+          title: "Login - COH3 Stats",
+          description: "Log in to COH3 Stats with your Steam account.",
+        })}
+      </Head>
+      <Container size="xs" py="xl">
+        <Stack align="center" gap="md">
+          <Title order={1}>Login</Title>
+          {content}
+        </Stack>
+      </Container>
+    </>
+  );
+};
+
+export const getStaticProps = async ({ locale = "en" }) => {
+  return {
+    props: {
+      // The page itself is English only, "common" is needed by the header and footer
+      ...(await serverSideTranslations(locale, ["common"])),
+    },
+  };
+};
+
+export default LoginPage;
