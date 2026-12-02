@@ -32,6 +32,7 @@ import { getCookie } from "../src/utils";
 import { generateDefaultSeo } from "next-seo/pages";
 import defaultSEO from "../next-seo.config";
 import { getOpenGraphLocale } from "../src/seo-utils";
+import { AuthProvider } from "../src/auth/AuthProvider";
 
 // Keep the Mantine 8.x look after the 9.x upgrade (default radius was "sm" in 8.x)
 const theme = createTheme({
@@ -175,8 +176,10 @@ function App(props: AppProps) {
         cssVariablesResolver={v8CssVariablesResolver}
       >
         {/*<Notifications />*/}
-        {layoutContent && contentWithLayout}
-        {!layoutContent && contentWithoutLayout}
+        <AuthProvider>
+          {layoutContent && contentWithLayout}
+          {!layoutContent && contentWithoutLayout}
+        </AuthProvider>
       </MantineProvider>
 
       {/*<ColorSchemeProvider colorScheme={colorScheme} toggleColorScheme={toggleColorScheme}>*/}
