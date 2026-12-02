@@ -40,13 +40,17 @@ export const authFetch = async (
   input: RequestInfo | URL,
   init?: RequestInit,
 ): Promise<Response> => {
+  const isRequest = typeof Request !== "undefined" && input instanceof Request;
+
   const send = (accessToken: string) => {
-    const baseHeaders =
-      init?.headers ??
-      (typeof Request !== "undefined" && input instanceof Request ? input.headers : undefined);
+    const baseHeaders = init?.headers ?? (isRequest ? (input as Request).headers : undefined);
     const headers = new Headers(baseHeaders);
     headers.set("Authorization", `Bearer ${accessToken}`);
-    return fetch(input, { ...init, headers });
+    // A Request body can be read only once, send a clone so the retry still has it.
+    // (A one-shot ReadableStream in init.body is not replayable either; callers should not
+    // pass one.)
+    const replayableInput = isRequest ? (input as Request).clone() : input;
+    return fetch(replayableInput, { ...init, headers });
   };
 
   const accessToken = await getValidAccessToken();

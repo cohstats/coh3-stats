@@ -6,7 +6,7 @@ import { serverSideTranslations } from "next-i18next/pages/serverSideTranslation
 import { Alert, Button, Container, Loader, Stack, Text, Title } from "@mantine/core";
 import * as Sentry from "@sentry/nextjs";
 import { useAuth } from "../src/auth/useAuth";
-import { getAuthState, setSession } from "../src/auth/auth-store";
+import { getAuthState, loginWithOpenId } from "../src/auth/auth-store";
 import { LOGIN_PAGE_PATH, pickOpenIdParams } from "../src/auth/steam-openid";
 import { getPlayerCardRoute } from "../src/routes";
 
@@ -37,6 +37,16 @@ const LoginPage = () => {
   const openIdParams = router.isReady ? pickOpenIdParams(router.query) : {};
   const hasParams = Object.keys(openIdParams).length > 0;
 
+  // False once this page instance is gone, so a late answer doesn't redirect the user away
+  // from wherever they navigated meanwhile
+  const isActive = useRef(false);
+  useEffect(() => {
+    isActive.current = true;
+    return () => {
+      isActive.current = false;
+    };
+  }, []);
+
   // Steam redirected back with openid.* params → finish the login
   useEffect(() => {
     if (!router.isReady || !hasParams || loginStarted.current) return;
@@ -45,42 +55,31 @@ const LoginPage = () => {
 
     const completeLogin = async () => {
       try {
-        const response = await fetch("/api/auth/login", {
-          method: "POST",
-          credentials: "same-origin",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(openIdParams),
-        });
+        const { ok, status: responseStatus, data } = await loginWithOpenId(openIdParams);
+        if (!isActive.current) return;
 
-        let data: any = null;
-        try {
-          data = await response.json();
-        } catch {
-          data = null;
+        const loggedInUser = ok ? getAuthState().user : null;
+        if (loggedInUser) {
+          // Replacing drops the openid params from the URL and the history. The loader stays
+          // until the navigation is done.
+          await router.replace(getPlayerCardRoute(loggedInUser.profileID));
+          return;
         }
 
-        if (response.ok && data?.accessToken && setSession(data.accessToken, data.expiresIn)) {
-          const { user: loggedInUser } = getAuthState();
-          if (loggedInUser) {
-            // Replacing drops the openid params from the URL and the history
-            await router.replace(getPlayerCardRoute(loggedInUser.profileID));
-            return;
-          }
-        }
-
-        if (response.status === 403 && data?.code === "PROFILE_NOT_FOUND") {
+        if (responseStatus === 403 && data?.code === "PROFILE_NOT_FOUND") {
           setError({
             kind: "profile-not-found",
             message: data?.message || PROFILE_NOT_FOUND_FALLBACK,
           });
         } else {
-          if (response.status >= 500) {
-            Sentry.captureException(new LoginServerError(response.status, data?.code));
+          if (responseStatus >= 500) {
+            Sentry.captureException(new LoginServerError(responseStatus, data?.code));
           }
           setError({ kind: "failed" });
         }
       } catch {
         // Network failure, not reported
+        if (!isActive.current) return;
         setError({ kind: "failed" });
       }
 

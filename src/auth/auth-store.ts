@@ -38,6 +38,7 @@ export class AuthRequiredError extends Error {
 
 export const REFRESH_ENDPOINT = "/api/auth/refresh";
 export const LOGOUT_ENDPOINT = "/api/auth/logout";
+export const LOGIN_ENDPOINT = "/api/auth/login";
 
 export const INITIAL_AUTH_STATE: AuthState = {
   status: "loading",
@@ -65,9 +66,14 @@ export const subscribeAuth = (listener: () => void): (() => void) => {
 };
 
 /**
- * Stores a new Access Token. Returns false (and changes nothing) if the token can't be decoded.
+ * Bumped by every login and logout (not by a refresh's own write). A refresh that started
+ * before the session changed must not overwrite or clear the newer session.
  */
-export const setSession = (accessToken: string, expiresInSeconds?: number): boolean => {
+let generation = 0;
+/** Callback login in flight, a refresh started meanwhile waits for it (it needs the new cookie) */
+let loginPromise: Promise<unknown> | null = null;
+
+const applySession = (accessToken: string, expiresInSeconds?: number): boolean => {
   const claims = decodeAccessToken(accessToken);
   if (!claims) return false;
 
@@ -89,15 +95,30 @@ export const setSession = (accessToken: string, expiresInSeconds?: number): bool
   return true;
 };
 
-/** Forgets the Access Token and the hint cookie, status becomes `unauthenticated`. */
-export const clearSession = (): void => {
-  clearHintCookieClient();
+const resetState = () => {
   setState({ status: "unauthenticated", user: null, accessToken: null, expiresAt: null });
+};
+
+/**
+ * Stores the Access Token of a new Session (login). Returns false (and changes nothing) if the
+ * token can't be decoded.
+ */
+export const setSession = (accessToken: string, expiresInSeconds?: number): boolean => {
+  if (!applySession(accessToken, expiresInSeconds)) return false;
+  generation++;
+  return true;
+};
+
+/** Forgets the Access Token and the hint cookie (logout), status becomes `unauthenticated`. */
+export const clearSession = (): void => {
+  generation++;
+  clearHintCookieClient();
+  resetState();
 };
 
 /** Marks the visitor as anonymous without touching cookies (used when there is no hint cookie). */
 export const setUnauthenticated = (): void => {
-  setState({ status: "unauthenticated", user: null, accessToken: null, expiresAt: null });
+  resetState();
 };
 
 const readJson = async (response: Response): Promise<any> => {
@@ -108,19 +129,36 @@ const readJson = async (response: Response): Promise<any> => {
   }
 };
 
+/** Result of a refresh that lost a race with a login or logout: use whatever is current now */
+const currentTokenOrThrow = (): string => {
+  const { status, accessToken } = getAuthState();
+  if (status === "authenticated" && accessToken) return accessToken;
+  throw new AuthRequiredError("SESSION_CHANGED");
+};
+
 const doRefresh = async (): Promise<string> => {
+  if (loginPromise) {
+    await loginPromise.catch(() => undefined);
+  }
+
+  const startGeneration = generation;
   const response = await fetch(REFRESH_ENDPOINT, {
     method: "POST",
     credentials: "same-origin",
   });
   const data = await readJson(response);
 
+  if (generation !== startGeneration) {
+    return currentTokenOrThrow();
+  }
+
   if (response.status === 401) {
-    clearSession();
+    clearHintCookieClient();
+    resetState();
     throw new AuthRequiredError(data?.code);
   }
 
-  if (!response.ok || !data?.accessToken || !setSession(data.accessToken, data.expiresIn)) {
+  if (!response.ok || !data?.accessToken || !applySession(data.accessToken, data.expiresIn)) {
     throw new Error(`Access token refresh failed with status ${response.status}`);
   }
 
@@ -141,8 +179,54 @@ export const refreshAccessToken = (): Promise<string> => {
   return refreshPromise;
 };
 
+export interface LoginResult {
+  /** true when the Session is stored and the state is `authenticated` */
+  ok: boolean;
+  status: number;
+  data: any;
+}
+
+/**
+ * Finishes the Steam login: POSTs the openid.* params to /api/auth/login and stores the new
+ * Session. Waits for a refresh already in flight first, so its answer (which may clear the
+ * cookies) can't land after the login. Rejects only on network errors.
+ */
+export const loginWithOpenId = (openIdParams: Record<string, string>): Promise<LoginResult> => {
+  const pendingRefresh = refreshPromise;
+
+  const run = async (): Promise<LoginResult> => {
+    if (pendingRefresh) {
+      await pendingRefresh.catch(() => undefined);
+    }
+
+    const response = await fetch(LOGIN_ENDPOINT, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(openIdParams),
+    });
+    const data = await readJson(response);
+    const ok =
+      response.ok &&
+      typeof data?.accessToken === "string" &&
+      setSession(data.accessToken, data.expiresIn);
+
+    return { ok, status: response.status, data };
+  };
+
+  const promise = run();
+  loginPromise = promise;
+  const clear = () => {
+    if (loginPromise === promise) loginPromise = null;
+  };
+  promise.then(clear, clear);
+  return promise;
+};
+
 /** Test helper: restores the initial state. */
 export const resetAuthStore = (): void => {
   refreshPromise = null;
+  loginPromise = null;
+  generation = 0;
   setState(INITIAL_AUTH_STATE);
 };
