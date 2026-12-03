@@ -40,7 +40,7 @@ const getIroncladTournamentApiToken = (): string | null => {
 };
 
 // This controls the default patch selector in the stats page // this needs to be key statsPatchSelector object
-const defaultStatsPatchSelector = "3.0.3";
+const defaultStatsPatchSelector = "3.0.5";
 
 // This controls the patch selector in the stats page
 const statsPatchSelector: Record<
@@ -53,11 +53,11 @@ const statsPatchSelector: Record<
     group: string;
   }
 > = {
-  "3.0.3": {
+  "3.0.5": {
     from: "2026-11-25",
     to: "now",
-    value: "3.0.3",
-    label: "3.0.3",
+    value: "3.0.5",
+    label: "3.0.3 - 3.0.5",
     group: "3.x",
   },
   "3.0.2": {
@@ -273,11 +273,15 @@ const statsPatchSelector: Record<
 };
 
 // Latest patch needs to be a key to patches object
-const latestPatch = "3.0.3";
+const latestPatch = "3.0.5";
 
 // Get patchTimeSeconds here https://www.unixtimestamp.com/
 const patches: Record<string, { dataTag: string; dataTime: string; patchTimeSeconds?: number }> =
   {
+    "3.0.5": {
+      dataTag: "v3.0.5-1",
+      dataTime: "03/Dec/2026",
+    },
     "3.0.3": {
       dataTag: "v3.0.3-2",
       dataTime: "26/Nov/2026",
