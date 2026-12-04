@@ -1,0 +1,104 @@
+import React from "react";
+import "@testing-library/jest-dom";
+import { waitFor } from "@testing-library/react";
+import { resetAuthStore, setSession, setUnauthenticated } from "../../src/auth/auth-store";
+import { RETURN_PATH_STORAGE_KEY } from "../../src/auth/return-path";
+import LoginPage from "../../pages/login";
+import { jsonResponse, makeValidAccessToken } from "../test-assets/auth-helpers";
+import { installBrowserMocks, renderWithProviders } from "../test-assets/settings-helpers";
+
+const mockRouter = {
+  isReady: true,
+  pathname: "/login",
+  asPath: "/login",
+  query: {} as Record<string, string>,
+  replace: jest.fn(),
+  push: jest.fn(),
+};
+
+jest.mock("next/router", () => ({
+  useRouter: () => mockRouter,
+}));
+
+jest.mock("next-i18next/pages/serverSideTranslations", () => ({
+  serverSideTranslations: jest.fn().mockResolvedValue({}),
+}));
+
+jest.mock("@sentry/nextjs", () => ({ captureException: jest.fn() }));
+
+const OPENID_QUERY = {
+  "openid.mode": "id_res",
+  "openid.claimed_id": "https://steamcommunity.com/openid/id/76561198000000000",
+  "openid.sig": "sig",
+};
+
+const PLAYER_CARD = "/players/12345";
+
+const storePath = (value: string) =>
+  window.sessionStorage.setItem(RETURN_PATH_STORAGE_KEY, value);
+
+beforeAll(() => {
+  installBrowserMocks();
+});
+
+beforeEach(() => {
+  resetAuthStore();
+  window.sessionStorage.clear();
+  mockRouter.replace.mockReset().mockResolvedValue(true);
+  mockRouter.query = {};
+  global.fetch = jest.fn(async (input: RequestInfo | URL) => {
+    if (String(input) === "/api/auth/login") {
+      return jsonResponse(200, { accessToken: makeValidAccessToken(), expiresIn: 10800 });
+    }
+    throw new Error(`Unexpected fetch ${String(input)}`);
+  }) as any;
+});
+
+const completeSteamLogin = async () => {
+  setUnauthenticated();
+  mockRouter.query = OPENID_QUERY;
+  renderWithProviders(<LoginPage />);
+  await waitFor(() => expect(mockRouter.replace).toHaveBeenCalled());
+  return mockRouter.replace.mock.calls[0][0];
+};
+
+describe("/login return path", () => {
+  test("a valid stored path is where the login ends, and it is cleared", async () => {
+    storePath("/settings/privacy");
+
+    expect(await completeSteamLogin()).toBe("/settings/privacy");
+    expect(window.sessionStorage.getItem(RETURN_PATH_STORAGE_KEY)).toBeNull();
+  });
+
+  test.each(["//evil.com", "https://evil.com/settings", "/\\evil.com", "\\\\evil.com", ""])(
+    "the stored value %p is ignored, the login ends on the player card",
+    async (value) => {
+      storePath(value);
+
+      expect(await completeSteamLogin()).toBe(PLAYER_CARD);
+      expect(window.sessionStorage.getItem(RETURN_PATH_STORAGE_KEY)).toBeNull();
+    },
+  );
+
+  test("without a stored path the login ends on the player card", async () => {
+    expect(await completeSteamLogin()).toBe(PLAYER_CARD);
+  });
+
+  test("an already logged-in User is sent to the stored path", async () => {
+    setSession(makeValidAccessToken());
+    storePath("/settings/socials");
+
+    renderWithProviders(<LoginPage />);
+
+    await waitFor(() => expect(mockRouter.replace).toHaveBeenCalledWith("/settings/socials"));
+    expect(window.sessionStorage.getItem(RETURN_PATH_STORAGE_KEY)).toBeNull();
+  });
+
+  test("an already logged-in User without a stored path goes to the player card", async () => {
+    setSession(makeValidAccessToken());
+
+    renderWithProviders(<LoginPage />);
+
+    await waitFor(() => expect(mockRouter.replace).toHaveBeenCalledWith(PLAYER_CARD));
+  });
+});

@@ -11,6 +11,9 @@ The Relic (COH3) player profile identifier. Every User has exactly one; a Steam 
 **User**
 A person who has logged in to coh3stats at least once. Identified by their Steam ID, linked to one Profile ID.
 
+**Player**
+A COH3 profile shown on a player card, identified by its Profile ID. Exists whether or not anybody ever logged in for it.
+
 ## Authentication
 
 **Login**
@@ -27,3 +30,14 @@ A long-lived credential tied to exactly one Session, used only to obtain new Acc
 
 **Logout**
 Ending one Session. Other Sessions of the same User are unaffected.
+
+## Settings
+
+**Settings**
+What a logged-in User can change about their own Player, at `/settings`. Always the logged-in User's own; the URL never holds a Profile ID.
+
+**Privacy Setting**
+A switch that hides one part of a player card (activity, nemesis, detailed stats, team standings, custom matches, last match time). Belongs to the Player, not the User, and hides the data for every viewer including the owner. Shown in the UI as positive "Show …" switches.
+
+**Social Link**
+A handle on another platform (Twitch, YouTube, X, Reddit, Discord, TikTok, Instagram, Bluesky) linked to a Player's card. Stored as the handle only, never as a URL.

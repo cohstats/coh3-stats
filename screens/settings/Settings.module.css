@@ -1,0 +1,71 @@
+/* Menu | content. On phones the menu becomes a tab strip above the content. Same breakpoints and
+   sticky offsets as the wiki layout (`screens/wiki/Wiki.module.css`). */
+.layout {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: var(--mantine-spacing-xl);
+  align-items: start;
+}
+
+@media (max-width: 62em) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--mantine-spacing-md);
+  }
+
+  .desktopMenu {
+    display: none;
+  }
+}
+
+/* Stays under the sticky site header, see `components/Header/Header.module.css`. */
+.sticky {
+  position: sticky;
+  top: 76px;
+}
+
+@media (min-width: 64em) and (max-width: 108em) {
+  .sticky {
+    top: 116px;
+  }
+}
+
+.mobileMenu {
+  display: none;
+}
+
+@media (max-width: 62em) {
+  .mobileMenu {
+    display: block;
+  }
+}
+
+.tabStrip {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--mantine-spacing-xs);
+  padding-bottom: 4px;
+}
+
+.tabStripItem {
+  flex-shrink: 0;
+}
+
+.userLink {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-sm);
+  min-width: 0;
+  padding: var(--mantine-spacing-xs);
+  border-radius: var(--mantine-radius-sm);
+  color: inherit;
+  text-decoration: none;
+}
+
+.userLink:hover {
+  background-color: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-6));
+}
+
+.content {
+  min-width: 0;
+}

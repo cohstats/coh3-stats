@@ -36,9 +36,28 @@ import TeamsStandingsTab from "./tabs/teams-standings-tab/teams-standings-tab";
 import TeamDetailsTab from "./tabs/team-details-tab/team-details-tab";
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 import config from "../../config";
-import { getPlayerCardRoute } from "../../src/routes";
+import { getPlayerCardRoute, getSettingsRoute } from "../../src/routes";
 import PageJsonLd from "../../components/page-json-ld";
 import { getPlayerJsonLd } from "../../src/structured-data";
+
+const SETTINGS_TAB_VALUE = "settings";
+
+/**
+ * Last item of the tab row: a link to the visitor's own settings (or the login first). It never
+ * becomes the active tab, the tab change handler ignores it.
+ */
+const SettingsTabLink = ({ label }: { label: string }) => {
+  // Tabs.Tab renders a polymorphic UnstyledButton, its typings only allow button props
+  const linkProps = { component: Link, href: getSettingsRoute(), role: "link" } as Record<
+    string,
+    unknown
+  >;
+  return (
+    <Tabs.Tab value={SETTINGS_TAB_VALUE} data-testid="player-tab-settings" {...linkProps}>
+      {label}
+    </Tabs.Tab>
+  );
+};
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 const createPlayerHeadDescription = (
@@ -155,6 +174,8 @@ const PlayerCard = ({
   }, [currentView]);
 
   const tabChangeFunction = async (value: any) => {
+    // "Settings" is a link to /settings, not a view of the card
+    if (value === SETTINGS_TAB_VALUE) return;
     setActiveTab(value);
     await push({ query: { ...query, view: value } }, undefined, {
       // Tournament data are loaded with SSR, so we need to run getServerSideProps for this tab
@@ -305,6 +326,7 @@ const PlayerCard = ({
             <Tabs.Tab value={"tournaments"} data-testid="player-tab-tournaments">
               {t("tabs.tournaments")}
             </Tabs.Tab>
+            <SettingsTabLink label={t("tabs.settings")} />
           </Tabs.List>
 
           <Tabs.Panel value="standings">

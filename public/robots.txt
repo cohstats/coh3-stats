@@ -60,6 +60,9 @@ Disallow: /xboxlive/
 Disallow: /r/
 Disallow: /api/
 Disallow: /tests/
+# Logged-in settings pages, including the locale-prefixed ones
+Disallow: /settings
+Disallow: /*/settings
 # Ban crawling of the leaderboards via the start parameter
 Disallow: /leaderboards?*start=
 Allow: /
