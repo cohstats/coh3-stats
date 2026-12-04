@@ -111,7 +111,10 @@ const SocialsForm = ({ data }: { data: OwnPlayerSettingsResponse | null }) => {
   const { t } = useTranslation("settings");
   const canEdit = !!data?.canEdit;
   const loaded = useMemo(() => socialsToValues(data?.settings.socials), [data]);
-  const [values, setValues] = useState<SocialValues>(loaded);
+  // Only the edited fields are kept: the others follow the saved settings, also when a save
+  // finishes while this form is on screen
+  const [edits, setEdits] = useState<Partial<SocialValues>>({});
+  const values = useMemo<SocialValues>(() => ({ ...loaded, ...edits }), [loaded, edits]);
   const { save, saving, errors, setErrors } = useSettingsSave();
 
   const update = buildSocialsUpdate(loaded, values);
@@ -122,7 +125,7 @@ const SocialsForm = ({ data }: { data: OwnPlayerSettingsResponse | null }) => {
   useUnsavedChangesGuard(dirty, t("form.unsavedChanges"));
 
   const onChange = (platform: SocialPlatform, value: string) => {
-    setValues((previous) => ({ ...previous, [platform]: normalizeSocialInput(platform, value) }));
+    setEdits((previous) => ({ ...previous, [platform]: normalizeSocialInput(platform, value) }));
     if (errors.fields[platform]) {
       const fields = { ...errors.fields };
       delete fields[platform];

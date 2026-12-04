@@ -104,9 +104,22 @@ export const SettingsLayout = ({ children }: { children: React.ReactNode }) => {
 
   const reload = useCallback(() => setReloadCounter((value) => value + 1), []);
 
+  // Saves are numbered when they start, so a response that arrives after a newer save's response
+  // can't replace the newer settings
+  const saveCounter = useRef(0);
+  const lastAppliedSave = useRef(0);
+  const beginSave = useCallback(() => ++saveCounter.current, []);
+
   // The forms are keyed by `version`, bumping it resets them to the new data
   const setSettings = useCallback(
-    (data: OwnPlayerSettingsResponse | null, { resetForms = true } = {}) => {
+    (
+      data: OwnPlayerSettingsResponse | null,
+      { resetForms = true, saveId }: { resetForms?: boolean; saveId?: number } = {},
+    ) => {
+      if (saveId !== undefined) {
+        if (saveId < lastAppliedSave.current) return;
+        lastAppliedSave.current = saveId;
+      }
       if (resetForms) version.current++;
       setSettingsState({ status: "ready", data, version: version.current });
     },
@@ -126,9 +139,9 @@ export const SettingsLayout = ({ children }: { children: React.ReactNode }) => {
   const contextValue = useMemo<SettingsContextValue | null>(
     () =>
       status === "authenticated" && user
-        ? { user, alias, settings, reload, setSettings, logout }
+        ? { user, alias, settings, reload, beginSave, setSettings, logout }
         : null,
-    [status, user, alias, settings, reload, setSettings, logout],
+    [status, user, alias, settings, reload, beginSave, setSettings, logout],
   );
 
   const sectionLabel = t(currentSection?.labelKey ?? "sections.account");

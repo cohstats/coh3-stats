@@ -23,7 +23,10 @@ const PrivacyForm = ({ data }: { data: OwnPlayerSettingsResponse | null }) => {
   const { t } = useTranslation("settings");
   const canEdit = !!data?.canEdit;
   const loaded = useMemo(() => privateToShow(data?.settings.private), [data]);
-  const [values, setValues] = useState<PrivacyShowValues>(loaded);
+  // Only the edited switches are kept: the others follow the saved settings, also when a save
+  // finishes while this form is on screen
+  const [edits, setEdits] = useState<Partial<PrivacyShowValues>>({});
+  const values = useMemo<PrivacyShowValues>(() => ({ ...loaded, ...edits }), [loaded, edits]);
   const { save, saving, errors, setErrors } = useSettingsSave();
 
   const update = buildPrivacyUpdate(loaded, values);
@@ -31,7 +34,7 @@ const PrivacyForm = ({ data }: { data: OwnPlayerSettingsResponse | null }) => {
   useUnsavedChangesGuard(dirty, t("form.unsavedChanges"));
 
   const onToggle = (key: PrivacyKey, show: boolean) => {
-    setValues((previous) => ({ ...previous, [key]: show }));
+    setEdits((previous) => ({ ...previous, [key]: show }));
     if (errors.fields[key]) {
       const fields = { ...errors.fields };
       delete fields[key];

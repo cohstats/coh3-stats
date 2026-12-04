@@ -352,6 +352,76 @@ describe("privacy section", () => {
     expect(switchFor("Show nemesis")).not.toBeChecked();
   });
 
+  test("a save that finishes after coming back updates the switches that weren't edited", async () => {
+    login();
+    let answerSave: (response: Response) => void = () => undefined;
+    patchSettings.mockImplementation(
+      () =>
+        new Promise<Response>((resolve) => {
+          answerSave = resolve;
+        }),
+    );
+    jest.spyOn(window, "confirm").mockReturnValue(true);
+    const view = renderPage(PrivacySettingsPage);
+
+    fireEvent.click(await screen.findByRole("switch", { name: switchName("Show nemesis") }));
+    fireEvent.click(saveButton());
+    await waitFor(() => expect(patchSettings).toHaveBeenCalled());
+
+    goTo("/settings/socials");
+    view.rerender(pageTree(SocialsSettingsPage));
+    goTo("/settings/privacy");
+    view.rerender(pageTree(PrivacySettingsPage));
+    fireEvent.click(switchFor("Show activity charts"));
+
+    await act(async () => {
+      answerSave(jsonResponse(200, makeSettings({ private: { ...ALL_SHOWN, nemesis: true } })));
+    });
+
+    expect(await screen.findByText("Settings saved")).toBeInTheDocument();
+    expect(switchFor("Show nemesis")).not.toBeChecked();
+    expect(switchFor("Show activity charts")).not.toBeChecked();
+
+    // Only the edit made after coming back is saved
+    fireEvent.click(saveButton());
+    await waitFor(() => expect(patchBodies()).toHaveLength(2));
+    expect(patchBodies()[1]).toEqual({ private: { activity: true } });
+  });
+
+  test("an older save that answers last doesn't replace a newer save's settings", async () => {
+    login();
+    let answerPrivacy: (response: Response) => void = () => undefined;
+    patchSettings.mockImplementation((body) =>
+      body.private
+        ? new Promise<Response>((resolve) => {
+            answerPrivacy = resolve;
+          })
+        : jsonResponse(200, makeSettings({ socials: { twitch: "some_streamer" } })),
+    );
+    jest.spyOn(window, "confirm").mockReturnValue(true);
+    const view = renderPage(PrivacySettingsPage);
+
+    fireEvent.click(await screen.findByRole("switch", { name: switchName("Show nemesis") }));
+    fireEvent.click(saveButton());
+    await waitFor(() => expect(patchSettings).toHaveBeenCalled());
+
+    goTo("/settings/socials");
+    view.rerender(pageTree(SocialsSettingsPage));
+    fireEvent.change(inputFor("Twitch"), { target: { value: "some_streamer" } });
+    fireEvent.click(saveButton());
+    await waitFor(() => expect(saveButton()).toBeDisabled());
+
+    // The Privacy answer is a snapshot from before the Social links save
+    await act(async () => {
+      answerPrivacy(
+        jsonResponse(200, makeSettings({ private: { ...ALL_SHOWN, nemesis: true } })),
+      );
+    });
+
+    expect(inputFor("Twitch")).toHaveValue("some_streamer");
+    expect(saveButton()).toBeDisabled();
+  });
+
   test("a failed load can be retried", async () => {
     login();
     getSettings = () => jsonResponse(500, { error: "boom" });

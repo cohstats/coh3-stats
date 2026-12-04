@@ -19,7 +19,7 @@ export const NO_ERRORS: MappedSettingsErrors = { fields: {}, form: [] };
  */
 export const useSettingsSave = () => {
   const { t } = useTranslation("settings");
-  const { setSettings } = useSettingsContext();
+  const { beginSave, setSettings } = useSettingsContext();
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState<MappedSettingsErrors>(NO_ERRORS);
 
@@ -36,19 +36,20 @@ export const useSettingsSave = () => {
   const save = async (update: PlayerSettingsUpdate) => {
     setSaving(true);
     setErrors(NO_ERRORS);
+    const saveId = beginSave();
 
     try {
       const result = await patchOwnPlayerSettings(update);
 
       if (result.kind === "ok") {
-        setSettings(result.data, { resetForms: mounted.current });
+        setSettings(result.data, { resetForms: mounted.current, saveId });
         notifications.show({
           color: "green",
           title: t("form.savedTitle"),
           message: t("form.savedMessage"),
         });
       } else if (result.kind === "notFound") {
-        setSettings(null, { resetForms: mounted.current });
+        setSettings(null, { resetForms: mounted.current, saveId });
       } else if (result.kind === "invalid") {
         setErrors(mapSettingsErrors(result.details, result.error));
       } else {
