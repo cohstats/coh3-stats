@@ -59,7 +59,7 @@ const PrivacyForm = ({ data }: { data: OwnPlayerSettingsResponse | null }) => {
             onChange={(event) => onToggle(key, event.currentTarget.checked)}
             disabled={!canEdit || saving}
             error={errors.fields[key]}
-            size="lg"
+            size="md"
             onLabel={t("privacy.switchOn")}
             offLabel={t("privacy.switchOff")}
             data-testid={`privacy-switch-${key}`}
