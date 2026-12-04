@@ -18,17 +18,16 @@ export interface SettingsContextValue {
   settings: SettingsLoadState;
   /** Loads the settings again (after an error) */
   reload: () => void;
-  /** Numbers a save when it starts, pass the number to `setSettings` with its response */
-  beginSave: () => number;
+  /** Runs a save after the pending ones of every section have answered */
+  queueSave: <T>(task: () => Promise<T>) => Promise<T>;
   /**
    * Replaces the loaded settings with what the server stored (after a save). By default the
    * forms are reset to it; `resetForms: false` keeps the drafts of the forms on screen (a save
-   * that finished after its section was left). A `saveId` older than the last applied one is
-   * ignored, so a slow response can't replace a newer save's settings.
+   * that finished after its section was left).
    */
   setSettings: (
     data: OwnPlayerSettingsResponse | null,
-    options?: { resetForms?: boolean; saveId?: number },
+    options?: { resetForms?: boolean },
   ) => void;
   /** Logs out and goes to the homepage */
   logout: () => Promise<void>;

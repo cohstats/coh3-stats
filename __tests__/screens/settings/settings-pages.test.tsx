@@ -388,15 +388,27 @@ describe("privacy section", () => {
     expect(patchBodies()[1]).toEqual({ private: { activity: true } });
   });
 
-  test("an older save that answers last doesn't replace a newer save's settings", async () => {
+  test("saves of different sections are sent one after another", async () => {
     login();
-    let answerPrivacy: (response: Response) => void = () => undefined;
+    // The server merges each PATCH into what it stores when it processes it
+    let stored = makeSettings();
+    const store = (body: any) => {
+      stored = {
+        ...stored,
+        settings: {
+          private: { ...stored.settings.private, ...(body.private ?? {}) },
+          socials: { ...stored.settings.socials, ...(body.socials ?? {}) },
+        },
+      };
+      return jsonResponse(200, stored);
+    };
+    let processPrivacy: () => void = () => undefined;
     patchSettings.mockImplementation((body) =>
       body.private
         ? new Promise<Response>((resolve) => {
-            answerPrivacy = resolve;
+            processPrivacy = () => resolve(store(body));
           })
-        : jsonResponse(200, makeSettings({ socials: { twitch: "some_streamer" } })),
+        : store(body),
     );
     jest.spyOn(window, "confirm").mockReturnValue(true);
     const view = renderPage(PrivacySettingsPage);
@@ -409,17 +421,20 @@ describe("privacy section", () => {
     view.rerender(pageTree(SocialsSettingsPage));
     fireEvent.change(inputFor("Twitch"), { target: { value: "some_streamer" } });
     fireEvent.click(saveButton());
+
+    // The Social links save waits for the Privacy one, so the server can't process them reversed
+    await act(async () => undefined);
+    expect(patchBodies()).toHaveLength(1);
+
+    await act(async () => processPrivacy());
+
+    await waitFor(() => expect(patchBodies()).toHaveLength(2));
     await waitFor(() => expect(saveButton()).toBeDisabled());
-
-    // The Privacy answer is a snapshot from before the Social links save
-    await act(async () => {
-      answerPrivacy(
-        jsonResponse(200, makeSettings({ private: { ...ALL_SHOWN, nemesis: true } })),
-      );
-    });
-
     expect(inputFor("Twitch")).toHaveValue("some_streamer");
-    expect(saveButton()).toBeDisabled();
+
+    goTo("/settings/privacy");
+    view.rerender(pageTree(PrivacySettingsPage));
+    expect(switchFor("Show nemesis")).not.toBeChecked();
   });
 
   test("a failed load can be retried", async () => {
