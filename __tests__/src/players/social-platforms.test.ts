@@ -81,6 +81,10 @@ describe("extractHandleFromUrl", () => {
     ["reddit", "reddit.com/r/CompanyOfHeroes"],
     ["bluesky", "name.bsky.social"],
     ["discord", "https://discord.com/users/123"],
+    // Where handles start with @, other paths are not handles
+    ["youtube", "https://www.youtube.com/channel/UCUZHFZ9jIKrLroW8LcyJEQQ"],
+    ["youtube", "youtube.com/c/LegacyName"],
+    ["tiktok", "https://www.tiktok.com/discover"],
   ])("%s: %s is not a profile URL", (platform, value) => {
     expect(extractHandleFromUrl(platform, value)).toBeNull();
   });
@@ -102,6 +106,12 @@ describe("normalizeSocialInput", () => {
   test("keeps a leading @ where the prefix has none", () => {
     expect(normalizeSocialInput("bluesky", "@name.bsky.social")).toBe("@name.bsky.social");
     expect(normalizeSocialInput("x", "@jack")).toBe("@jack");
+  });
+
+  test("leaves a YouTube channel URL as typed, so the validation rejects it", () => {
+    const value = "https://youtube.com/channel/UCUZHFZ9jIKrLroW8LcyJEQQ";
+    expect(normalizeSocialInput("youtube", value)).toBe(value);
+    expect(isValidSocialHandle("youtube", value)).toBe(false);
   });
 
   test("leaves a plain handle alone", () => {

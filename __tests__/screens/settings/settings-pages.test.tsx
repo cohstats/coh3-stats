@@ -308,6 +308,50 @@ describe("privacy section", () => {
     expect(switchFor("Show nemesis")).toBeDisabled();
   });
 
+  test("a 404 that is not the backend's PLAYER_NOT_FOUND is a load failure", async () => {
+    login();
+    // e.g. an HTML 404 page of the proxy
+    getSettings = () => jsonResponse(404, null);
+    renderPage(PrivacySettingsPage);
+
+    expect(await screen.findByRole("button", { name: "Try again" })).toBeInTheDocument();
+    expect(screen.queryByText(/hasn't been indexed yet/)).not.toBeInTheDocument();
+  });
+
+  test("a save that finishes after leaving the section keeps the draft of the next one", async () => {
+    login();
+    let answerSave: (response: Response) => void = () => undefined;
+    patchSettings.mockImplementation(
+      () =>
+        new Promise<Response>((resolve) => {
+          answerSave = resolve;
+        }),
+    );
+    jest.spyOn(window, "confirm").mockReturnValue(true);
+    const view = renderPage(PrivacySettingsPage);
+
+    fireEvent.click(await screen.findByRole("switch", { name: switchName("Show nemesis") }));
+    fireEvent.click(saveButton());
+    await waitFor(() => expect(patchSettings).toHaveBeenCalled());
+
+    goTo("/settings/socials");
+    view.rerender(pageTree(SocialsSettingsPage));
+    fireEvent.change(inputFor("Twitch"), { target: { value: "some_streamer" } });
+
+    await act(async () => {
+      answerSave(jsonResponse(200, makeSettings({ private: { ...ALL_SHOWN, nemesis: true } })));
+    });
+
+    expect(await screen.findByText("Settings saved")).toBeInTheDocument();
+    expect(inputFor("Twitch")).toHaveValue("some_streamer");
+    expect(saveButton()).toBeEnabled();
+
+    // Back on Privacy the form shows what the server stored
+    goTo("/settings/privacy");
+    view.rerender(pageTree(PrivacySettingsPage));
+    expect(switchFor("Show nemesis")).not.toBeChecked();
+  });
+
   test("a failed load can be retried", async () => {
     login();
     getSettings = () => jsonResponse(500, { error: "boom" });

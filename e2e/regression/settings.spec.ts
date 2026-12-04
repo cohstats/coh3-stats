@@ -47,6 +47,8 @@ test.describe("Settings", () => {
     const settings = page.getByTestId("player-tab-settings");
     await expect(settings).toHaveAttribute("href", "/settings");
     await expect(settings).not.toHaveAttribute("data-active", "true");
+    // Reachable with the keyboard, unlike Mantine's inactive tabs
+    await expect(settings).toHaveAttribute("tabindex", "0");
 
     await settings.click();
     // Anonymous visitor: settings → login

@@ -18,8 +18,15 @@ export interface SettingsContextValue {
   settings: SettingsLoadState;
   /** Loads the settings again (after an error) */
   reload: () => void;
-  /** Replaces the loaded settings with what the server stored (after a save) */
-  setSettings: (data: OwnPlayerSettingsResponse | null) => void;
+  /**
+   * Replaces the loaded settings with what the server stored (after a save). By default the
+   * forms are reset to it; `resetForms: false` keeps the drafts of the forms on screen (a save
+   * that finished after its section was left).
+   */
+  setSettings: (
+    data: OwnPlayerSettingsResponse | null,
+    options?: { resetForms?: boolean },
+  ) => void;
   /** Logs out and goes to the homepage */
   logout: () => Promise<void>;
 }

@@ -22,8 +22,9 @@ const readJson = async (response: Response): Promise<any> => {
   }
 };
 
+/** Only the backend's own answer, a 404 of the proxy (e.g. an HTML page) is a failure */
 const isPlayerNotFound = (status: number, data: any) =>
-  status === 404 && (!data?.code || data.code === "PLAYER_NOT_FOUND");
+  status === 404 && data?.code === "PLAYER_NOT_FOUND";
 
 /**
  * `notFound` stands for a Player that is not indexed yet (same as `canEdit: false`).

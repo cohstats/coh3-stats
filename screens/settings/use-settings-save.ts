@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "next-i18next/pages";
 import { notifications } from "@mantine/notifications";
 import { AuthRequiredError } from "../../src/auth/auth-store";
@@ -23,6 +23,16 @@ export const useSettingsSave = () => {
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState<MappedSettingsErrors>(NO_ERRORS);
 
+  // A save can finish after the user moved to another section: the stored data is still taken
+  // over, but the form now on screen keeps its draft
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
   const save = async (update: PlayerSettingsUpdate) => {
     setSaving(true);
     setErrors(NO_ERRORS);
@@ -31,14 +41,14 @@ export const useSettingsSave = () => {
       const result = await patchOwnPlayerSettings(update);
 
       if (result.kind === "ok") {
-        setSettings(result.data);
+        setSettings(result.data, { resetForms: mounted.current });
         notifications.show({
           color: "green",
           title: t("form.savedTitle"),
           message: t("form.savedMessage"),
         });
       } else if (result.kind === "notFound") {
-        setSettings(null);
+        setSettings(null, { resetForms: mounted.current });
       } else if (result.kind === "invalid") {
         setErrors(mapSettingsErrors(result.details, result.error));
       } else {

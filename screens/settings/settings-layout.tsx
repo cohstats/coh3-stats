@@ -104,10 +104,14 @@ export const SettingsLayout = ({ children }: { children: React.ReactNode }) => {
 
   const reload = useCallback(() => setReloadCounter((value) => value + 1), []);
 
-  const setSettings = useCallback((data: OwnPlayerSettingsResponse | null) => {
-    version.current++;
-    setSettingsState({ status: "ready", data, version: version.current });
-  }, []);
+  // The forms are keyed by `version`, bumping it resets them to the new data
+  const setSettings = useCallback(
+    (data: OwnPlayerSettingsResponse | null, { resetForms = true } = {}) => {
+      if (resetForms) version.current++;
+      setSettingsState({ status: "ready", data, version: version.current });
+    },
+    [],
+  );
 
   const logout = useCallback(async () => {
     leaving.current = true;

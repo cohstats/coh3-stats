@@ -94,6 +94,20 @@ describe("/login return path", () => {
     expect(window.sessionStorage.getItem(RETURN_PATH_STORAGE_KEY)).toBeNull();
   });
 
+  test("Strict Mode's replayed Effect doesn't start a second redirect", async () => {
+    setSession(makeValidAccessToken());
+    storePath("/settings/socials");
+
+    renderWithProviders(
+      <React.StrictMode>
+        <LoginPage />
+      </React.StrictMode>,
+    );
+
+    await waitFor(() => expect(mockRouter.replace).toHaveBeenCalledWith("/settings/socials"));
+    expect(mockRouter.replace).toHaveBeenCalledTimes(1);
+  });
+
   test("an already logged-in User without a stored path goes to the player card", async () => {
     setSession(makeValidAccessToken());
 

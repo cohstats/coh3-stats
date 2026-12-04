@@ -94,8 +94,13 @@ const LoginPage = () => {
 
   // Already logged in (hint cookie + successful refresh) → back to where the login was asked for
   // (settings), otherwise to the player card
+  // Runs once: the return path is consumed on read, a replayed Effect (Strict Mode) must not
+  // start a second redirect to the player card
+  const redirectStarted = useRef(false);
   useEffect(() => {
     if (hasParams || loginStarted.current || status !== "authenticated" || !user) return;
+    if (redirectStarted.current) return;
+    redirectStarted.current = true;
     router.replace(consumeReturnPath() ?? getPlayerCardRoute(user.profileID));
   }, [status, user, hasParams]);
 

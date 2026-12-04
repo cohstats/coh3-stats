@@ -136,7 +136,8 @@ const safeDecode = (value: string): string => {
  * value is not a profile URL of the platform.
  */
 export const extractHandleFromUrl = (platform: SocialPlatform, value: string): string | null => {
-  const { hosts, urlPaths } = SOCIAL_PLATFORM_CONFIG[platform];
+  const { hosts, urlPaths, prefix: displayedPrefix } = SOCIAL_PLATFORM_CONFIG[platform];
+  const requiresAt = !!displayedPrefix?.endsWith("@");
   const match = value.trim().match(URL_REGEX);
   if (!match || !match[2]) return null;
 
@@ -149,6 +150,9 @@ export const extractHandleFromUrl = (platform: SocialPlatform, value: string): s
       (segment, index) => segments[index]?.toLowerCase() === segment,
     );
     const handle = segments[prefix.length];
+    // Where handles start with `@` (YouTube, TikTok) other paths are not profiles, e.g.
+    // youtube.com/channel/<id>: left as typed, so the validation rejects it
+    if (requiresAt && !handle?.startsWith("@")) continue;
     if (matchesPrefix && handle) return handle;
   }
 

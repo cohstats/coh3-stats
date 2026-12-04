@@ -47,11 +47,15 @@ const SETTINGS_TAB_VALUE = "settings";
  * becomes the active tab, the tab change handler ignores it.
  */
 const SettingsTabLink = ({ label }: { label: string }) => {
-  // Tabs.Tab renders a polymorphic UnstyledButton, its typings only allow button props
-  const linkProps = { component: Link, href: getSettingsRoute(), role: "link" } as Record<
-    string,
-    unknown
-  >;
+  // Tabs.Tab renders a polymorphic UnstyledButton, its typings only allow button props.
+  // An inactive tab gets tabIndex -1 and the arrow keys skip non-`tab` roles, so the link sets
+  // its own tabIndex to stay reachable with the keyboard.
+  const linkProps = {
+    component: Link,
+    href: getSettingsRoute(),
+    role: "link",
+    tabIndex: 0,
+  } as Record<string, unknown>;
   return (
     <Tabs.Tab value={SETTINGS_TAB_VALUE} data-testid="player-tab-settings" {...linkProps}>
       {label}
