@@ -9,6 +9,7 @@ import { useAuth } from "../src/auth/useAuth";
 import { getAuthState, loginWithOpenId } from "../src/auth/auth-store";
 import { LOGIN_PAGE_PATH, pickOpenIdParams } from "../src/auth/steam-openid";
 import { getPlayerCardRoute } from "../src/routes";
+import { consumeReturnPath } from "../src/auth/return-path";
 
 /**
  * Hidden Steam login page (not linked anywhere, English only).
@@ -62,7 +63,7 @@ const LoginPage = () => {
         if (loggedInUser) {
           // Replacing drops the openid params from the URL and the history. The loader stays
           // until the navigation is done.
-          await router.replace(getPlayerCardRoute(loggedInUser.profileID));
+          await router.replace(consumeReturnPath() ?? getPlayerCardRoute(loggedInUser.profileID));
           return;
         }
 
@@ -91,10 +92,16 @@ const LoginPage = () => {
     completeLogin();
   }, [router.isReady, hasParams]);
 
-  // Already logged in (hint cookie + successful refresh) → straight to the player card
+  // Already logged in (hint cookie + successful refresh) → back to where the login was asked for
+  // (settings), otherwise to the player card
+  // Runs once: the return path is consumed on read, a replayed Effect (Strict Mode) must not
+  // start a second redirect to the player card
+  const redirectStarted = useRef(false);
   useEffect(() => {
     if (hasParams || loginStarted.current || status !== "authenticated" || !user) return;
-    router.replace(getPlayerCardRoute(user.profileID));
+    if (redirectStarted.current) return;
+    redirectStarted.current = true;
+    router.replace(consumeReturnPath() ?? getPlayerCardRoute(user.profileID));
   }, [status, user, hasParams]);
 
   const showLoader =

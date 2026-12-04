@@ -45,12 +45,16 @@ Disallow: /ru/players/
 User-agent: Bingbot
 Disallow: /leaderboards/
 Disallow: /players/
+Disallow: /settings
+Disallow: /*/settings
 Allow: /
 
 # GPTBot is retarded the same way the Bing bot is
 User-agent: GPTBot
 Disallow: /leaderboards/
 Disallow: /players/
+Disallow: /settings
+Disallow: /*/settings
 Allow: /
 
 User-agent: *
@@ -60,6 +64,9 @@ Disallow: /xboxlive/
 Disallow: /r/
 Disallow: /api/
 Disallow: /tests/
+# Logged-in settings pages, including the locale-prefixed ones
+Disallow: /settings
+Disallow: /*/settings
 # Ban crawling of the leaderboards via the start parameter
 Disallow: /leaderboards?*start=
 Allow: /

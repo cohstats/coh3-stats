@@ -1,0 +1,94 @@
+{
+  "meta": {
+    "title": "{{section}} - Settings",
+    "description": "Manage your COH3 Stats account, what your player card shows and your social links.",
+    "keywords": []
+  },
+  "sections": {
+    "account": "Account",
+    "privacy": "Privacy",
+    "socials": "Social links"
+  },
+  "menu": {
+    "label": "Settings sections",
+    "viewCard": "View my player card",
+    "profileFallback": "Profile {{profileID}}"
+  },
+  "load": {
+    "failedTitle": "Could not load your settings",
+    "failedMessage": "Something went wrong while loading your settings.",
+    "retry": "Try again"
+  },
+  "notIndexed": {
+    "title": "Profile not indexed yet",
+    "message": "Your profile hasn't been indexed yet. Play a ranked match and check back later."
+  },
+  "form": {
+    "save": "Save",
+    "savedTitle": "Settings saved",
+    "savedMessage": "Your changes were saved.",
+    "saveFailed": "Saving failed. Please try again.",
+    "errorTitle": "Your changes were not saved",
+    "publicDelay": "Saved changes appear on your public player card within 5 minutes.",
+    "unsavedChanges": "You have unsaved changes. Leave this page without saving them?"
+  },
+  "account": {
+    "intro": "The Steam account you are logged in with and the Company of Heroes 3 profile linked to it.",
+    "viewCard": "View my player card",
+    "steamId": "Steam ID",
+    "profileId": "Profile ID",
+    "logoutTitle": "Log out",
+    "logoutDescription": "Ends your session in this browser. Use it on a shared or public computer.",
+    "logout": "Log out"
+  },
+  "privacy": {
+    "intro": "Choose what your player card shows.",
+    "switchOn": "SHOW",
+    "switchOff": "HIDE",
+    "note": "These settings control what coh3stats.com shows on your player card, for everyone. Match and leaderboard data come from Relic's public API and may still be visible elsewhere.",
+    "keys": {
+      "activity": {
+        "label": "Show activity charts",
+        "description": "Activity by date, weekday and hour."
+      },
+      "nemesis": {
+        "label": "Show nemesis",
+        "description": "The players you lose to and win against the most."
+      },
+      "detailedStats": {
+        "label": "Show detailed stats",
+        "description": "The stat groups per game mode."
+      },
+      "teamStandings": {
+        "label": "Show team standings",
+        "description": "Your teams and top teams."
+      },
+      "customMatches": {
+        "label": "Show custom matches",
+        "description": "Games outside of automatch in your recent matches."
+      },
+      "lastMatchTime": {
+        "label": "Show last match time",
+        "description": "The date of your last match in the standings."
+      }
+    }
+  },
+  "socials": {
+    "intro": "Link your channels and profiles to your player card.",
+    "placeholder": "handle",
+    "pasteHint": "Enter your handle, or paste the link to your profile. Clear a field and save to remove the link.",
+    "discordHint": "Username, shown as text",
+    "openProfile": "Open profile",
+    "openProfileTitle": "Open your {{platform}} profile in a new tab",
+    "rules": {
+      "twitch": "4 to 25 characters: letters, numbers and underscores.",
+      "youtube": "3 to 30 characters: letters, numbers, dots, dashes and underscores.",
+      "x": "1 to 15 characters: letters, numbers and underscores.",
+      "reddit": "3 to 20 characters: letters, numbers, dashes and underscores.",
+      "discord": "2 to 32 characters: lowercase letters, numbers, dots and underscores.",
+      "tiktok": "2 to 24 characters: letters, numbers, dots and underscores.",
+      "instagram": "1 to 30 characters: letters, numbers, dots and underscores.",
+      "bluesky": "3 to 64 characters: letters, numbers, dots and dashes, e.g. name.bsky.social."
+    }
+  }
+}

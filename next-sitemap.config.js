@@ -5,7 +5,16 @@ module.exports = {
   sitemapSize: 10000,
   generateIndexSitemap: false, // we don't need multiple files
   // The news sitemap is its own file, listed in robots.txt.
-  exclude: ["/tests/*", "/admin/*", "/news-sitemap.xml"],
+  // Settings only make sense when logged in, the locale-prefixed variants are excluded too.
+  exclude: [
+    "/tests/*",
+    "/admin/*",
+    "/news-sitemap.xml",
+    "/settings",
+    "/settings/*",
+    "/*/settings",
+    "/*/settings/*",
+  ],
   changefreq: "weekly",
   additionalPaths: async (config) => {
     const result = [];

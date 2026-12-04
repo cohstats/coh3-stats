@@ -36,7 +36,8 @@
     "activity": "Activity",
     "nemesis": "Nemesis",
     "teamsStandings": "Teams Standings",
-    "tournaments": "Tournaments"
+    "tournaments": "Tournaments",
+    "settings": "Settings"
   },
   "playerInfo": {
     "bestElo": {
