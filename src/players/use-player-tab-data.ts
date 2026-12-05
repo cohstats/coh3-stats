@@ -36,15 +36,24 @@ export const usePlayerTabData = <T>(
 
   const initialMatches = !!initial && initial.key === key;
 
+  // A result stored for this key comes from an earlier visit (a failed request the Player left
+  // before another key loaded). It is outdated as soon as the key comes back, the key is loading
+  // again - dropped already during this render, so the old error never shows.
+  const [renderedKey, setRenderedKey] = useState(key);
+  let current = state;
+  if (renderedKey !== key) {
+    setRenderedKey(key);
+    if (state.key === key) {
+      current = emptyState;
+      setState(emptyState);
+    }
+  }
+
   useEffect(() => {
     if (initialMatches) {
       setState({ key, data: initial!.data, error: null });
       return;
     }
-
-    // A result stored for this key (a failed request the Player left before another key
-    // loaded) is outdated now, the key is loading again
-    setState((current) => (current.key === key ? emptyState : current));
 
     let cancelled = false;
     fetcher()
@@ -68,8 +77,8 @@ export const usePlayerTabData = <T>(
     // The fetcher is re-created on every render, the key says when it has to run again
   }, [key]);
 
-  if (state.key === key) {
-    return { data: state.data, isLoading: false, error: state.error };
+  if (current.key === key) {
+    return { data: current.data, isLoading: false, error: current.error };
   }
   if (initialMatches) {
     return { data: initial!.data, isLoading: false, error: null };

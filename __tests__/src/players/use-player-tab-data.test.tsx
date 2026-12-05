@@ -89,15 +89,25 @@ describe("usePlayerTabData", () => {
       .mockReturnValueOnce(pending.promise)
       .mockResolvedValueOnce("retried");
 
-    const { result, rerender } = renderHook(({ key }) => usePlayerTabData(key, fetcher), {
-      initialProps: { key: "1v1" },
-    });
+    // Every value the hook returned, including renders before the effects ran
+    const returned: { key: string; isLoading: boolean; error: string | null }[] = [];
+    const { result, rerender } = renderHook(
+      ({ key }) => {
+        const value = usePlayerTabData(key, fetcher);
+        returned.push({ key, isLoading: value.isLoading, error: value.error });
+        return value;
+      },
+      { initialProps: { key: "1v1" } },
+    );
     await waitFor(() => expect(result.current.error).toBe("boom"));
+    const failedAt = returned.length;
 
     // Leave before the other key loads, the failed key is still the one in the state
     rerender({ key: "2v2" });
     rerender({ key: "1v1" });
     expect(result.current).toEqual({ data: null, isLoading: true, error: null });
+    // Not even the first render after coming back shows the old error
+    expect(returned.slice(failedAt).filter((value) => value.error !== null)).toEqual([]);
 
     await waitFor(() => expect(result.current.data).toBe("retried"));
     expect(result.current.error).toBeNull();
