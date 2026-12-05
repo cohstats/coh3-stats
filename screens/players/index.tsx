@@ -187,7 +187,8 @@ const PlayerCard = ({
     // "Settings" is a link to /settings, not a view of the card
     if (value === SETTINGS_TAB_VALUE) return;
     setActiveTab(value);
-    await push({ query: { ...query, view: value } }, undefined, {
+    // Keep only the route param, the filters of the old tab (faction, type, team) don't apply to the new one
+    await push({ query: { playerID: query.playerID, view: value } }, undefined, {
       // Tournament data are loaded with SSR, so we need to run getServerSideProps for this tab
       shallow: value !== "tournaments",
     });

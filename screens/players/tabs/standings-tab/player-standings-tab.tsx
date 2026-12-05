@@ -52,7 +52,11 @@ const PlayerStandingsTab = ({
   }, [entry, renderTopTeamsSummary]);
 
   const changeView = async (value: string, faction?: string) => {
-    const newQuery: Record<string, string | string[]> = { ...query, view: value };
+    // Start from the route param only, no stale filters of other tabs
+    const newQuery: Record<string, string | string[] | undefined> = {
+      playerID: query.playerID,
+      view: value,
+    };
     if (faction) {
       newQuery.faction = faction;
     }
