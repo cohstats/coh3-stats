@@ -35,6 +35,7 @@ import TournamentsTab from "./tabs/tournaments-tab/tournaments-tab";
 import type { PlayerTournamentsData } from "../../src/players/tournaments";
 import TeamsStandingsTab from "./tabs/teams-standings-tab/teams-standings-tab";
 import TeamDetailsTab from "./tabs/team-details-tab/team-details-tab";
+import HiddenByPlayer from "./tabs/components/hidden-by-player";
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 import config from "../../config";
 import { getPlayerCardRoute, getSettingsRoute } from "../../src/routes";
@@ -353,7 +354,9 @@ const PlayerCard = ({
             <Space h="lg" />
             <PlayerRecentMatchesTab
               profileID={playerID}
-              customGamesHidden={playerProfile?.settings.private.customMatches}
+              customGamesHidden={
+                playerProfile ? playerProfile.settings.private.customMatches : null
+              }
             />
           </Tabs.Panel>
           <Tabs.Panel value={"activity"}>
@@ -381,7 +384,14 @@ const PlayerCard = ({
             <TournamentsTab tournamentData={tournamentData} playerName={playerData.info.name} />
           </Tabs.Panel>
           <Tabs.Panel value={"teamDetails"}>
-            <TeamDetailsTab profileID={playerID} />
+            {/* Team details are part of the team standings, guarded the same way */}
+            {!playerProfile ? (
+              <ErrorCard title={t("card.error.loadingError")} body={t("card.tabDataError")} />
+            ) : playerProfile.settings.private.teamStandings ? (
+              <HiddenByPlayer />
+            ) : (
+              <TeamDetailsTab profileID={playerID} />
+            )}
           </Tabs.Panel>
         </Tabs>
       </Container>

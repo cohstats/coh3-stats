@@ -27,6 +27,7 @@ import { getPlayerDetailedStats } from "../../../../src/apis/coh3stats-api";
 import { playerTabKeys } from "../../../../src/players/player-stats";
 import { InitialTabData, usePlayerTabData } from "../../../../src/players/use-player-tab-data";
 import HiddenByPlayer from "../components/hidden-by-player";
+import HistoryCharts from "./history-charts";
 import ErrorCard from "../../../../components/error-card";
 
 const DetailedStatsTab = ({
@@ -138,7 +139,14 @@ const DetailedStatsTab = ({
         ) : error ? (
           <ErrorCard title={t("card.error.loadingError")} body={t("card.tabDataError")} />
         ) : data?.hidden ? (
-          <HiddenByPlayer />
+          <>
+            <HiddenByPlayer />
+            {/* Only the stat group is private, the leaderboard history stays public */}
+            <Space h={"md"} />
+            <Flex gap={"md"} wrap="wrap" justify="center">
+              <HistoryCharts leaderboardStats={data.leaderboardStats || null} />
+            </Flex>
+          </>
         ) : (
           <InnerDetailedStats
             stats={data?.statGroup || null}
