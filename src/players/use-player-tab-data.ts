@@ -37,8 +37,6 @@ export const usePlayerTabData = <T>(
   const initialMatches = !!initial && initial.key === key;
 
   useEffect(() => {
-    if (state.key === key) return;
-
     if (initialMatches) {
       setState({ key, data: initial!.data, error: null });
       return;

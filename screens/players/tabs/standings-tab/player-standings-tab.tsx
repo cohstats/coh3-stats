@@ -105,11 +105,12 @@ const PlayerStandingsTab = ({
             t={t}
           />
           <Space h="xl" />
-          <div ref={ref} style={{ minHeight: 900 }} data-testid="top-teams-info-container">
-            {renderTopTeamsSummary && !privacy?.teamStandings && (
-              <TopTeamsInfo t={t} profileID={profileID || ""} />
-            )}
-          </div>
+          {/* Only once the profile confirms the team standings are public */}
+          {privacy && !privacy.teamStandings && (
+            <div ref={ref} style={{ minHeight: 900 }} data-testid="top-teams-info-container">
+              {renderTopTeamsSummary && <TopTeamsInfo t={t} profileID={profileID || ""} />}
+            </div>
+          )}
         </div>
 
         <div style={{ width: 300 }}>

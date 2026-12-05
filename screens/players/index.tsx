@@ -373,7 +373,7 @@ const PlayerCard = ({
           <Tabs.Panel value={"teamsStandings"}>
             <TeamsStandingsTab
               profileID={playerID}
-              hidden={!!playerProfile?.settings.private.teamStandings}
+              hidden={playerProfile ? playerProfile.settings.private.teamStandings : null}
               t={t}
             />
           </Tabs.Panel>

@@ -80,4 +80,26 @@ describe("usePlayerTabData", () => {
     expect(result.current.isLoading).toBe(false);
     expect(result.current.data).toBeNull();
   });
+
+  it("loads again when returning to a key that failed", async () => {
+    const pending = deferred<string>();
+    const fetcher = jest
+      .fn()
+      .mockRejectedValueOnce(new Error("boom"))
+      .mockReturnValueOnce(pending.promise)
+      .mockResolvedValueOnce("retried");
+
+    const { result, rerender } = renderHook(({ key }) => usePlayerTabData(key, fetcher), {
+      initialProps: { key: "1v1" },
+    });
+    await waitFor(() => expect(result.current.error).toBe("boom"));
+
+    // Leave before the other key loads, the failed key is still the one in the state
+    rerender({ key: "2v2" });
+    rerender({ key: "1v1" });
+
+    await waitFor(() => expect(result.current.data).toBe("retried"));
+    expect(result.current.error).toBeNull();
+    expect(fetcher).toHaveBeenCalledTimes(3);
+  });
 });

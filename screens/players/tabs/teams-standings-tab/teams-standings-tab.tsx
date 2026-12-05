@@ -20,11 +20,13 @@ import { AnalyticsTeamsStandingsTabView } from "../../../../src/firebase/analyti
 import Link from "next/link";
 import { getTeamLeaderboardsRoute } from "../../../../src/routes";
 import HiddenByPlayer from "../components/hidden-by-player";
+import ErrorCard from "../../../../components/error-card";
 
 interface TeamsStandingsTabProps {
   profileID: string;
-  // The Player made their team standings private
-  hidden: boolean;
+  // The Player made their team standings private, `null` when the profile (and so the
+  // setting) could not be loaded - the teams are not shown then either
+  hidden: boolean | null;
   t: TFunction;
 }
 
@@ -37,7 +39,7 @@ const TeamsStandingsTab = ({ profileID, hidden, t }: TeamsStandingsTabProps) => 
     AnalyticsTeamsStandingsTabView(profileID);
 
     (async () => {
-      if (!profileID || hidden) return;
+      if (!profileID || hidden !== false) return;
 
       setIsLoading(true);
       setError(null);
@@ -74,6 +76,8 @@ const TeamsStandingsTab = ({ profileID, hidden, t }: TeamsStandingsTabProps) => 
 
   if (hidden) {
     content = <HiddenByPlayer />;
+  } else if (hidden === null) {
+    content = <ErrorCard title={t("card.error.loadingError")} body={t("card.tabDataError")} />;
   } else if (isLoading) {
     content = (
       <Stack align="center" gap="md">

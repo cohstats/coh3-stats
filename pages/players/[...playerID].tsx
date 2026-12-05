@@ -150,8 +150,9 @@ export const getServerSideProps: GetServerSideProps<any, { playerID: string }> =
       ? processPlayerInfoAPIResponse(playerAPIData, playerProfileData?.playerProfile)
       : null;
 
-    // The Player hid their last match time - drop it before it reaches the page
-    if (playerData && playerProfile?.settings.private.lastMatchTime) {
+    // The Player hid their last match time - drop it before it reaches the page. When the
+    // profile could not be loaded the setting is unknown, so it is hidden as well.
+    if (playerData && (!playerProfile || playerProfile.settings.private.lastMatchTime)) {
       playerData.standings = hideLastMatchDates(playerData.standings);
     }
 
