@@ -38,6 +38,7 @@ import { isBrowserEnv } from "../../src/utils";
 import CountryFlag from "../../components/country-flag";
 import PlayerIdIcon from "./tabs/components/player-id-icon";
 import PlayerSummary from "./tabs/components/player-summary";
+import PlayerSocialLinks from "./tabs/components/player-social-links";
 import DetailedStatsTab from "./tabs/detailed-stats-tab/detailed-stats-tab";
 import PlayerRecentMatchesTab from "./tabs/recent-matches-tab/player-recent-matches-tab";
 import PlayerStandingsTab from "./tabs/standings-tab/player-standings-tab";
@@ -365,6 +366,7 @@ const PlayerCard = ({
                   )}
                   {platform === "psn" && <PSNIcon label="Play Station player" />}
                   {platform === "xbox" && <XboxIcon label="XBOX player" />}
+                  <PlayerSocialLinks socials={playerProfile?.settings.socials} />
                 </Group>
               </Stack>
             </Group>
