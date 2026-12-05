@@ -71,10 +71,6 @@
         "label": "Show custom matches",
         "description": "Games outside of automatch in your recent matches.",
         "note": "Disable this if you need to hide the results in tournaments."
-      },
-      "lastMatchTime": {
-        "label": "Show last match time",
-        "description": "The date of your last match in the standings."
       }
     }
   },

@@ -4,7 +4,7 @@ import { IconInfoCircle } from "@tabler/icons-react";
 import { useTranslation } from "next-i18next/pages";
 import {
   OwnPlayerSettingsResponse,
-  PrivacyKey,
+  EditablePrivacyKey,
   PrivacyShowValues,
   buildPrivacyUpdate,
   privateToShow,
@@ -20,16 +20,16 @@ import { useSettingsSave } from "./use-settings-save";
 import { useUnsavedChangesGuard } from "./use-unsaved-changes";
 
 /** The privacy switches in the order and groups they are shown in */
-const PRIVACY_GROUPS: Array<{ key: "playerCard" | "matches"; keys: PrivacyKey[] }> = [
+const PRIVACY_GROUPS: Array<{ key: "playerCard" | "matches"; keys: EditablePrivacyKey[] }> = [
   {
     key: "playerCard",
-    keys: ["activity", "nemesis", "detailedStats", "teamStandings", "lastMatchTime"],
+    keys: ["activity", "nemesis", "detailedStats", "teamStandings"],
   },
   { key: "matches", keys: ["customMatches"] },
 ];
 
 /** Switches with an extra note under them, `privacy.keys.<key>.note` */
-const PRIVACY_KEY_NOTES: PrivacyKey[] = ["customMatches"];
+const PRIVACY_KEY_NOTES: EditablePrivacyKey[] = ["customMatches"];
 
 const PrivacyForm = ({ data }: { data: OwnPlayerSettingsResponse | null }) => {
   const { t } = useTranslation("settings");
@@ -45,7 +45,7 @@ const PrivacyForm = ({ data }: { data: OwnPlayerSettingsResponse | null }) => {
   const dirty = Object.keys(update).length > 0;
   useUnsavedChangesGuard(dirty, t("form.unsavedChanges"));
 
-  const onToggle = (key: PrivacyKey, show: boolean) => {
+  const onToggle = (key: EditablePrivacyKey, show: boolean) => {
     setEdits((previous) => ({ ...previous, [key]: show }));
     if (errors.fields[key]) {
       const fields = { ...errors.fields };

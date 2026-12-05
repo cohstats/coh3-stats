@@ -16,7 +16,6 @@ import { getIroncladPlayerData } from "../../src/apis/ironclad-tournament-api";
 import type { PlayerTournamentsData } from "../../src/players/tournaments";
 import {
   getDetailedStatsSelection,
-  hideLastMatchDates,
   playerTabKeys,
   PlayerTabsInitialData,
   processPlayerProfile,
@@ -150,11 +149,8 @@ export const getServerSideProps: GetServerSideProps<any, { playerID: string }> =
       ? processPlayerInfoAPIResponse(playerAPIData, playerProfileData?.playerProfile)
       : null;
 
-    // The Player hid their last match time - drop it before it reaches the page. When the
-    // profile could not be loaded the setting is unknown, so it is hidden as well.
-    if (playerData && (!playerProfile || playerProfile.settings.private.lastMatchTime)) {
-      playerData.standings = hideLastMatchDates(playerData.standings);
-    }
+    // The last match time is always shown for now, the `lastMatchTime` Privacy Setting is not
+    // offered in the settings. Bring back `hideLastMatchDates` here when it returns.
 
     res.setHeader("Cache-Control", "public, max-age=15, s-maxage=30, stale-while-revalidate=60");
     res.setHeader("x-robots-tag", "nofollow");

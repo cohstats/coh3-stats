@@ -19,7 +19,7 @@
       "loadingError": "Error loading the player card"
     },
     "hiddenByPlayer": {
-      "title": "Hidden by the player",
+      "label": "Private",
       "message": "The player made this part of their profile private."
     },
     "tabDataError": "Could not load this data, please try again later.",
@@ -42,7 +42,8 @@
     "nemesis": "Nemesis",
     "teamsStandings": "Teams Standings",
     "tournaments": "Tournaments",
-    "settings": "Settings"
+    "settings": "Settings",
+    "private": "The player made this private"
   },
   "playerInfo": {
     "bestElo": {

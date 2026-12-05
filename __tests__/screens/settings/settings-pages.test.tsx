@@ -242,10 +242,12 @@ describe("privacy section", () => {
       "Show detailed stats",
       "Show team standings",
       "Show custom matches",
-      "Show last match time",
     ]) {
       expect(switchFor(name)).toBeChecked();
     }
+    // The last match time is always shown for now, it is not offered as a setting
+    expect(screen.queryByTestId("privacy-switch-lastMatchTime")).not.toBeInTheDocument();
+    expect(screen.getAllByRole("switch")).toHaveLength(5);
     expect(screen.getByText(/shows on your player card, for everyone\./)).toBeInTheDocument();
     expect(screen.getByText(/within 5 minutes/)).toBeInTheDocument();
   });
@@ -258,7 +260,7 @@ describe("privacy section", () => {
     const playerCard = await screen.findByTestId("privacy-group-playerCard");
     const matches = screen.getByTestId("privacy-group-matches");
     expect(within(playerCard).getByText("Player Card & Stats")).toBeInTheDocument();
-    expect(within(playerCard).getAllByRole("switch")).toHaveLength(5);
+    expect(within(playerCard).getAllByRole("switch")).toHaveLength(4);
     expect(within(matches).getByText("Matches")).toBeInTheDocument();
     expect(within(matches).getAllByRole("switch")).toHaveLength(1);
     expect(
