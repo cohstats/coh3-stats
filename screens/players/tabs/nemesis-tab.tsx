@@ -19,6 +19,7 @@ import {
   Loader,
   Center,
   Alert,
+  Skeleton,
 } from "@mantine/core";
 import Link from "next/link";
 import EllipsisText from "../../../components/other/ellipsis-text";
@@ -296,14 +297,6 @@ const NemesisTab = ({
     }
   }, [profileID, hasNemesis]);
 
-  if (isNemesisLoading) {
-    return (
-      <Center pt={150} pb={150}>
-        <Loader />
-      </Center>
-    );
-  }
-
   if (nemesisError) {
     return <ErrorCard title={t("card.error.loadingError")} body={t("card.tabDataError")} />;
   }
@@ -311,6 +304,9 @@ const NemesisTab = ({
   if (nemesisResponse?.hidden) {
     return <HiddenByPlayer />;
   }
+
+  // While the nemesis load, the layout is rendered with placeholders so the page doesn't jump
+  const stompersLoading = isNemesisLoading || isLoading;
 
   if (platform !== "steam")
     return (
@@ -365,15 +361,15 @@ const NemesisTab = ({
               <Card.Section>
                 <Group m={"xs"} gap={"xs"}>
                   <Title order={4}>Top Nemesis -</Title>
-                  {stomperData?.topStomper?.data.player?.alias}*
+                  {!stompersLoading && <>{stomperData?.topStomper?.data.player?.alias}*</>}
                 </Group>
               </Card.Section>
-              {isLoading && (
+              {stompersLoading && (
                 <Center mx="auto">
                   <Loader />
                 </Center>
               )}
-              {!isLoading && <StomperCard stomper={stomperData?.topStomper} />}
+              {!stompersLoading && <StomperCard stomper={stomperData?.topStomper} />}
             </Card>
             <Card
               m={"xs"}
@@ -386,31 +382,37 @@ const NemesisTab = ({
               <Card.Section>
                 <Group m="xs" gap={"xs"}>
                   <Title order={4}>Top Victim -</Title>
-                  {stomperData?.topVictim?.data.player?.alias}*
+                  {!stompersLoading && <>{stomperData?.topVictim?.data.player?.alias}*</>}
                 </Group>
               </Card.Section>
-              {isLoading && (
+              {stompersLoading && (
                 <Center mx="auto">
                   <Loader />
                 </Center>
               )}
-              {!isLoading && <StomperCard stomper={stomperData?.topVictim} />}
+              {!stompersLoading && <StomperCard stomper={stomperData?.topVictim} />}
             </Card>
           </Stack>
         </Flex>
         <Space h={"lg"} />
-        <NemesisCountriesSummary
-          nemesis={data}
-          selectedCountry={selectedCountry}
-          onSelectCountry={setSelectedCountry}
-        />
+        {isNemesisLoading ? (
+          // Roughly the height of the countries summary card
+          <Skeleton height={115} radius="md" />
+        ) : (
+          <NemesisCountriesSummary
+            nemesis={data}
+            selectedCountry={selectedCountry}
+            onSelectCountry={setSelectedCountry}
+          />
+        )}
         <Space h={"md"} />
         <DataTable
           minHeight={450}
           records={sortedData}
+          fetching={isNemesisLoading}
           sortStatus={sortStatus}
           onSortStatusChange={setSortStatus}
-          noRecordsText="No 1v1 nemesis tracked"
+          noRecordsText={isNemesisLoading ? "" : "No 1v1 nemesis tracked"}
           withTableBorder={true}
           borderRadius="md"
           striped={true}
@@ -486,6 +488,7 @@ const NemesisTab = ({
               sortable: true,
               textAlign: "center",
               title: "Last Match",
+              width: 150,
               render: ({ lm }) => {
                 return lm ? <DynamicTimeAgo timestamp={lm} /> : "-";
               },

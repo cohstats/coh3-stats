@@ -1,28 +1,31 @@
 import React from "react";
-import { Alert, Center } from "@mantine/core";
+import { Stack, Text } from "@mantine/core";
 import { IconLock } from "@tabler/icons-react";
 import { useTranslation } from "next-i18next/pages";
 
 /**
- * Shown in place of a player card section the Player made private (Privacy Setting).
- * `compact` is for the small widgets on the Standings tab.
+ * Shown in place of a player card section the Player made private (Privacy Setting): a lock and
+ * "Private" in the middle, no colored background. `compact` is for the small widgets on the
+ * Standings tab.
  */
 const HiddenByPlayer = ({ compact = false }: { compact?: boolean }) => {
   const { t } = useTranslation("players");
 
   return (
-    <Center p={compact ? "xs" : "md"} data-testid="hidden-by-player">
-      <Alert
-        icon={<IconLock size={compact ? "1rem" : "1.5rem"} />}
-        title={t("card.hiddenByPlayer.title")}
-        color="gray"
-        variant="light"
-        w={compact ? "100%" : undefined}
-        miw={compact ? undefined : 300}
-      >
-        {t("card.hiddenByPlayer.message")}
-      </Alert>
-    </Center>
+    <Stack
+      align="center"
+      justify="center"
+      gap={compact ? 4 : "xs"}
+      py={compact ? "md" : 60}
+      c="dimmed"
+      title={t("card.hiddenByPlayer.message")}
+      data-testid="hidden-by-player"
+    >
+      <IconLock size={compact ? 24 : 40} stroke={1.5} aria-hidden />
+      <Text fw={600} size={compact ? "sm" : "lg"}>
+        {t("card.hiddenByPlayer.label")}
+      </Text>
+    </Stack>
   );
 };
 

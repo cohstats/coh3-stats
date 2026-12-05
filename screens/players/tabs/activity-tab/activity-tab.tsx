@@ -10,6 +10,7 @@ import {
   Select,
   Group,
   Loader,
+  Skeleton,
 } from "@mantine/core";
 import dynamic from "next/dynamic";
 import dayjs from "dayjs";
@@ -85,6 +86,29 @@ const ActivityTab = ({
     const browserTimezone = getBrowserTimezoneOffset();
     setSelectedTimezone(browserTimezone);
   }, []);
+
+  if (isLoading && platform === "steam") {
+    // Placeholders with the same heights as the charts, so the page doesn't jump once loaded
+    return (
+      <Container size={"lg"} pl={0} pr={0} data-testid="player-activity-tab-loading">
+        <Space h={"lg"} />
+        <div style={{ height: 200 * yearDiff, paddingBottom: 30, position: "relative" }}>
+          <Skeleton height="100%" radius="md" />
+          <Center style={{ position: "absolute", inset: 0 }}>
+            <Loader />
+          </Center>
+        </div>
+        <Space h={"lg"} />
+        <div style={{ height: 200, paddingBottom: 50 }}>
+          <Skeleton height="100%" radius="md" />
+        </div>
+        <Space h={"lg"} />
+        <div style={{ height: 200 }}>
+          <Skeleton height="100%" radius="md" />
+        </div>
+      </Container>
+    );
+  }
 
   if (isLoading) {
     return (

@@ -242,12 +242,33 @@ describe("privacy section", () => {
       "Show detailed stats",
       "Show team standings",
       "Show custom matches",
-      "Show last match time",
     ]) {
       expect(switchFor(name)).toBeChecked();
     }
+    // The last match time is always shown for now, it is not offered as a setting
+    expect(screen.queryByTestId("privacy-switch-lastMatchTime")).not.toBeInTheDocument();
+    expect(screen.getAllByRole("switch")).toHaveLength(5);
     expect(screen.getByText(/shows on your player card, for everyone\./)).toBeInTheDocument();
     expect(screen.getByText(/within 5 minutes/)).toBeInTheDocument();
+  });
+
+  test("groups the switches into Player Card & Stats and Matches", async () => {
+    login();
+    getSettings = () => jsonResponse(200, makeSettings({ private: ALL_SHOWN }));
+    renderPage(PrivacySettingsPage);
+
+    const playerCard = await screen.findByTestId("privacy-group-playerCard");
+    const matches = screen.getByTestId("privacy-group-matches");
+    expect(within(playerCard).getByText("Player Card & Stats")).toBeInTheDocument();
+    expect(within(playerCard).getAllByRole("switch")).toHaveLength(4);
+    expect(within(matches).getByText("Matches")).toBeInTheDocument();
+    expect(within(matches).getAllByRole("switch")).toHaveLength(1);
+    expect(
+      within(matches).getByRole("switch", { name: switchName("Show custom matches") }),
+    ).toBeInTheDocument();
+    expect(within(matches).getByTestId("privacy-key-note-customMatches")).toHaveTextContent(
+      "Disable this if you need to hide the results in tournaments.",
+    );
   });
 
   test("Save is disabled until something changes", async () => {
@@ -614,6 +635,10 @@ describe("account section", () => {
       "href",
       "/players/12345",
     );
+    // The whole row is the link: avatar, alias and the "View my player card" text
+    const cardLink = screen.getByTestId("account-player-card-link");
+    expect(cardLink).toContainElement(screen.getByTestId("account-alias"));
+    expect(cardLink).toHaveTextContent("View my player card");
   });
 
   test("works for a Player that is not indexed yet", async () => {

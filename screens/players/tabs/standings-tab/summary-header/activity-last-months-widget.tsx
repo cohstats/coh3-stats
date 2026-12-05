@@ -98,12 +98,13 @@ const ActivityLastMonthsWidget = ({
             style={{
               backgroundColor: toolTipBackground,
               padding: "5px",
-              paddingLeft: "10px",
-              paddingRight: "10px",
+              paddingLeft: "14px",
+              paddingRight: "14px",
               whiteSpace: "nowrap",
             }}
           >
-            <Group gap={"xs"}>
+            {/* nowrap: a day with many matches (10 W - 10 L) must stay on one line */}
+            <Group gap={"xs"} wrap="nowrap">
               {day}:{" "}
               <Text span c={"green"}>
                 {" "}

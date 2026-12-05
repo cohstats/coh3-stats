@@ -45,6 +45,10 @@
     "intro": "Choose what your player card shows.",
     "switchOn": "SHOW",
     "switchOff": "HIDE",
+    "groups": {
+      "playerCard": "Player Card & Stats",
+      "matches": "Matches"
+    },
     "note": "These settings control what coh3stats.com shows on your player card, for everyone. Match and leaderboard data come from Relic's public API and may still be visible elsewhere.",
     "keys": {
       "activity": {
@@ -65,11 +69,8 @@
       },
       "customMatches": {
         "label": "Show custom matches",
-        "description": "Games outside of automatch in your recent matches."
-      },
-      "lastMatchTime": {
-        "label": "Show last match time",
-        "description": "The date of your last match in the standings."
+        "description": "Games outside of automatch in your recent matches.",
+        "note": "Disable this if you need to hide the results in tournaments."
       }
     }
   },

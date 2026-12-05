@@ -7,14 +7,19 @@ import { SOCIAL_PLATFORMS, SocialPlatform, isSocialPlatform } from "./social-pla
 export type PrivacyKey =
   "activity" | "nemesis" | "detailedStats" | "teamStandings" | "customMatches" | "lastMatchTime";
 
+/**
+ * The Privacy Settings a Player can change in the settings. `lastMatchTime` is left out on
+ * purpose: the last match time is always shown for now.
+ */
+export type EditablePrivacyKey = Exclude<PrivacyKey, "lastMatchTime">;
+
 /** Display order */
-export const PRIVACY_KEYS: PrivacyKey[] = [
+export const PRIVACY_KEYS: EditablePrivacyKey[] = [
   "activity",
   "nemesis",
   "detailedStats",
   "teamStandings",
   "customMatches",
-  "lastMatchTime",
 ];
 
 export interface OwnPlayerSettingsResponse {
@@ -39,7 +44,7 @@ export interface PlayerSettingsUpdate {
 }
 
 /** UI value of the Privacy switches: true = shown (the backend stores true = hidden) */
-export type PrivacyShowValues = Record<PrivacyKey, boolean>;
+export type PrivacyShowValues = Record<EditablePrivacyKey, boolean>;
 
 export type SocialValues = Record<SocialPlatform, string>;
 
