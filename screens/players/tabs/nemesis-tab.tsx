@@ -1,4 +1,8 @@
-import { platformType, ProcessedCOHPlayerStats } from "../../../src/coh3/coh3-types";
+import {
+  platformType,
+  PlayerNemesisItem,
+  PlayerNemesisResponse,
+} from "../../../src/coh3/coh3-types";
 import { DataTable, DataTableSortStatus } from "mantine-datatable";
 import {
   Anchor,
@@ -20,7 +24,8 @@ import Link from "next/link";
 import EllipsisText from "../../../components/other/ellipsis-text";
 import React, { useMemo } from "react";
 import {
-  getPlayerCardStatsOrNull,
+  getPlayerNemesisStats,
+  getPlayerProfileOrNull,
   triggerPlayerNemesisAliasesUpdate,
 } from "../../../src/apis/coh3stats-api";
 import CountryFlag from "../../../components/country-flag";
@@ -33,6 +38,10 @@ import { useTranslation } from "next-i18next/pages";
 import DynamicTimeAgo from "../../../components/other/dynamic-timeago";
 import NemesisCountriesSummary from "./nemesis-countries-summary";
 import { filterAndSortNemesis, NemesisRecord } from "../../../src/players/nemesis";
+import { playerTabKeys } from "../../../src/players/player-stats";
+import { InitialTabData, usePlayerTabData } from "../../../src/players/use-player-tab-data";
+import HiddenByPlayer from "./components/hidden-by-player";
+import ErrorCard from "../../../components/error-card";
 
 // Simplified interface for what we actually need in StomperCard
 interface StomperPlayerData {
@@ -52,8 +61,8 @@ interface IndividualNemesis {
   } | null;
 }
 
-const findStompers = (playerStatsData: ProcessedCOHPlayerStats | undefined) => {
-  const data = playerStatsData?.nemesis || [];
+const findStompers = (nemesis: Array<PlayerNemesisItem>) => {
+  const data = nemesis;
 
   const topStomper: IndividualNemesis = {
     diff: 0,
@@ -166,17 +175,29 @@ const StomperCard = ({
   );
 };
 
+const NO_NEMESIS: Array<PlayerNemesisItem> = [];
+
 const NemesisTab = ({
-  playerStatsData,
+  initial,
   platform,
   profileID,
 }: {
-  playerStatsData: ProcessedCOHPlayerStats | undefined;
+  // Rendered on the server when the page was opened on this tab
+  initial?: InitialTabData<PlayerNemesisResponse> | null;
   platform: platformType;
   profileID: string;
 }) => {
   const { t } = useTranslation("players");
-  const data = playerStatsData?.nemesis || [];
+  const {
+    data: nemesisResponse,
+    isLoading: isNemesisLoading,
+    error: nemesisError,
+  } = usePlayerTabData(
+    playerTabKeys.nemesis(profileID),
+    () => getPlayerNemesisStats(profileID),
+    initial,
+  );
+  const data = nemesisResponse?.nemesis || NO_NEMESIS;
 
   const [sortStatus, setSortStatus] = React.useState<DataTableSortStatus<NemesisRecord>>({
     columnAccessor: "total",
@@ -191,12 +212,12 @@ const NemesisTab = ({
 
   const sortedData = useMemo(
     () =>
-      filterAndSortNemesis(playerStatsData?.nemesis || [], {
+      filterAndSortNemesis(data, {
         columnAccessor: sortStatus.columnAccessor as string,
         direction: sortStatus.direction,
         country: selectedCountry,
       }),
-    [playerStatsData?.nemesis, sortStatus, selectedCountry],
+    [data, sortStatus, selectedCountry],
   );
 
   const [stomperData, setStomperData] = React.useState<{
@@ -212,8 +233,8 @@ const NemesisTab = ({
   const [isLoading, setIsLoading] = React.useState<boolean>(data.length !== 0);
 
   const stompers = useMemo(() => {
-    return findStompers(playerStatsData);
-  }, [playerStatsData]);
+    return findStompers(data);
+  }, [data]);
 
   React.useEffect(() => {
     (async () => {
@@ -224,17 +245,11 @@ const NemesisTab = ({
         let PromiseTopVictimData;
 
         if (stompers.topStomper.player?.profile_id) {
-          PromiseTopStomperData = getPlayerCardStatsOrNull(
-            stompers.topStomper.player?.profile_id,
-            "",
-          );
+          PromiseTopStomperData = getPlayerProfileOrNull(stompers.topStomper.player?.profile_id);
         }
 
         if (stompers.topVictim.player?.profile_id) {
-          PromiseTopVictimData = getPlayerCardStatsOrNull(
-            stompers.topVictim.player?.profile_id,
-            "",
-          );
+          PromiseTopVictimData = getPlayerProfileOrNull(stompers.topVictim.player?.profile_id);
         }
 
         const [topStomperData, topVictimData] = await Promise.all([
@@ -242,25 +257,25 @@ const NemesisTab = ({
           PromiseTopVictimData,
         ]);
         setStomperData({
-          topStomper: topStomperData?.playerStats
+          topStomper: topStomperData?.playerProfile
             ? {
                 data: stompers.topStomper,
                 playerData: {
-                  relicID: topStomperData.playerStats.profile_id,
-                  name: topStomperData.playerStats.alias,
-                  country: topStomperData.playerStats.country,
-                  avatarmedium: topStomperData.playerStats.steam_avatar || null,
+                  relicID: topStomperData.playerProfile.profile_id,
+                  name: topStomperData.playerProfile.alias,
+                  country: topStomperData.playerProfile.country,
+                  avatarmedium: topStomperData.playerProfile.steam_avatar || null,
                 },
               }
             : null,
-          topVictim: topVictimData?.playerStats
+          topVictim: topVictimData?.playerProfile
             ? {
                 data: stompers.topVictim,
                 playerData: {
-                  relicID: topVictimData.playerStats.profile_id,
-                  name: topVictimData.playerStats.alias,
-                  country: topVictimData.playerStats.country,
-                  avatarmedium: topVictimData.playerStats.steam_avatar || null,
+                  relicID: topVictimData.playerProfile.profile_id,
+                  name: topVictimData.playerProfile.alias,
+                  country: topVictimData.playerProfile.country,
+                  avatarmedium: topVictimData.playerProfile.steam_avatar || null,
                 },
               }
             : null,
@@ -273,13 +288,29 @@ const NemesisTab = ({
     })();
   }, [stompers]);
 
+  // Once per player, as soon as we know they have any nemesis
+  const hasNemesis = data.length > 0;
   React.useEffect(() => {
-    (async () => {
-      if (data.length > 0) {
-        triggerPlayerNemesisAliasesUpdate(profileID).then().catch(console.error);
-      }
-    })();
-  }, [profileID]);
+    if (hasNemesis) {
+      triggerPlayerNemesisAliasesUpdate(profileID).then().catch(console.error);
+    }
+  }, [profileID, hasNemesis]);
+
+  if (isNemesisLoading) {
+    return (
+      <Center pt={150} pb={150}>
+        <Loader />
+      </Center>
+    );
+  }
+
+  if (nemesisError) {
+    return <ErrorCard title={t("card.error.loadingError")} body={t("card.tabDataError")} />;
+  }
+
+  if (nemesisResponse?.hidden) {
+    return <HiddenByPlayer />;
+  }
 
   if (platform !== "steam")
     return (

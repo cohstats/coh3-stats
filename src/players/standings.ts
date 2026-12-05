@@ -1,7 +1,6 @@
 import {
   leaderBoardType,
   PlayerCardDataType,
-  PlayerProfileCOHStats,
   PlayerStatsFromRelicAllPlatforms,
   raceType,
   RawLeaderboardStat,
@@ -89,7 +88,7 @@ const filterOnlyPlayerStatGroup = (statGroups: Array<RawStatGroup>) => {
 
 const processPlayerInfoAPIResponse = (
   data: PlayerStatsFromRelicAllPlatforms,
-  playerStatsData?: PlayerProfileCOHStats | null,
+  playerStatsData?: { steam_id?: string; steam_avatar?: string | null } | null,
 ): PlayerCardDataType => {
   return {
     platform: data.platform,

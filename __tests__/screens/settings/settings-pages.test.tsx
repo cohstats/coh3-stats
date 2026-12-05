@@ -72,7 +72,7 @@ type Handler = (body?: any) => Response | Promise<Response>;
 
 let getSettings: Handler;
 let patchSettings: jest.Mock<Response | Promise<Response>, [any]>;
-let playerStats: Handler;
+let playerProfile: Handler;
 let refresh: Handler;
 let fetchMock: jest.Mock;
 
@@ -110,7 +110,7 @@ beforeEach(() => {
     const response = makeSettings({ private: { ...ALL_SHOWN, ...(body.private ?? {}) } });
     return jsonResponse(200, response);
   });
-  playerStats = () => jsonResponse(200, { playerStats: { alias: "MrTester" } });
+  playerProfile = () => jsonResponse(200, { playerProfile: { alias: "MrTester" } });
   refresh = () => new Promise<Response>(() => undefined);
 
   fetchMock = jest.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -120,7 +120,7 @@ beforeEach(() => {
         ? patchSettings(JSON.parse(String(init.body)))
         : getSettings();
     }
-    if (url.endsWith("/players/12345/stats")) return playerStats();
+    if (url.endsWith("/players/12345/profile")) return playerProfile();
     if (url === "/api/auth/logout") return jsonResponse(200, {});
     if (url === "/api/auth/refresh") return refresh();
     throw new Error(`Unexpected fetch ${url}`);
@@ -205,7 +205,7 @@ describe("settings menu", () => {
 
   test("falls back to the Profile ID when the alias can't be loaded", async () => {
     login();
-    playerStats = () => jsonResponse(500, { error: "boom" });
+    playerProfile = () => jsonResponse(500, { error: "boom" });
     renderPage(PrivacySettingsPage);
 
     await screen.findByRole("switch", { name: switchName("Show nemesis") });

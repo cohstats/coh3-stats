@@ -18,6 +18,11 @@
       "title": "Error loading the player card",
       "loadingError": "Error loading the player card"
     },
+    "hiddenByPlayer": {
+      "title": "Hidden by the player",
+      "message": "The player made this part of their profile private."
+    },
+    "tabDataError": "Could not load this data, please try again later.",
     "title": "Player card - {{name}}",
     "titleWithView": {
       "recentMatches": "Player card - {{name}} - Recent Matches",

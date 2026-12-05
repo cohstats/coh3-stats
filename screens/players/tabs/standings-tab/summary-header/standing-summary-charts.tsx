@@ -1,4 +1,4 @@
-import { InternalStandings, ProcessedCOHPlayerStats } from "../../../../../src/coh3/coh3-types";
+import { InternalStandings, ProcessedActivityByDate } from "../../../../../src/coh3/coh3-types";
 import dynamic from "next/dynamic";
 import { Group, Paper, Text } from "@mantine/core";
 import React from "react";
@@ -31,10 +31,12 @@ const ActivityLastMonths = dynamic(() => import("./activity-last-months-widget")
 
 const StandingsSummaryCharts = ({
   playerStandings,
-  playerStatsData,
+  activityByDate,
+  activityHidden,
 }: {
   playerStandings: InternalStandings;
-  playerStatsData: ProcessedCOHPlayerStats | undefined;
+  activityByDate: ProcessedActivityByDate | null | undefined;
+  activityHidden: boolean;
 }) => {
   const chartHeight = 160;
 
@@ -93,7 +95,7 @@ const StandingsSummaryCharts = ({
           }}
           data-testid="chart-activity-last-months"
         >
-          <ActivityLastMonths playerStatsData={playerStatsData} />
+          <ActivityLastMonths activityByDate={activityByDate} hidden={activityHidden} />
         </div>
       </Paper>
     </Group>
