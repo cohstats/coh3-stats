@@ -1,249 +1,83 @@
 import { processPlayerInfoAPIResponse } from "../../src/players/standings";
-import { getPlayerCardStatsOrNull } from "../../src/apis/coh3stats-api";
+import {
+  getPlayerActivityStats,
+  getPlayerDetailedStats,
+  getPlayerNemesisStats,
+  getPlayerProfileOrNull,
+} from "../../src/apis/coh3stats-api";
 import { GetServerSideProps } from "next";
 
 import PlayerCard from "../../screens/players";
-import { PlayerProfileCOHStats, ProcessedCOHPlayerStats } from "../../src/coh3/coh3-types";
-import {
-  gameTypesIDsTypeAsKey,
-  leaderboardsIDAsObject,
-  raceIDsNameAsKey,
-} from "../../src/coh3/coh3-data";
 import { serverSideTranslations } from "next-i18next/pages/serverSideTranslations";
 import { z } from "zod";
 import { getPlayerStatsFromRelic } from "../../src/coh3/coh3-players";
 import { getLadderTournamentPlayerData } from "../../src/apis/ladder-tournament-api";
 import { getIroncladPlayerData } from "../../src/apis/ironclad-tournament-api";
 import type { PlayerTournamentsData } from "../../src/players/tournaments";
-
-const ProcessPlayerCardStatsData = (
-  playerStatsData: PlayerProfileCOHStats | null,
-): ProcessedCOHPlayerStats => {
-  const processedActivityByDate = [];
-  for (const [date, value] of Object.entries(playerStatsData?.stats?.activityByDate || {})) {
-    processedActivityByDate.push({
-      day: date,
-      value: value.w - value.l,
-      wins: value.w,
-      losses: value.l,
-    });
-  }
-
-  const processedActivityByHour = [];
-  for (const [hour, value] of Object.entries(playerStatsData?.stats?.activityByHour || {})) {
-    processedActivityByHour.push({
-      hour,
-      value: value.w + value.l,
-      wins: value.w,
-      losses: value.l,
-    });
-  }
-
-  const processedActivityByDayOfWeek = [];
-  for (const [dayOfWeek, value] of Object.entries(
-    playerStatsData?.stats?.activityByWeekDay || {},
-  )) {
-    processedActivityByDayOfWeek.push({
-      day: dayOfWeek,
-      value: value.w + value.l,
-      wins: value.w,
-      losses: value.l,
-    });
-  }
-
-  const nemesisArray = Object.entries(playerStatsData?.stats?.nemesis || {})
-    .map(([id, value]) => ({
-      profile_id: id,
-      ...value,
-    }))
-    .sort((a, b) => b.w + b.l - (a.w + a.l));
-
-  const statGroupKey = Object.keys(playerStatsData?.stats?.statGroups || {})[0];
-  const playerStatGroupId = statGroupKey?.match(/^\d+-\d+-(\d+)$/)?.[1];
-  if (!playerStatGroupId) {
-    console.warn("Failed to get playerStatGroupId from statGroupKey", statGroupKey);
-  }
-
-  const statGroupsStats = {
-    "1v1": {
-      german:
-        playerStatsData?.stats?.statGroups[
-          `${raceIDsNameAsKey["german"]}-${gameTypesIDsTypeAsKey["1v1"]}-${playerStatGroupId}`
-        ] || null,
-      american:
-        playerStatsData?.stats?.statGroups[
-          `${raceIDsNameAsKey["american"]}-${gameTypesIDsTypeAsKey["1v1"]}-${playerStatGroupId}`
-        ] || null,
-      dak:
-        playerStatsData?.stats?.statGroups[
-          `${raceIDsNameAsKey["dak"]}-${gameTypesIDsTypeAsKey["1v1"]}-${playerStatGroupId}`
-        ] || null,
-      british:
-        playerStatsData?.stats?.statGroups[
-          `${raceIDsNameAsKey["british"]}-${gameTypesIDsTypeAsKey["1v1"]}-${playerStatGroupId}`
-        ] || null,
-    },
-    "2v2": {
-      german:
-        playerStatsData?.stats?.statGroups[
-          `${raceIDsNameAsKey["german"]}-${gameTypesIDsTypeAsKey["2v2"]}-${playerStatGroupId}`
-        ] || null,
-      american:
-        playerStatsData?.stats?.statGroups[
-          `${raceIDsNameAsKey["american"]}-${gameTypesIDsTypeAsKey["2v2"]}-${playerStatGroupId}`
-        ] || null,
-      dak:
-        playerStatsData?.stats?.statGroups[
-          `${raceIDsNameAsKey["dak"]}-${gameTypesIDsTypeAsKey["2v2"]}-${playerStatGroupId}`
-        ] || null,
-      british:
-        playerStatsData?.stats?.statGroups[
-          `${raceIDsNameAsKey["british"]}-${gameTypesIDsTypeAsKey["2v2"]}-${playerStatGroupId}`
-        ] || null,
-    },
-    "3v3": {
-      german:
-        playerStatsData?.stats?.statGroups[
-          `${raceIDsNameAsKey["german"]}-${gameTypesIDsTypeAsKey["3v3"]}-${playerStatGroupId}`
-        ] || null,
-      american:
-        playerStatsData?.stats?.statGroups[
-          `${raceIDsNameAsKey["american"]}-${gameTypesIDsTypeAsKey["3v3"]}-${playerStatGroupId}`
-        ] || null,
-      dak:
-        playerStatsData?.stats?.statGroups[
-          `${raceIDsNameAsKey["dak"]}-${gameTypesIDsTypeAsKey["3v3"]}-${playerStatGroupId}`
-        ] || null,
-      british:
-        playerStatsData?.stats?.statGroups[
-          `${raceIDsNameAsKey["british"]}-${gameTypesIDsTypeAsKey["3v3"]}-${playerStatGroupId}`
-        ] || null,
-    },
-    "4v4": {
-      german:
-        playerStatsData?.stats?.statGroups[
-          `${raceIDsNameAsKey["german"]}-${gameTypesIDsTypeAsKey["4v4"]}-${playerStatGroupId}`
-        ] || null,
-      american:
-        playerStatsData?.stats?.statGroups[
-          `${raceIDsNameAsKey["american"]}-${gameTypesIDsTypeAsKey["4v4"]}-${playerStatGroupId}`
-        ] || null,
-      dak:
-        playerStatsData?.stats?.statGroups[
-          `${raceIDsNameAsKey["dak"]}-${gameTypesIDsTypeAsKey["4v4"]}-${playerStatGroupId}`
-        ] || null,
-      british:
-        playerStatsData?.stats?.statGroups[
-          `${raceIDsNameAsKey["british"]}-${gameTypesIDsTypeAsKey["4v4"]}-${playerStatGroupId}`
-        ] || null,
-    },
-  };
-
-  // This is stat group ID for the player - it's in format 2387-2130255, where the first is stat group / second is leaderboard ID
-  // So far relic stores only personal player leaderboards but in the future they might add teams
-  const statGroupID = Object.keys(playerStatsData?.leaderboardStats || {})[0]?.match(
-    /^(\d+)-\d+$/,
-  )?.[1];
-
-  // Recheck later if we need to do any modifications of the data
-  const leaderBoardStats = {
-    "1v1": {
-      german:
-        playerStatsData?.leaderboardStats?.[
-          `${statGroupID}-${leaderboardsIDAsObject["1v1"].german}`
-        ] || null,
-      american:
-        playerStatsData?.leaderboardStats?.[
-          `${statGroupID}-${leaderboardsIDAsObject["1v1"].american}`
-        ] || null,
-      dak:
-        playerStatsData?.leaderboardStats?.[
-          `${statGroupID}-${leaderboardsIDAsObject["1v1"].dak}`
-        ] || null,
-      british:
-        playerStatsData?.leaderboardStats?.[
-          `${statGroupID}-${leaderboardsIDAsObject["1v1"].british}`
-        ] || null,
-    },
-    "2v2": {
-      german:
-        playerStatsData?.leaderboardStats?.[
-          `${statGroupID}-${leaderboardsIDAsObject["2v2"].german}`
-        ] || null,
-      american:
-        playerStatsData?.leaderboardStats?.[
-          `${statGroupID}-${leaderboardsIDAsObject["2v2"].american}`
-        ] || null,
-      dak:
-        playerStatsData?.leaderboardStats?.[
-          `${statGroupID}-${leaderboardsIDAsObject["2v2"].dak}`
-        ] || null,
-      british:
-        playerStatsData?.leaderboardStats?.[
-          `${statGroupID}-${leaderboardsIDAsObject["2v2"].british}`
-        ] || null,
-    },
-    "3v3": {
-      german:
-        playerStatsData?.leaderboardStats?.[
-          `${statGroupID}-${leaderboardsIDAsObject["3v3"].german}`
-        ] || null,
-      american:
-        playerStatsData?.leaderboardStats?.[
-          `${statGroupID}-${leaderboardsIDAsObject["3v3"].american}`
-        ] || null,
-      dak:
-        playerStatsData?.leaderboardStats?.[
-          `${statGroupID}-${leaderboardsIDAsObject["3v3"].dak}`
-        ] || null,
-      british:
-        playerStatsData?.leaderboardStats?.[
-          `${statGroupID}-${leaderboardsIDAsObject["3v3"].british}`
-        ] || null,
-    },
-    "4v4": {
-      german:
-        playerStatsData?.leaderboardStats?.[
-          `${statGroupID}-${leaderboardsIDAsObject["4v4"].german}`
-        ] || null,
-      american:
-        playerStatsData?.leaderboardStats?.[
-          `${statGroupID}-${leaderboardsIDAsObject["4v4"].american}`
-        ] || null,
-      dak:
-        playerStatsData?.leaderboardStats?.[
-          `${statGroupID}-${leaderboardsIDAsObject["4v4"].dak}`
-        ] || null,
-      british:
-        playerStatsData?.leaderboardStats?.[
-          `${statGroupID}-${leaderboardsIDAsObject["4v4"].british}`
-        ] || null,
-    },
-  };
-
-  const processedAliasHistory =
-    playerStatsData?.alias_history?.map((data) => ({
-      alias: data.alias,
-      updatedAt: data.updatedAt._seconds,
-    })) || [];
-
-  return {
-    activityByWeekDay: processedActivityByDayOfWeek,
-    activityByDate: processedActivityByDate,
-    activityByHour: processedActivityByHour,
-    nemesis: nemesisArray,
-    customGamesHidden: playerStatsData?.customGamesHidden?.hidden || false,
-    statGroups: statGroupsStats,
-    leaderBoardStats: leaderBoardStats,
-    aliasHistory: processedAliasHistory,
-  };
-};
+import {
+  getDetailedStatsSelection,
+  hideLastMatchDates,
+  playerTabKeys,
+  PlayerTabsInitialData,
+  processPlayerProfile,
+} from "../../src/players/player-stats";
+import type { InitialTabData } from "../../src/players/use-player-tab-data";
 
 // Validation schema for player ID
 const PlayerIDSchema = z
   .string()
   .min(1, "Player ID cannot be empty")
   .regex(/^\d+$/, "Player ID must be a valid number");
+
+/**
+ * Never throws - a failed tab request just leaves the tab to load its data in the browser.
+ */
+const loadInitialTabData = async <T,>(
+  key: string,
+  fetcher: () => Promise<T | null>,
+): Promise<InitialTabData<T> | null> => {
+  try {
+    return { key, data: await fetcher() };
+  } catch (e) {
+    console.error(`SSR Players - failed to load tab data ${key}`, e);
+    return null;
+  }
+};
+
+/**
+ * The data of the tab the visitor lands on, so deep links (`?view=`) render with data right
+ * away. Switching tabs later is a shallow navigation, the tabs load their own data then.
+ */
+const loadInitialTabsData = async (
+  playerID: string,
+  view: string | undefined,
+  query: { faction?: string | string[]; type?: string | string[] },
+  xff: string,
+): Promise<PlayerTabsInitialData> => {
+  if (view === "standingsDetails") {
+    const { mode, faction } = getDetailedStatsSelection(query);
+    return {
+      detailed: await loadInitialTabData(playerTabKeys.detailed(playerID, mode, faction), () =>
+        getPlayerDetailedStats(playerID, mode, faction, xff),
+      ),
+    };
+  }
+  if (view === "activity") {
+    return {
+      activity: await loadInitialTabData(playerTabKeys.activity(playerID), () =>
+        getPlayerActivityStats(playerID, xff),
+      ),
+    };
+  }
+  if (view === "nemesis") {
+    return {
+      nemesis: await loadInitialTabData(playerTabKeys.nemesis(playerID), () =>
+        getPlayerNemesisStats(playerID, xff),
+      ),
+    };
+  }
+  return {};
+};
 
 export const getServerSideProps: GetServerSideProps<any, { playerID: string }> = async ({
   params: paramsPromise,
@@ -264,7 +98,8 @@ export const getServerSideProps: GetServerSideProps<any, { playerID: string }> =
         error: "Invalid player ID",
         playerID: null,
         playerDataAPI: null,
-        playerStatsData: null,
+        playerProfile: null,
+        initialTabsData: {},
         tournamentData: null,
         ...(await serverSideTranslations(locale, ["common", "players"])),
       },
@@ -272,28 +107,26 @@ export const getServerSideProps: GetServerSideProps<any, { playerID: string }> =
   }
 
   const playerID = playerIDValidation.data;
-  const { view } = query;
+  const view = typeof query.view === "string" ? query.view : undefined;
   const xff = `${req.headers["x-forwarded-for"]}`;
 
-  // const viewStandings = view === "standings";
   // Tournament data are loaded only for the tournaments tab (the tab switch to it is not shallow)
   const viewTournaments = view === "tournaments";
 
   console.log(`SSR - /players/${playerID}, view: ${view}, locale: ${locale}`);
 
   let playerData = null;
-  let playerStatsData = null;
+  let playerProfile = null;
+  let initialTabsData: PlayerTabsInitialData = {};
   let error = null;
   let tournamentData: PlayerTournamentsData | null = null;
 
-  // const prevPage = req.headers.referer;
-  // const prevPlayerId = prevPage?.match(/.+players\/(\d+).+/)?.[1];
-  // const isSamePlayer = prevPlayerId === playerID;
-  // const isFromPlayerPage = isSamePlayer && Boolean(prevPage?.includes("/players/"));
-
   try {
     const PromisePlayerCardData = getPlayerStatsFromRelic(playerID);
-    const PromisePlayerCardStatsData = getPlayerCardStatsOrNull(playerID, xff);
+    // Never throws, null when it fails
+    const PromisePlayerProfile = getPlayerProfileOrNull(playerID, xff);
+    // Never throws
+    const PromiseInitialTabsData = loadInitialTabsData(playerID, view, query, xff);
     // Never throws, failed parts are returned as null
     const PromiseTournamentData: Promise<PlayerTournamentsData | null> = viewTournaments
       ? Promise.all([
@@ -302,20 +135,26 @@ export const getServerSideProps: GetServerSideProps<any, { playerID: string }> =
         ]).then(([ladder, ironclad]) => ({ ladder, ironclad }))
       : Promise.resolve(null);
 
-    const [playerAPIData, playerCardStatsData, playerTournamentData] = await Promise.all([
-      PromisePlayerCardData,
-      PromisePlayerCardStatsData,
-      PromiseTournamentData,
-    ]);
+    const [playerAPIData, playerProfileData, playerInitialTabsData, playerTournamentData] =
+      await Promise.all([
+        PromisePlayerCardData,
+        PromisePlayerProfile,
+        PromiseInitialTabsData,
+        PromiseTournamentData,
+      ]);
 
     tournamentData = playerTournamentData;
-
-    playerStatsData = playerCardStatsData?.playerStats
-      ? ProcessPlayerCardStatsData(playerCardStatsData.playerStats)
-      : null;
+    initialTabsData = playerInitialTabsData;
+    playerProfile = playerProfileData ? processPlayerProfile(playerProfileData) : null;
     playerData = playerAPIData
-      ? processPlayerInfoAPIResponse(playerAPIData, playerCardStatsData?.playerStats)
+      ? processPlayerInfoAPIResponse(playerAPIData, playerProfileData?.playerProfile)
       : null;
+
+    // The Player hid their last match time - drop it before it reaches the page. When the
+    // profile could not be loaded the setting is unknown, so it is hidden as well.
+    if (playerData && (!playerProfile || playerProfile.settings.private.lastMatchTime)) {
+      playerData.standings = hideLastMatchDates(playerData.standings);
+    }
 
     res.setHeader("Cache-Control", "public, max-age=15, s-maxage=30, stale-while-revalidate=60");
     res.setHeader("x-robots-tag", "nofollow");
@@ -330,7 +169,8 @@ export const getServerSideProps: GetServerSideProps<any, { playerID: string }> =
       playerID,
       playerDataAPI: playerData,
       error,
-      playerStatsData,
+      playerProfile,
+      initialTabsData,
       tournamentData,
       ...(await serverSideTranslations(locale, ["common", "players"])),
     }, // will be passed to the page component as props

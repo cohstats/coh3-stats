@@ -47,8 +47,10 @@ const PlayerRecentMatchesTab = ({
   customGamesHidden,
 }: {
   profileID: string;
-  customGamesHidden: boolean | undefined | null;
+  // `null` when the profile (and so the setting) could not be loaded - hidden then as well
+  customGamesHidden: boolean | null;
 }) => {
+  const hideCustomGames = customGamesHidden !== false;
   // const { t } = useTranslation('players');
   const theme = useMantineTheme();
   const isMobile = useMediaQuery(`(max-width: ${theme.breakpoints.xs})`);
@@ -62,7 +64,7 @@ const PlayerRecentMatchesTab = ({
       try {
         const data = await getPlayerRecentMatches(profileID);
 
-        if (customGamesHidden && data.length > 0) {
+        if (hideCustomGames && data.length > 0) {
           setMatchData(data.filter((match) => match.matchtype_id !== 0));
         } else {
           setMatchData(data);
@@ -525,7 +527,7 @@ const PlayerRecentMatchesTab = ({
           />
         </Stack>
       </Group>
-      {customGamesHidden && (
+      {hideCustomGames && (
         <Center>
           <Text span size={"sm"} c="dimmed">
             Custom games are hidden for this player. Please contact admin to enable them.

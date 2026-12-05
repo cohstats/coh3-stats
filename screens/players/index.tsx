@@ -1,4 +1,5 @@
-import { PlayerCardDataType, ProcessedCOHPlayerStats } from "../../src/coh3/coh3-types";
+import { PlayerCardDataType, ProcessedPlayerProfile } from "../../src/coh3/coh3-types";
+import type { PlayerTabsInitialData } from "../../src/players/player-stats";
 import { calculatePlayerSummary, PlayerSummaryType } from "../../src/players/utils";
 import { localizedNames } from "../../src/coh3/coh3-data";
 import { useRouter } from "next/router";
@@ -34,6 +35,7 @@ import TournamentsTab from "./tabs/tournaments-tab/tournaments-tab";
 import type { PlayerTournamentsData } from "../../src/players/tournaments";
 import TeamsStandingsTab from "./tabs/teams-standings-tab/teams-standings-tab";
 import TeamDetailsTab from "./tabs/team-details-tab/team-details-tab";
+import HiddenByPlayer from "./tabs/components/hidden-by-player";
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 import config from "../../config";
 import { getPlayerCardRoute, getSettingsRoute } from "../../src/routes";
@@ -99,13 +101,17 @@ const PlayerCard = ({
   playerID,
   playerDataAPI,
   error,
-  playerStatsData,
+  playerProfile,
+  initialTabsData,
   tournamentData,
 }: {
   playerID: string;
   playerDataAPI: PlayerCardDataType | null;
   error: string;
-  playerStatsData: ProcessedCOHPlayerStats | undefined;
+  // From /players/:id/profile, null when it failed to load
+  playerProfile: ProcessedPlayerProfile | null;
+  // Data of the tab the page was opened on (deep link)
+  initialTabsData: PlayerTabsInitialData;
   // Loaded with SSR only for the tournaments view
   tournamentData: PlayerTournamentsData | null;
 }) => {
@@ -336,39 +342,56 @@ const PlayerCard = ({
           <Tabs.Panel value="standings">
             <PlayerStandingsTab
               playerStandings={playerData.standings}
-              playerStatsData={playerStatsData}
+              playerProfile={playerProfile}
               platform={platform}
               profileID={playerID}
             />
           </Tabs.Panel>
           <Tabs.Panel value="standingsDetails">
-            <DetailedStatsTab playerStatsData={playerStatsData} t={t} />
+            <DetailedStatsTab profileID={playerID} initial={initialTabsData?.detailed} t={t} />
           </Tabs.Panel>
           <Tabs.Panel value={"recentMatches"}>
             <Space h="lg" />
             <PlayerRecentMatchesTab
               profileID={playerID}
-              customGamesHidden={playerStatsData?.customGamesHidden}
+              customGamesHidden={
+                playerProfile ? playerProfile.settings.private.customMatches : null
+              }
             />
           </Tabs.Panel>
           <Tabs.Panel value={"activity"}>
-            <ActivityTab playerStatsData={playerStatsData} platform={platform} />
+            <ActivityTab
+              profileID={playerID}
+              initial={initialTabsData?.activity}
+              platform={platform}
+            />
           </Tabs.Panel>
           <Tabs.Panel value={"nemesis"}>
             <NemesisTab
-              playerStatsData={playerStatsData}
+              initial={initialTabsData?.nemesis}
               platform={platform}
               profileID={playerID}
             />
           </Tabs.Panel>
           <Tabs.Panel value={"teamsStandings"}>
-            <TeamsStandingsTab profileID={playerID} t={t} />
+            <TeamsStandingsTab
+              profileID={playerID}
+              hidden={playerProfile ? playerProfile.settings.private.teamStandings : null}
+              t={t}
+            />
           </Tabs.Panel>
           <Tabs.Panel value={"tournaments"}>
             <TournamentsTab tournamentData={tournamentData} playerName={playerData.info.name} />
           </Tabs.Panel>
           <Tabs.Panel value={"teamDetails"}>
-            <TeamDetailsTab profileID={playerID} />
+            {/* Team details are part of the team standings, guarded the same way */}
+            {!playerProfile ? (
+              <ErrorCard title={t("card.error.loadingError")} body={t("card.tabDataError")} />
+            ) : playerProfile.settings.private.teamStandings ? (
+              <HiddenByPlayer />
+            ) : (
+              <TeamDetailsTab profileID={playerID} />
+            )}
           </Tabs.Panel>
         </Tabs>
       </Container>
