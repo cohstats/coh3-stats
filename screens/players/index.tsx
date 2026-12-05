@@ -87,7 +87,8 @@ const PlayerTab = ({
     );
   }
   return (
-    <Tooltip label={privateLabel} withArrow>
+    // Also on keyboard focus and touch, the tab can't be opened so this is the only explanation
+    <Tooltip label={privateLabel} withArrow events={{ hover: true, focus: true, touch: true }}>
       <Tabs.Tab
         value={value}
         data-testid={`player-tab-${value}`}

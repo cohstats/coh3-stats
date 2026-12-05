@@ -117,8 +117,14 @@ const DetailedStatsTab = ({
     data: PlayerDetailedStatsResponse;
     factionSide: FactionSide;
   } | null>(null);
-  if (!isLoading && !error && data && !data.hidden && data.statGroup) {
-    lastLoaded.current = { profileID, data, factionSide: FactionSide };
+  if (!isLoading && !error && data) {
+    // Privacy is per player: once the stats come back hidden, the earlier public ones are dropped
+    // so they can't show again under the loader
+    if (data.hidden) {
+      lastLoaded.current = null;
+    } else if (data.statGroup) {
+      lastLoaded.current = { profileID, data, factionSide: FactionSide };
+    }
   }
   // Never show the stats of another player
   const shownData = lastLoaded.current?.profileID === profileID ? lastLoaded.current : null;
