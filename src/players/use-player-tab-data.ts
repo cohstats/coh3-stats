@@ -42,6 +42,10 @@ export const usePlayerTabData = <T>(
       return;
     }
 
+    // A result stored for this key (a failed request the Player left before another key
+    // loaded) is outdated now, the key is loading again
+    setState((current) => (current.key === key ? emptyState : current));
+
     let cancelled = false;
     fetcher()
       .then((data) => {

@@ -97,6 +97,7 @@ describe("usePlayerTabData", () => {
     // Leave before the other key loads, the failed key is still the one in the state
     rerender({ key: "2v2" });
     rerender({ key: "1v1" });
+    expect(result.current).toEqual({ data: null, isLoading: true, error: null });
 
     await waitFor(() => expect(result.current.data).toBe("retried"));
     expect(result.current.error).toBeNull();
