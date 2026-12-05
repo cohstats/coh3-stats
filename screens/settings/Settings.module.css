@@ -66,6 +66,14 @@
   background-color: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-6));
 }
 
+/* Account card: the same link, a bit bigger, the hover background reaches the card padding */
+.userLinkLarge {
+  gap: var(--mantine-spacing-md);
+  padding: var(--mantine-spacing-sm);
+  margin: calc(var(--mantine-spacing-sm) * -1);
+  border-radius: var(--mantine-radius-md);
+}
+
 .content {
   min-width: 0;
 }
