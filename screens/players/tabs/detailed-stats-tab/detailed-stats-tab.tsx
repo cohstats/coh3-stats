@@ -96,15 +96,12 @@ const DetailedStatsTab = ({
   const [selectedGameMode, setSelectedGameMode] =
     React.useState<leaderBoardType>(initialGameMode);
 
-  // Update state when URL query parameters change
+  // Follow the URL: a missing or invalid filter means the default. The tab can mount before a tab
+  // switch drops the old filters from the query, it has to fall back once they are gone.
   useEffect(() => {
-    if (factionFromQuery && raceTypeArray.includes(factionFromQuery as raceType)) {
-      setSelectedFaction(factionFromQuery as raceType);
-    }
-    if (typeFromQuery && leaderBoardTypeArray.includes(typeFromQuery as leaderBoardType)) {
-      setSelectedGameMode(typeFromQuery as leaderBoardType);
-    }
-  }, [factionFromQuery, typeFromQuery]);
+    setSelectedFaction(initialFaction);
+    setSelectedGameMode(initialGameMode);
+  }, [initialFaction, initialGameMode]);
 
   const FactionSide = getFactionSide(selectedFaction);
 
@@ -186,7 +183,8 @@ const DetailedStatsTab = ({
             <Center pos="sticky" top="40vh" h={0} style={{ zIndex: 10, overflow: "visible" }}>
               <Loader />
             </Center>
-            <Box style={{ opacity: 0.4, pointerEvents: "none" }} aria-hidden>
+            {/* inert: not focusable with the keyboard either while it is stale */}
+            <Box style={{ opacity: 0.4, pointerEvents: "none" }} aria-hidden inert>
               <InnerDetailedStats
                 stats={shownData.data.statGroup || null}
                 leaderboardStats={shownData.data.leaderboardStats || null}

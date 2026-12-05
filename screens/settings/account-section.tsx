@@ -60,7 +60,9 @@ export const AccountSection = () => {
               <Table.Tr>
                 <Table.Th w={160}>
                   <Group gap="xs" wrap="nowrap">
-                    <RelicIcon size={17} />
+                    <span aria-hidden style={{ display: "inline-flex" }}>
+                      <RelicIcon size={17} />
+                    </span>
                     {t("account.profileId")}
                   </Group>
                 </Table.Th>

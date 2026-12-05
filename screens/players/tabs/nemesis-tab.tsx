@@ -361,7 +361,7 @@ const NemesisTab = ({
               <Card.Section>
                 <Group m={"xs"} gap={"xs"}>
                   <Title order={4}>Top Nemesis -</Title>
-                  {stomperData?.topStomper?.data.player?.alias}*
+                  {!stompersLoading && <>{stomperData?.topStomper?.data.player?.alias}*</>}
                 </Group>
               </Card.Section>
               {stompersLoading && (
@@ -382,7 +382,7 @@ const NemesisTab = ({
               <Card.Section>
                 <Group m="xs" gap={"xs"}>
                   <Title order={4}>Top Victim -</Title>
-                  {stomperData?.topVictim?.data.player?.alias}*
+                  {!stompersLoading && <>{stomperData?.topVictim?.data.player?.alias}*</>}
                 </Group>
               </Card.Section>
               {stompersLoading && (
