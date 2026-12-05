@@ -382,7 +382,8 @@ const PlayerCard = ({
           value={activeTab}
           onChange={tabChangeFunction}
         >
-          <Tabs.List justify="center" mt={5} data-testid="player-tabs">
+          {/* Room between the header icons and the tabs, phones already get the header's bottom padding */}
+          <Tabs.List justify="center" mt={{ base: 5, md: "md" }} data-testid="player-tabs">
             <Tabs.Tab value={"standings"} data-testid="player-tab-standings">
               {t("tabs.standings")}
             </Tabs.Tab>
