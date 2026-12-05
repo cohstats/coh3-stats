@@ -9,7 +9,7 @@
 import config from "../../config";
 import { authFetch } from "../auth/authFetch";
 import { OwnPlayerSettingsResponse, PlayerSettingsUpdate } from "../players/player-settings";
-import { PlayerProfileCOHStats } from "../coh3/coh3-types";
+import { PlayerProfileResponse } from "../coh3/coh3-types";
 
 export const getOwnPlayerSettingsUrl = (): string =>
   `${config.BASE_CLOUD_FUNCTIONS_PROXY_URL}/sharedAPIGen2Http/players/me/settings`;
@@ -78,19 +78,19 @@ export const patchOwnPlayerSettings = async (
 };
 
 /**
- * The Player alias from the public, cached player stats endpoint (no auth). `null` when it can't
- * be loaded.
+ * The Player alias from the public, cached player profile endpoint (no auth). `null` when it
+ * can't be loaded.
  */
 export const fetchPlayerAlias = async (profileID: string): Promise<string | null> => {
   try {
     const response = await fetch(
       encodeURI(
-        `${config.BASE_CLOUD_FUNCTIONS_PROXY_URL}/sharedAPIGen2Http/players/${profileID}/stats`,
+        `${config.BASE_CLOUD_FUNCTIONS_PROXY_URL}/sharedAPIGen2Http/players/${profileID}/profile`,
       ),
     );
     if (!response.ok) return null;
-    const data: { playerStats?: PlayerProfileCOHStats } | null = await readJson(response);
-    const alias = data?.playerStats?.alias;
+    const data: Partial<PlayerProfileResponse> | null = await readJson(response);
+    const alias = data?.playerProfile?.alias;
     return typeof alias === "string" && alias ? alias : null;
   } catch {
     return null;

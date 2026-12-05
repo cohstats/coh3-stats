@@ -1,4 +1,4 @@
-import { ProcessedCOHPlayerStats } from "../../../../src/coh3/coh3-types";
+import { ProcessedPlayerActivity } from "../../../../src/coh3/coh3-types";
 import { useMantineColorScheme, Text, Group } from "@mantine/core";
 import { getNivoTooltipTheme } from "../../../../components/charts/charts-components-utils";
 import { ResponsiveBar } from "@nivo/bar";
@@ -6,21 +6,21 @@ import React, { useMemo } from "react";
 import { calculateWinRate } from "../../../../src/utils";
 
 interface ActivityByHourProps {
-  playerStatsData: ProcessedCOHPlayerStats;
+  activity: ProcessedPlayerActivity;
   timezoneOffset?: number;
 }
 
-const ActivityByHour = ({ playerStatsData, timezoneOffset = 0 }: ActivityByHourProps) => {
+const ActivityByHour = ({ activity, timezoneOffset = 0 }: ActivityByHourProps) => {
   const { colorScheme } = useMantineColorScheme();
 
   // Adjust the hour data based on the timezone offset
   const adjustedHourData = useMemo(() => {
-    if (!playerStatsData.activityByHour || timezoneOffset === 0) {
-      return playerStatsData.activityByHour;
+    if (!activity.activityByHour || timezoneOffset === 0) {
+      return activity.activityByHour;
     }
 
     // Create a new array with adjusted hours
-    return playerStatsData.activityByHour
+    return activity.activityByHour
       .map((hourData) => {
         // Convert hour string to number
         let hour = parseInt(hourData.hour);
@@ -50,7 +50,7 @@ const ActivityByHour = ({ playerStatsData, timezoneOffset = 0 }: ActivityByHourP
         };
       })
       .sort((a, b) => parseInt(a.hour) - parseInt(b.hour)); // Sort by hour to maintain order
-  }, [playerStatsData.activityByHour, timezoneOffset]);
+  }, [activity.activityByHour, timezoneOffset]);
 
   return (
     <ResponsiveBar

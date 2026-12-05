@@ -3,7 +3,10 @@ import {
   GlobalAchievementsData,
   leaderBoardType,
   LiveGameSummary,
-  PlayerProfileCOHStats,
+  PlayerActivityResponse,
+  PlayerDetailedStatsResponse,
+  PlayerNemesisResponse,
+  PlayerProfileResponse,
   PlayerReport,
   ProcessedMatch,
   raceType,
@@ -33,10 +36,32 @@ const getPlayerCardInfoUrl = (playerID: string | number) => {
   return encodeURI(`${config.BASE_CLOUD_FUNCTIONS_PROXY_URL}${path}`);
 };
 
-const getPlayerCardStatsUrl = (playerID: string | number) => {
-  const path = `/sharedAPIGen2Http/players/${playerID}/stats`;
+const getPlayerProfileUrl = (playerID: string | number) => {
+  return encodeURI(
+    `${config.BASE_CLOUD_FUNCTIONS_PROXY_URL}/sharedAPIGen2Http/players/${playerID}/profile`,
+  );
+};
 
-  return encodeURI(`${config.BASE_CLOUD_FUNCTIONS_PROXY_URL}${path}`);
+const getPlayerDetailedStatsUrl = (
+  playerID: string | number,
+  mode: leaderBoardType,
+  faction: raceType,
+) => {
+  return encodeURI(
+    `${config.BASE_CLOUD_FUNCTIONS_PROXY_URL}/sharedAPIGen2Http/players/${playerID}/stats/detailed?mode=${mode}&faction=${faction}`,
+  );
+};
+
+const getPlayerActivityStatsUrl = (playerID: string | number) => {
+  return encodeURI(
+    `${config.BASE_CLOUD_FUNCTIONS_PROXY_URL}/sharedAPIGen2Http/players/${playerID}/stats/activity`,
+  );
+};
+
+const getPlayerNemesisStatsUrl = (playerID: string | number) => {
+  return encodeURI(
+    `${config.BASE_CLOUD_FUNCTIONS_PROXY_URL}/sharedAPIGen2Http/players/${playerID}/stats/nemesis`,
+  );
 };
 
 const getPlayerRecentMatchesUrl = (playerID: string | number) => {
@@ -224,40 +249,97 @@ const getPlayerCardInfo = async (playerID: string | number, XForwardedFor: strin
 };
 
 /**
- * Player Card Stats are cached until 7AM , when it's refreshed.
- * @param playerID
- * @param XForwardedFor
+ * Next.js keeps the server side fetches in its data cache for this long. Together with the
+ * backend headers (CDN 10 min, browser 1 min) a privacy change shows on the player card
+ * within ~15 minutes.
  */
-const getPlayerCardStatsOrNull = async (
-  playerID: string | number,
-  XForwardedFor: string,
-): Promise<{ playerStats: PlayerProfileCOHStats } | null | undefined> => {
-  const xff = cleanXForwardedFor(XForwardedFor);
+const PLAYER_STATS_REVALIDATE_SECONDS = 240;
 
-  try {
-    const response = await fetch(getPlayerCardStatsUrl(playerID), {
+/**
+ * Fetches one of the player card stats endpoints. `null` when we do not know the player (404).
+ *
+ * On the server (SSR) pass the visitor's X-Forwarded-For, the response then goes through the
+ * Next.js data cache. In the browser the normal HTTP cache applies.
+ */
+const fetchPlayerStatsEndpoint = async <T>(
+  url: string,
+  XForwardedFor?: string,
+): Promise<T | null> => {
+  let init: RequestInit = {};
+  if (XForwardedFor !== undefined) {
+    const xff = cleanXForwardedFor(XForwardedFor);
+    init = {
       headers: {
         "X-Forwarded-For": xff,
         "c-edge-ip": parseFirstIPFromString(xff),
       },
       cache: "force-cache",
-      next: { revalidate: 300 },
-    });
-    const data = await response.json();
+      next: { revalidate: PLAYER_STATS_REVALIDATE_SECONDS },
+    } as RequestInit;
+  }
 
-    if (response.ok) {
-      return data;
-    } else {
-      if (response.status === 500) {
-        logger.error(`Error getting player card stats: ${data.error}`);
-        throw new Error(`Error getting player card info: ${data.error}`);
-      }
+  const response = await fetch(url, init);
+
+  if (response.status === 404) return null;
+
+  if (!response.ok) {
+    let message = `${response.status}`;
+    try {
+      const data = await response.json();
+      if (data?.error) message = `${response.status} ${data.error}`;
+    } catch {
+      // Not JSON, the status is enough
     }
+    throw new Error(`Error getting player stats from ${url}: ${message}`);
+  }
+
+  return (await response.json()) as T;
+};
+
+/**
+ * The player card header + Standings tab data. `null` when the player is unknown or the
+ * request failed - the card still renders from the Relic data.
+ */
+const getPlayerProfileOrNull = async (
+  playerID: string | number,
+  XForwardedFor?: string,
+): Promise<PlayerProfileResponse | null> => {
+  try {
+    return await fetchPlayerStatsEndpoint<PlayerProfileResponse>(
+      getPlayerProfileUrl(playerID),
+      XForwardedFor,
+    );
   } catch (e) {
-    logger.error(`Error getting player card stats: ${e}`);
+    logger.error(`Error getting player profile: ${e}`);
     return null;
   }
 };
+
+/** Detailed stats of one faction + game type. Throws on errors, `null` for an unknown player. */
+const getPlayerDetailedStats = (
+  playerID: string | number,
+  mode: leaderBoardType,
+  faction: raceType,
+  XForwardedFor?: string,
+) =>
+  fetchPlayerStatsEndpoint<PlayerDetailedStatsResponse>(
+    getPlayerDetailedStatsUrl(playerID, mode, faction),
+    XForwardedFor,
+  );
+
+/** Throws on errors, `null` for an unknown player. */
+const getPlayerActivityStats = (playerID: string | number, XForwardedFor?: string) =>
+  fetchPlayerStatsEndpoint<PlayerActivityResponse>(
+    getPlayerActivityStatsUrl(playerID),
+    XForwardedFor,
+  );
+
+/** Throws on errors, `null` for an unknown player. */
+const getPlayerNemesisStats = (playerID: string | number, XForwardedFor?: string) =>
+  fetchPlayerStatsEndpoint<PlayerNemesisResponse>(
+    getPlayerNemesisStatsUrl(playerID),
+    XForwardedFor,
+  );
 
 const getMatch = async (matchID: string | number, playerIDs?: Array<string>) => {
   const response = await fetch(getMatchUrl(matchID, playerIDs));
@@ -767,7 +849,10 @@ export {
   getTwitchStreams,
   getStatsData,
   getGlobalAchievements,
-  getPlayerCardStatsOrNull,
+  getPlayerProfileOrNull,
+  getPlayerDetailedStats,
+  getPlayerActivityStats,
+  getPlayerNemesisStats,
   setPlayerCardsConfigAdminHttp,
   getPlayersCardsConfigsHttp,
   getMatch,

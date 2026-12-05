@@ -105,7 +105,8 @@ const PlayerSummary = ({
             <Text span fz={"sm"}>
               Last match
             </Text>{" "}
-            <DynamicTimeAgo timestamp={lastMatchDate} />
+            {/* 0 = no match, or the Player hid their last match time */}
+            {lastMatchDate ? <DynamicTimeAgo timestamp={lastMatchDate} /> : "-"}
           </Group>
         </Text>
         {!isMobile && (

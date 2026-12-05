@@ -1,5 +1,7 @@
 import { Timestamp } from "@firebase/firestore-types";
 import { PlayerRank } from "./coh3-data";
+import type { PrivacyKey } from "../players/player-settings";
+import type { SocialPlatform } from "../players/social-platforms";
 
 export const raceTypeArray = ["german", "american", "dak", "british"] as const;
 
@@ -437,13 +439,105 @@ export interface HistoricLeaderBoardStat {
   history: Array<HistoryOfLeaderBoardStat>;
 }
 
-export interface ProcessedCOHPlayerStats {
-  activityByDate: Array<{
-    day: string;
-    value: number;
-    wins: number;
-    losses: number;
-  }>;
+/** One stat group (faction + game type) of the player stats document */
+export interface PlayerStatGroup {
+  w: number; // wins
+  l: number; // losses
+  gameTime: number; // play time in seconds
+  gameTimeSpread: Record<number, WinLossPairType>; // play time in seconds
+  factionMatrix: Record<string, { wins: number; losses: number }>;
+  maps: Record<string, WinLossPairType>;
+  counters: PlayerReportCounters;
+}
+
+export interface PlayerNemesisItem {
+  profile_id: string;
+  alias: string;
+  w: number;
+  l: number;
+  /** country */
+  c?: string;
+  /** last match, unix seconds */
+  lm?: number | null;
+  lmid?: number;
+}
+
+/** Maps and counters summed over all factions of one game type */
+export interface PlayerStatGroupSummary {
+  w: number;
+  l: number;
+  counters: Partial<PlayerReportCounters>;
+  maps: Record<string, WinLossPairType>;
+}
+
+/** The resolved, public settings of a Player - `true` in `private` = hidden */
+export interface PlayerPublicSettings {
+  private: Record<PrivacyKey, boolean>;
+  socials: Partial<Record<SocialPlatform, string>>;
+}
+
+/**
+ * GET /players/:id/profile - the header and the Standings tab of the player card.
+ * A section is `null` when the Player made it private.
+ */
+export interface PlayerProfileResponse {
+  playerProfile: {
+    profile_id: number;
+    alias: string;
+    country: string;
+    level: number;
+    steam_id: string;
+    steam_avatar: string | null;
+    updatedAt: number;
+    alias_history: Array<{
+      alias: string;
+      updatedAt: { _seconds: number; _nanoseconds: number };
+    }>;
+  };
+  playerSettings: PlayerPublicSettings;
+  standingsSummary: {
+    activityByDate: Record<string, WinLossPairType> | null;
+    /** Top 10, most played first */
+    nemesis: Array<PlayerNemesisItem> | null;
+    statGroups: Record<leaderBoardType, PlayerStatGroupSummary> | null;
+  };
+}
+
+/** GET /players/:id/stats/detailed?mode=&faction= */
+export interface PlayerDetailedStatsResponse {
+  mode: leaderBoardType;
+  faction: raceType;
+  /** The stat group is private, the leaderboard history is still returned */
+  hidden: boolean;
+  statGroup: PlayerStatGroup | null;
+  leaderboardStats: HistoricLeaderBoardStat | null;
+}
+
+/** GET /players/:id/stats/activity */
+export interface PlayerActivityResponse {
+  hidden: boolean;
+  activityByDate: Record<string, WinLossPairType> | null;
+  activityByHour: Record<string, WinLossPairType> | null;
+  activityByWeekDay: Record<string, WinLossPairType> | null;
+}
+
+/** GET /players/:id/stats/nemesis */
+export interface PlayerNemesisResponse {
+  hidden: boolean;
+  /** Most played first */
+  nemesis: Array<PlayerNemesisItem> | null;
+}
+
+export type ProcessedActivityByDate = Array<{
+  day: string;
+  value: number;
+  wins: number;
+  losses: number;
+}>;
+
+/** The Activity tab charts */
+export interface ProcessedPlayerActivity {
+  activityByDate: ProcessedActivityByDate;
   activityByHour: Array<{
     hour: string;
     value: number;
@@ -456,37 +550,20 @@ export interface ProcessedCOHPlayerStats {
     wins: number;
     losses: number;
   }>;
-  customGamesHidden: boolean;
-  nemesis:
-    | Array<{
-        profile_id: string;
-        alias: string;
-        w: number;
-        l: number;
-        c?: string;
-        lm?: number;
-      }>
-    | [];
-  statGroups: Record<
-    leaderBoardType,
-    Record<
-      raceType,
-      {
-        w: number; // wins
-        l: number; // losses
-        gameTime: number; // play time in seconds
-        gameTimeSpread: Record<number, WinLossPairType>; // play time in seconds
-        factionMatrix: Record<string, { wins: number; losses: number }>;
-        maps: Record<string, WinLossPairType>;
-        counters: PlayerReportCounters;
-      } | null
-    >
-  >;
-  leaderBoardStats: Record<leaderBoardType, Record<raceType, HistoricLeaderBoardStat | null>>;
+}
+
+/** What the player card gets from /profile, ready to render. `null` sections are private. */
+export interface ProcessedPlayerProfile {
+  settings: PlayerPublicSettings;
   aliasHistory: Array<{
     alias: string;
     updatedAt: number;
   }>;
+  standingsSummary: {
+    activityByDate: ProcessedActivityByDate | null;
+    nemesis: Array<PlayerNemesisItem> | null;
+    statGroups: Record<leaderBoardType, PlayerStatGroupSummary> | null;
+  };
 }
 
 export interface YouTubeVideo {

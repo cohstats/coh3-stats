@@ -1,11 +1,21 @@
-import { Container, Flex, Group, Select, Space, Text, Title } from "@mantine/core";
+import {
+  Center,
+  Container,
+  Flex,
+  Group,
+  Loader,
+  Select,
+  Space,
+  Text,
+  Title,
+} from "@mantine/core";
 import React, { useEffect } from "react";
 import { getFactionSide } from "../../../../src/coh3/helpers";
 import { localizedGameTypes, localizedNames } from "../../../../src/coh3/coh3-data";
 import {
   leaderBoardType,
   leaderBoardTypeArray,
-  ProcessedCOHPlayerStats,
+  PlayerDetailedStatsResponse,
   raceType,
   raceTypeArray,
 } from "../../../../src/coh3/coh3-types";
@@ -13,12 +23,20 @@ import InnerDetailedStats from "./inner-detailed-stats";
 import FactionIcon from "../../../../components/faction-icon";
 import { TFunction } from "next-i18next/pages";
 import { useRouter } from "next/router";
+import { getPlayerDetailedStats } from "../../../../src/apis/coh3stats-api";
+import { playerTabKeys } from "../../../../src/players/player-stats";
+import { InitialTabData, usePlayerTabData } from "../../../../src/players/use-player-tab-data";
+import HiddenByPlayer from "../components/hidden-by-player";
+import ErrorCard from "../../../../components/error-card";
 
 const DetailedStatsTab = ({
-  playerStatsData,
+  profileID,
+  initial,
   t,
 }: {
-  playerStatsData: ProcessedCOHPlayerStats | undefined;
+  profileID: string;
+  // Rendered on the server when the page was opened on this tab
+  initial?: InitialTabData<PlayerDetailedStatsResponse> | null;
   t: TFunction;
 }) => {
   const { push, query } = useRouter();
@@ -53,9 +71,11 @@ const DetailedStatsTab = ({
 
   const FactionSide = getFactionSide(selectedFaction);
 
-  const selectedStats = playerStatsData?.statGroups[selectedGameMode][selectedFaction] || null;
-  const selectedLeaderboardStats =
-    playerStatsData?.leaderBoardStats[selectedGameMode][selectedFaction] || null;
+  const { data, isLoading, error } = usePlayerTabData(
+    playerTabKeys.detailed(profileID, selectedGameMode, selectedFaction),
+    () => getPlayerDetailedStats(profileID, selectedGameMode, selectedFaction),
+    initial,
+  );
 
   return (
     <>
@@ -111,12 +131,22 @@ const DetailedStatsTab = ({
           </Group>
         </Flex>
         <Space h={"lg"} />
-        <InnerDetailedStats
-          stats={selectedStats}
-          leaderboardStats={selectedLeaderboardStats}
-          factionSide={FactionSide}
-          t={t}
-        />
+        {isLoading ? (
+          <Center pt={150} pb={150}>
+            <Loader />
+          </Center>
+        ) : error ? (
+          <ErrorCard title={t("card.error.loadingError")} body={t("card.tabDataError")} />
+        ) : data?.hidden ? (
+          <HiddenByPlayer />
+        ) : (
+          <InnerDetailedStats
+            stats={data?.statGroup || null}
+            leaderboardStats={data?.leaderboardStats || null}
+            factionSide={FactionSide}
+            t={t}
+          />
+        )}
         <Space h={"lg"} />
         <Space h={"lg"} />
         <Flex justify="center">

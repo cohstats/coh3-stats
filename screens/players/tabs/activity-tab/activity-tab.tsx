@@ -1,4 +1,4 @@
-import { ProcessedCOHPlayerStats } from "../../../../src/coh3/coh3-types";
+import { PlayerActivityResponse } from "../../../../src/coh3/coh3-types";
 import {
   Container,
   Space,
@@ -9,16 +9,22 @@ import {
   Anchor,
   Select,
   Group,
+  Loader,
 } from "@mantine/core";
 import dynamic from "next/dynamic";
 import dayjs from "dayjs";
 import { IconInfoTriangle } from "@tabler/icons-react";
 import Link from "next/link";
 import config from "../../../../config";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useTranslation } from "next-i18next/pages";
 import HelperIcon from "../../../../components/icon/helper";
 import { isBrowserEnv } from "../../../../src/utils";
+import { getPlayerActivityStats } from "../../../../src/apis/coh3stats-api";
+import { playerTabKeys, processPlayerActivity } from "../../../../src/players/player-stats";
+import { InitialTabData, usePlayerTabData } from "../../../../src/players/use-player-tab-data";
+import HiddenByPlayer from "../components/hidden-by-player";
+import ErrorCard from "../../../../components/error-card";
 
 // Because of some Nivo bugs we need to render only on client side
 const DynamicActivityByCalendarDay = dynamic(() => import("./activity-calendar-day"), {
@@ -55,14 +61,24 @@ const getBrowserTimezoneOffset = (): number => {
 };
 
 const ActivityTab = ({
-  playerStatsData,
+  profileID,
+  initial,
   platform,
 }: {
-  playerStatsData: ProcessedCOHPlayerStats | undefined;
+  profileID: string;
+  // Rendered on the server when the page was opened on this tab
+  initial?: InitialTabData<PlayerActivityResponse> | null;
   platform: string;
 }) => {
   const { t } = useTranslation("players");
   const [selectedTimezone, setSelectedTimezone] = useState<number>(0);
+
+  const { data, isLoading, error } = usePlayerTabData(
+    playerTabKeys.activity(profileID),
+    () => getPlayerActivityStats(profileID),
+    initial,
+  );
+  const activity = useMemo(() => (data ? processPlayerActivity(data) : null), [data]);
 
   // Set the default timezone based on the browser's timezone on component mount
   useEffect(() => {
@@ -70,7 +86,23 @@ const ActivityTab = ({
     setSelectedTimezone(browserTimezone);
   }, []);
 
-  if (!playerStatsData) {
+  if (isLoading) {
+    return (
+      <Center pt={150} pb={150}>
+        <Loader />
+      </Center>
+    );
+  }
+
+  if (error) {
+    return <ErrorCard title={t("card.error.loadingError")} body={t("card.tabDataError")} />;
+  }
+
+  if (data?.hidden) {
+    return <HiddenByPlayer />;
+  }
+
+  if (!activity) {
     return (
       <Container size={"sm"} p={"md"}>
         <Center>
@@ -130,7 +162,7 @@ const ActivityTab = ({
             (GMT+00:00) UTC
           </Text>
         </div>
-        <DynamicActivityByCalendarDay playerStatsData={playerStatsData} fromYear={fromYear} />
+        <DynamicActivityByCalendarDay activity={activity} fromYear={fromYear} />
       </div>
       <Space h={"lg"} />
       <div style={{ height: 200, paddingBottom: 50 }} data-testid="activity-hour-chart">
@@ -185,17 +217,14 @@ const ActivityTab = ({
             />
           </Group>
         </div>
-        <DynamicActivityByHour
-          playerStatsData={playerStatsData}
-          timezoneOffset={selectedTimezone}
-        />
+        <DynamicActivityByHour activity={activity} timezoneOffset={selectedTimezone} />
       </div>
       <Space h={"lg"} />
       <div style={{ height: 200 }} data-testid="activity-weekday-chart">
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
           <Title order={2}>{t("activity.charts.weekDay.title")}</Title>
         </div>
-        <DynamicActivityByDayOfWeek playerStatsData={playerStatsData} />
+        <DynamicActivityByDayOfWeek activity={activity} />
       </div>
     </Container>
   );

@@ -1,7 +1,7 @@
 import {
   InternalStandings,
   platformType,
-  ProcessedCOHPlayerStats,
+  ProcessedPlayerProfile,
 } from "../../../../src/coh3/coh3-types";
 import { Container, Flex, Space } from "@mantine/core";
 import React, { useEffect, useRef, useState } from "react";
@@ -19,17 +19,21 @@ import CountersWidget from "./widgets/counters-widget";
 
 const PlayerStandingsTab = ({
   playerStandings,
-  playerStatsData,
+  playerProfile,
   platform,
   profileID,
 }: {
   playerStandings: InternalStandings;
-  playerStatsData: ProcessedCOHPlayerStats | undefined;
+  // null when /profile failed to load
+  playerProfile: ProcessedPlayerProfile | null;
   platform: platformType;
   profileID?: string;
 }) => {
   const { push, query } = useRouter();
   const { t } = useTranslation("players");
+
+  const privacy = playerProfile?.settings.private;
+  const summary = playerProfile?.standingsSummary;
 
   // Render Top Teams only when the users scrolls down
   const containerRef = useRef<HTMLDivElement>(null);
@@ -60,7 +64,8 @@ const PlayerStandingsTab = ({
       <Space h="xs" />
       <StandingsSummaryCharts
         playerStandings={playerStandings}
-        playerStatsData={playerStatsData}
+        activityByDate={summary?.activityByDate}
+        activityHidden={!!privacy?.activity}
       />
       <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: "-30px" }}>
         <MoreButton onClick={() => changeView("activity")} />
@@ -101,7 +106,9 @@ const PlayerStandingsTab = ({
           />
           <Space h="xl" />
           <div ref={ref} style={{ minHeight: 900 }} data-testid="top-teams-info-container">
-            {renderTopTeamsSummary && <TopTeamsInfo t={t} profileID={profileID || ""} />}
+            {renderTopTeamsSummary && !privacy?.teamStandings && (
+              <TopTeamsInfo t={t} profileID={profileID || ""} />
+            )}
           </div>
         </div>
 
@@ -109,20 +116,26 @@ const PlayerStandingsTab = ({
           <Space h="xl" />
           <Space h="xs" />
           <CountersWidget
-            playerStatsData={playerStatsData}
+            statGroups={summary?.statGroups}
+            hidden={!!privacy?.detailedStats}
             playerStandings={playerStandings}
             moreButtonOnClick={() => changeView("standingsDetails")}
             t={t}
           />
           <Space h="md" />
-          <MapsWidget playerStatsData={playerStatsData} playerStandings={playerStandings} />
+          <MapsWidget
+            statGroups={summary?.statGroups}
+            hidden={!!privacy?.detailedStats}
+            playerStandings={playerStandings}
+          />
           <Space h="md" />
           <NemesisWidget
-            playerStatsData={playerStatsData}
+            nemesis={summary?.nemesis}
+            hidden={!!privacy?.nemesis}
             moreButtonOnClick={() => changeView("nemesis")}
           />
           <Space h="md" />
-          <AliasHistoryWidget playerStatsData={playerStatsData} />
+          <AliasHistoryWidget aliasHistory={playerProfile?.aliasHistory} />
         </div>
       </Flex>
     </Container>

@@ -2,8 +2,7 @@ import {
   InternalStandings,
   leaderBoardType,
   leaderBoardTypeArray,
-  ProcessedCOHPlayerStats,
-  raceTypeArray,
+  PlayerStatGroupSummary,
 } from "../../../../../src/coh3/coh3-types";
 import { Card, Group, Title, Flex, Button } from "@mantine/core";
 import React from "react";
@@ -15,12 +14,16 @@ import { getMapLocalizedName } from "../../../../../src/coh3/helpers";
 import { localizedGameTypes } from "../../../../../src/coh3/coh3-data";
 
 import classes from "../../Players.module.css";
+import HiddenByPlayer from "../../components/hidden-by-player";
 
 const MapsWidget = ({
-  playerStatsData,
+  statGroups,
+  hidden,
   playerStandings,
 }: {
-  playerStatsData: ProcessedCOHPlayerStats | undefined;
+  // Summed over all factions per game type, from /profile
+  statGroups: Record<leaderBoardType, PlayerStatGroupSummary> | null | undefined;
+  hidden: boolean;
   playerStandings: InternalStandings;
 }) => {
   const typeWithMostGames = React.useMemo(() => {
@@ -48,28 +51,7 @@ const MapsWidget = ({
     (typeWithMostGames as "1v1" | "2v2" | "3v3" | "4v4") || "1v1",
   );
 
-  const mapsData = raceTypeArray.reduce(
-    (acc, faction) => {
-      const factionData = playerStatsData?.statGroups?.[selectedType]?.[faction]?.maps;
-      if (factionData) {
-        for (const [key, value] of Object.entries(factionData)) {
-          if (acc[key]) {
-            acc[key].w += value.w;
-            acc[key].l += value.l;
-          } else {
-            acc[key] = { ...value };
-          }
-        }
-      }
-      return acc;
-    },
-    {} as {
-      [key: string]: {
-        w: number;
-        l: number;
-      };
-    },
-  );
+  const mapsData = statGroups?.[selectedType]?.maps;
 
   const tableData = Object.entries(mapsData || {}).map(([key, value]) => {
     return {
@@ -89,47 +71,53 @@ const MapsWidget = ({
           </Group>
         </Card.Section>
 
-        <DataTable
-          minHeight={250}
-          records={tableData}
-          noRecordsText="No maps data tracked"
-          // borderRadius="md"
-          // striped={true}
-          // @ts-ignore
-          columns={[
-            {
-              accessor: "mapName",
-              textAlign: "left",
-              title: "Map",
-              width: 95,
-              render: ({ mapName }) => {
-                const localizedMapName = getMapLocalizedName(mapName);
+        {hidden ? (
+          <HiddenByPlayer compact />
+        ) : (
+          <DataTable
+            minHeight={250}
+            records={tableData}
+            noRecordsText="No maps data tracked"
+            // borderRadius="md"
+            // striped={true}
+            // @ts-ignore
+            columns={[
+              {
+                accessor: "mapName",
+                textAlign: "left",
+                title: "Map",
+                width: 95,
+                render: ({ mapName }) => {
+                  const localizedMapName = getMapLocalizedName(mapName);
 
-                return <EllipsisText text={localizedMapName} noWrap={false} maxWidth={"12ch"} />;
+                  return (
+                    <EllipsisText text={localizedMapName} noWrap={false} maxWidth={"12ch"} />
+                  );
+                },
               },
-            },
-            {
-              accessor: "w",
-              textAlign: "center",
-              title: "Wins",
-            },
-            {
-              accessor: "l",
-              textAlign: "center",
-              title: "Losses",
-            },
-            {
-              accessor: "wl",
-              textAlign: "center",
-              title: "Ratio",
-              render: ({ w, l }) => {
-                const winRate = (w / (w + l)) * 100;
-                return winRate.toFixed(0) + "%";
+              {
+                accessor: "w",
+                textAlign: "center",
+                title: "Wins",
               },
-            },
-          ]}
-          idAccessor={"mapName"}
-        />
+              {
+                accessor: "l",
+                textAlign: "center",
+                title: "Losses",
+              },
+              {
+                accessor: "wl",
+                textAlign: "center",
+                title: "Ratio",
+                render: ({ w, l }) => {
+                  const winRate = (w / (w + l)) * 100;
+                  return winRate.toFixed(0) + "%";
+                },
+              },
+            ]}
+            idAccessor={"mapName"}
+          />
+        )}
         <Flex justify={"center"} pt={"xs"}>
           <Button.Group>
             <Button

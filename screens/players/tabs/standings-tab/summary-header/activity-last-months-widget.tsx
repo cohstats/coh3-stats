@@ -1,16 +1,21 @@
 import { ResponsiveTimeRange } from "@nivo/calendar";
 import dayjs from "dayjs";
-import { ProcessedCOHPlayerStats } from "../../../../../src/coh3/coh3-types";
+import { ProcessedActivityByDate } from "../../../../../src/coh3/coh3-types";
 import { Group, Text, useMantineColorScheme, useMantineTheme } from "@mantine/core";
 import { getNivoTooltipTheme } from "../../../../../components/charts/charts-components-utils";
+import HiddenByPlayer from "../../components/hidden-by-player";
 
 const ActivityLastMonthsWidget = ({
-  playerStatsData,
+  activityByDate,
+  hidden,
 }: {
-  playerStatsData: ProcessedCOHPlayerStats | undefined;
+  activityByDate: ProcessedActivityByDate | null | undefined;
+  hidden: boolean;
 }) => {
   const { colorScheme } = useMantineColorScheme();
   const theme = useMantineTheme();
+
+  if (hidden) return <HiddenByPlayer compact />;
 
   // This is most likely a bug in Nivo, the labels on Calendar Canvas our outside / other charts have it inside
   const chartColorTheme = {
@@ -28,7 +33,7 @@ const ActivityLastMonthsWidget = ({
 
   return (
     <ResponsiveTimeRange
-      data={playerStatsData?.activityByDate || []}
+      data={activityByDate || []}
       from={dayjs(new Date()).subtract(4, "month").locale("en").format("YYYY-MM-DD")}
       to={dayjs(new Date()).locale("en").format("YYYY-MM-DD")}
       emptyColor={colorScheme === "light" ? "#eeeeee" : theme.colors.dark[5]}
