@@ -16,7 +16,7 @@ type UnitSquadInput = {
   ui: {
     armorIcon: string;
   };
-  health: {
+  health?: {
     /** Only applies to infantry. Zero by default. */
     armor: number;
     frontal: number;
@@ -25,7 +25,7 @@ type UnitSquadInput = {
     targetSize: number;
     receivedAccuracyMultiplier?: number;
     receivedDamageMultiplier?: number;
-  };
+  } | null;
   type: string;
   range: {
     max: number;
@@ -87,8 +87,8 @@ export const UnitSquadCard = ({
   type,
 }: UnitSquadInput) => {
   const { t } = useTranslation(["explorer"]);
-  const receivedAccuracy = health.receivedAccuracyMultiplier ?? 1;
-  const receivedDamage = health.receivedDamageMultiplier ?? 1;
+  const receivedAccuracy = health?.receivedAccuracyMultiplier ?? 1;
+  const receivedDamage = health?.receivedDamageMultiplier ?? 1;
 
   const StatItem = ({
     icon,
@@ -230,7 +230,7 @@ export const UnitSquadCard = ({
         />
       </Grid>
 
-      {type === "vehicles" ? (
+      {type === "vehicles" && health ? (
         StatsVehicleArmor(
           {
             type: ui.armorIcon as VehicleArmorType,

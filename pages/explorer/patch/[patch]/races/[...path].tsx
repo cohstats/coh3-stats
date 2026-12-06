@@ -6,9 +6,15 @@ import { useRouter } from "next/router";
 import config from "../../../../../config";
 import { raceTypeArray, type raceType } from "../../../../../src/coh3/coh3-types";
 import { ExplorerPatchSelector } from "../../../../../components/explorer-patch-selector";
-import FactionDetail, { getFactionDetailProps } from "../../../races/[raceId]";
-import FactionUnits, { getFactionUnitsProps } from "../../../races/[raceId]/units";
-import UnitDetail, { getUnitDetailProps } from "../../../races/[raceId]/units/[unitId]";
+import FactionDetail from "../../../races/[raceId]";
+import FactionUnits from "../../../races/[raceId]/units";
+import UnitDetail from "../../../races/[raceId]/units/[unitId]";
+
+import { getUnitDetailProps } from "../../../../../src/explorer/unit-detail-data.server";
+import {
+  getFactionDetailProps,
+  getFactionUnitsProps,
+} from "../../../../../src/explorer/faction-data.server";
 
 type PageData<Loader extends (...args: never[]) => Promise<object>> = Omit<
   Awaited<ReturnType<Loader>>,

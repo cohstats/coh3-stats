@@ -452,7 +452,7 @@ it("keeps explicit unit patches when the comparison patch changes and saves them
   expect(firstAttacker).toHaveTextContent(`attacker ${olderPatch}`);
   expect(getByTestId("dps-attacker-1")).toHaveTextContent(`attacker ${failedPatch}`);
   expect(getByTestId("loaded-unit-0")).toHaveTextContent(`${olderPatch}:panzergrenadier_ak`);
-  await flushShare(shareWrites);
+  await flushShare(shareWrites, { comparisonPatch: failedPatch });
   const saved = await lastSetup();
   expect(saved).toMatchObject({
     mode: "compare",
@@ -495,12 +495,20 @@ const lastSetup = async () => {
   const hash = mockRouter.replace.mock.calls.at(-1)![0].hash as string;
   return (await decodeSharedDpsSetup(new URLSearchParams(hash).get("setup")!))!;
 };
-const flushShare = async (previousCallCount: number, { expectWrite = true } = {}) => {
+const flushShare = async (
+  previousCallCount: number,
+  {
+    expectWrite = true,
+    comparisonPatch,
+  }: { expectWrite?: boolean; comparisonPatch?: string } = {},
+) => {
   const deadline = Date.now() + 2000;
   while (Date.now() < deadline) {
     if (mockRouter.replace.mock.calls.length > previousCallCount) {
       if (!expectWrite) throw new Error("Unexpected shared DPS URL rewrite");
-      return;
+      if (!comparisonPatch) return;
+      const setup = await lastSetup();
+      if (setup.mode === "compare" && setup.patch === comparisonPatch) return;
     }
     await act(async () => {
       await new Promise((resolve) => setTimeout(resolve, 10));

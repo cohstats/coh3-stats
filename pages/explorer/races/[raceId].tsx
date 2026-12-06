@@ -5,28 +5,11 @@ import { useRouter } from "next/router";
 import { Card, Flex, Stack, Text, Title, Container } from "@mantine/core";
 import { localizedNames } from "../../../src/coh3/coh3-data";
 import { raceType, raceTypeArray } from "../../../src/coh3/coh3-types";
-import {
-  BuildingCard,
-  BuildingSchema,
-} from "../../../components/unit-cards/building-description-card";
+import { BuildingCard } from "../../../components/unit-cards/building-description-card";
 import FactionIcon from "../../../components/faction-icon";
 import { FactionSwitch } from "../../../components/faction-switch";
 import { BuildingType } from "../../../src/coh3";
-import {
-  SbpsType,
-  EbpsType,
-  UpgradesType,
-  filterMultiplayerBuildings,
-  AbilitiesType,
-  getResolvedUpgrades,
-  getResolvedSquads,
-  HalfTrackDeploymentUnitsAfrikaKorps,
-  getResolvedAbilities,
-  resolveBattlegroupBranches,
-  BattlegroupResolvedType,
-  ResourceValues,
-  omitSquadFormation,
-} from "../../../src/unitStats";
+import type { BattlegroupResolvedType } from "../../../src/unitStats";
 import { BattlegroupCard } from "../../../components/unit-cards/battlegroup-card";
 import {
   generateKeywordsString,
@@ -39,54 +22,19 @@ import {
   getExplorerFactionUnitsRoute,
 } from "../../../src/routes";
 import { ExplorerPatchSelector } from "../../../components/explorer-patch-selector";
-import {
-  getExplorerPatchRoute,
-  historicalDisplayLocale,
-} from "../../../src/explorer/explorerPatch";
-import { getDpsData } from "../../../src/unitStats/dpsData.server";
-import { getBattlegroupStats } from "../../../src/unitStats/mappingBattlegroups";
-import { isMissingMappingFile } from "../../../src/unitStats/mappingFileErrors";
+import { getExplorerPatchRoute } from "../../../src/explorer/explorerPatch";
 import Link from "next/link";
-import { getMappings } from "../../../src/unitStats/mappings";
 import { useEffect } from "react";
 import { AnalyticsExplorerFactionView } from "../../../src/firebase/analytics";
-import { getUnitStatsCOH3Descriptions } from "../../../src/unitStats/descriptions";
-import { serverSideTranslations } from "next-i18next/pages/serverSideTranslations";
 import { useTranslation } from "next-i18next/pages";
 import nextI18NextConfig from "../../../next-i18next.config";
 import config from "../../../config";
 import PageJsonLd from "../../../components/page-json-ld";
 
-// New interface for pre-calculated building data
-interface PreCalculatedBuilding {
-  id: string;
-  unitTypes: BuildingType[];
-  desc: {
-    screen_name: string;
-    help_text: string;
-    extra_text: string;
-    brief_text: string;
-    icon_name: string;
-    symbol_icon_name: string;
-  };
-  units: Array<
-    SbpsType & {
-      time_cost: ResourceValues;
-      playerReq: UpgradesType[];
-    }
-  >;
-  upgrades: BuildingSchema["upgrades"];
-  time_cost: {
-    fuel: number;
-    munition: number;
-    manpower: number;
-    popcap: number;
-    time_seconds: number;
-  };
-  health: {
-    hitpoints: number;
-  };
-}
+import {
+  getFactionDetailProps,
+  type PreCalculatedBuilding,
+} from "../../../src/explorer/faction-data.server";
 
 interface RaceDetailProps {
   patch: string;
@@ -271,116 +219,6 @@ const BuildingMapping = ({
   );
 };
 
-const getBuildingUpgrades = (
-  building: EbpsType,
-  upgradesData: UpgradesType[],
-): BuildingSchema["upgrades"] => {
-  return Object.entries(getResolvedUpgrades(building.upgradeRefs, upgradesData)).map(
-    ([id, { ui, cost }]) => ({
-      id,
-      desc: {
-        screen_name: ui.screenName,
-        help_text: ui.helpText,
-        extra_text: ui.extraText,
-        brief_text: ui.briefText,
-        icon_name: ui.iconName,
-        extra_text_formatter: ui.extraTextFormatter,
-        brief_text_formatter: ui.briefTextFormatter,
-      },
-      time_cost: {
-        fuel: cost.fuel,
-        munition: cost.munition,
-        manpower: cost.manpower,
-        popcap: cost.popcap,
-        time_seconds: cost.time,
-      },
-    }),
-  );
-};
-
-/** Generate the call-ins as upgrades although those are abilities under the hood. */
-const generateAfrikaKorpsCallIns = (
-  abilitiesData: AbilitiesType[],
-): BuildingSchema["upgrades"] => {
-  return Object.entries(
-    getResolvedAbilities(Object.keys(HalfTrackDeploymentUnitsAfrikaKorps), abilitiesData),
-  ).map(([id, { ui, cost, rechargeTime }]) => ({
-    id,
-    desc: {
-      screen_name: ui.screenName || "",
-      help_text: ui.helpText || "",
-      extra_text: ui.extraText || "",
-      brief_text: ui.briefText || "",
-      extra_text_formatter: ui.extraTextFormatter,
-      icon_name: ui.iconName,
-      brief_text_formatter: ui.briefTextFormatter,
-    },
-    time_cost: {
-      fuel: cost.fuel,
-      munition: cost.munition,
-      manpower: cost.manpower,
-      popcap: cost.popcap,
-      time_seconds: rechargeTime,
-    },
-  }));
-};
-
-// Helper function to pre-calculate building data
-const preCalculateBuildings = (
-  race: raceType,
-  ebpsData: EbpsType[],
-  sbpsData: SbpsType[],
-  upgradesData: UpgradesType[],
-  abilitiesData: AbilitiesType[],
-): PreCalculatedBuilding[] => {
-  const buildings = filterMultiplayerBuildings(ebpsData, race);
-
-  return buildings.map((building) => {
-    const spawnerRefs = Object.values(building.spawner_ext.spawn_items).map(
-      (x) => x.squad.instance_reference,
-    );
-
-    // Temporary workaround while a better idea to display call-ins of DAK shows up.
-    const upgrades =
-      race === "dak" && building.id === "halftrack_deployment_ak"
-        ? generateAfrikaKorpsCallIns(abilitiesData)
-        : getBuildingUpgrades(building, upgradesData);
-
-    const units = Object.values(getResolvedSquads(spawnerRefs, sbpsData, ebpsData)).map(
-      (unit) => ({
-        ...unit,
-        playerReq: Object.values(getResolvedUpgrades(unit.requirements, upgradesData)),
-      }),
-    );
-
-    return {
-      id: building.id,
-      unitTypes: building.unitTypes as BuildingType[],
-      desc: {
-        screen_name: building.ui.screenName,
-        help_text: building.ui.helpText,
-        extra_text: building.ui.extraText,
-        brief_text: building.ui.briefText,
-        icon_name: building.ui.iconName,
-        symbol_icon_name: building.ui.symbolIconName,
-      },
-      units,
-      upgrades,
-      time_cost: {
-        fuel: building.cost.fuel,
-        munition: building.cost.munition,
-        manpower: building.cost.manpower,
-        popcap: building.cost.popcap,
-        time_seconds: building.cost.time,
-      },
-      health: {
-        hitpoints: building.health.hitpoints,
-      },
-    };
-  });
-};
-
-// Generates paths for all race types and supported locales
 export const getStaticPaths: GetStaticPaths<{ raceId: string }> = async () => {
   // If FULL_BUILD is not enabled, only generate English locale paths to minimize build time
   if (!config.FULL_BUILD) {
@@ -407,56 +245,6 @@ export const getStaticPaths: GetStaticPaths<{ raceId: string }> = async () => {
   return {
     paths,
     fallback: "blocking", // can also be true or 'blocking'
-  };
-};
-
-export const getFactionDetailProps = async (
-  locale: string,
-  raceId: raceType,
-  patch = config.latestPatch,
-) => {
-  const current = patch === config.latestPatch ? await getMappings(locale) : undefined;
-  const mappings = current ?? (await getDpsData(patch));
-  const { ebpsData, upgradesData, abilitiesData } = mappings;
-  const battlegroupData =
-    current?.battlegroupData ??
-    (await getBattlegroupStats(historicalDisplayLocale(patch), patch).catch((error) => {
-      if (isMissingMappingFile(error)) return [];
-      throw error;
-    }));
-  // The resolved squads go to the client, they don't need the raw formation tables.
-  const sbpsData = mappings.sbpsData.map(omitSquadFormation);
-
-  const descriptions = getUnitStatsCOH3Descriptions(locale);
-
-  // Pass sbpsData to resolve function - it will pre-calculate everything
-  const resolvedBattlegroups = resolveBattlegroupBranches(
-    raceId,
-    battlegroupData,
-    upgradesData,
-    abilitiesData,
-    sbpsData,
-  );
-
-  // Pre-calculate building data
-  const preCalculatedBuildings = preCalculateBuildings(
-    raceId,
-    ebpsData,
-    sbpsData,
-    upgradesData,
-    abilitiesData,
-  );
-
-  return {
-    patch,
-    raceId,
-    resolvedBattlegroups,
-    preCalculatedBuildings: preCalculatedBuildings,
-    descriptions: {
-      raceDescription: descriptions[raceId as raceType]?.description || null,
-      buildings: descriptions.common.buildings || null,
-    },
-    ...(await serverSideTranslations(locale, ["common", "explorer"])),
   };
 };
 

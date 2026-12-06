@@ -180,7 +180,7 @@ export const DpsComparePageComponent: React.FC<DpsData> = (props) => {
   );
   const patchVersion = catalog.data.patch;
   const patchRequest = useRef(0);
-  const { ebpsData: cachedEbps, weaponData: cachedWeapons } = catalog.data;
+  const { ebpsData: cachedEbps } = catalog.data;
   const targetCatalog = patchOverrides[0] ?? catalog;
   const targetPatch = targetCatalog.data.patch;
   const { formationData, ebpsData: targetEbps, weaponData: targetWeapons } = targetCatalog.data;

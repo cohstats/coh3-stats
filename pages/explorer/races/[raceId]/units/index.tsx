@@ -23,8 +23,7 @@ import {
   getLocalizedUrl,
 } from "../../../../../src/seo-utils";
 import { localizedNames } from "../../../../../src/coh3/coh3-data";
-import { getMappings } from "../../../../../src/unitStats/mappings";
-import { isFinalStandUnit, omitSquadFormation, SbpsType } from "../../../../../src/unitStats";
+import { isFinalStandUnit, SbpsType } from "../../../../../src/unitStats";
 import FactionIcon from "../../../../../components/faction-icon";
 import { UnitDescriptionCard } from "../../../../../components/unit-cards/unit-description-card";
 import LinkWithOutPrefetch from "../../../../../components/LinkWithOutPrefetch";
@@ -42,15 +41,14 @@ import { getUnitListLinks } from "../../../../../src/structured-data";
 import PageJsonLd from "../../../../../components/page-json-ld";
 import { useEffect, useState } from "react";
 import { AnalyticsExplorerFactionUnitsView } from "../../../../../src/firebase/analytics";
-import { getUnitStatsCOH3Descriptions } from "../../../../../src/unitStats/descriptions";
-import { serverSideTranslations } from "next-i18next/pages/serverSideTranslations";
 import nextI18NextConfig from "../../../../../next-i18next.config";
 import config from "../../../../../config";
 import { useTranslation } from "next-i18next/pages";
 
 import { ExplorerPatchSelector } from "../../../../../components/explorer-patch-selector";
 import { getExplorerPatchRoute } from "../../../../../src/explorer/explorerPatch";
-import { getDpsData } from "../../../../../src/unitStats/dpsData.server";
+
+import { getFactionUnitsProps } from "../../../../../src/explorer/faction-data.server";
 
 interface UnitDetailProps {
   patch: string;
@@ -264,34 +262,6 @@ const ExplorerUnits: NextPage<UnitDetailProps> = ({
       </Container>
     </>
   );
-};
-
-export const getFactionUnitsProps = async (
-  locale: string,
-  raceToFetch: raceType,
-  patch = config.latestPatch,
-) => {
-  const { sbpsData } =
-    patch === config.latestPatch ? await getMappings(locale) : await getDpsData(patch);
-
-  const factionMap: Partial<Record<raceType, string>> = {
-    dak: "afrika_korps",
-    british: "british_africa",
-  };
-
-  const faction = factionMap[raceToFetch] ?? raceToFetch;
-
-  const units = sbpsData
-    .filter((squad: SbpsType) => squad.faction.includes(faction))
-    .map(omitSquadFormation);
-
-  return {
-    patch,
-    raceToFetch,
-    units,
-    descriptions: getUnitStatsCOH3Descriptions(locale),
-    ...(await serverSideTranslations(locale, ["common", "explorer"])),
-  };
 };
 
 export const getStaticProps: GetStaticProps = async ({ locale = "en", params }) => ({
