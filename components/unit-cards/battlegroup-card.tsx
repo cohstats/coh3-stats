@@ -82,9 +82,9 @@ export const BattlegroupCard: React.FC<BattlegroupCardProps> = ({
           <Card key={id} p="sm" radius="md" withBorder>
             {/* Header Section */}
             <Flex justify="space-between" align="center">
-              {UnitUpgradeCard({
-                id,
-                desc: {
+              <UnitUpgradeCard
+                id={id}
+                desc={{
                   screen_name: name,
                   help_text: "",
                   extra_text: "",
@@ -92,9 +92,9 @@ export const BattlegroupCard: React.FC<BattlegroupCardProps> = ({
                   brief_text: uiParent.briefText,
                   icon_name: uiParent.iconName,
                   brief_text_formatter: "",
-                },
-                time_cost: {},
-              })}
+                }}
+                time_cost={{}}
+              />
               <Tooltip
                 className={classes.hiddenMobile}
                 label="Toggle between comparison or default mode."

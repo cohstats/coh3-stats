@@ -123,15 +123,14 @@ const BuildingCardHeader = (
   </Grid>
 );
 
-const BuildingUpgradeMapper = (upgrades: BuildingSchema["upgrades"]) => {
-  if (!upgrades.length) return <></>;
+const BuildingUpgradeMapper = ({ upgrades }: Pick<BuildingSchema, "upgrades">) => {
   return (
     <Grid columns={1}>
       {upgrades.map(({ id, desc, time_cost }) => {
         return (
           <Grid.Col key={id} span={1}>
             <Card p="lg" radius="md" withBorder>
-              {UnitUpgradeCard({ id, desc, time_cost })}
+              <UnitUpgradeCard id={id} desc={desc} time_cost={time_cost} />
             </Card>
           </Grid.Col>
         );
@@ -148,7 +147,9 @@ const BuildingUnitMapper = (units: BuildingSchema["units"], faction: raceType, p
         const reqCards = playerReq.length ? (
           <Group justify="space-between">
             {playerReq.map((upg) => (
-              <div key={upg.id}>{RequirementCard(upg)}</div>
+              <div key={upg.id}>
+                <RequirementCard {...upg} />
+              </div>
             ))}
           </Group>
         ) : (
@@ -262,7 +263,9 @@ export const BuildingCard = ({
             label={t("common.upgrades")}
           />
         </Accordion.Control>
-        <Accordion.Panel>{BuildingUpgradeMapper(upgrades)}</Accordion.Panel>
+        <Accordion.Panel>
+          <BuildingUpgradeMapper upgrades={upgrades} />
+        </Accordion.Panel>
       </Accordion.Item>
     );
   }

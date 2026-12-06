@@ -126,7 +126,12 @@ const getAbilityWeaponLoadouts = (
         .flatMap((weaponEbpsId) =>
           getWeaponMembersFromAbilityWeaponReference(weaponEbpsId, ebpsData, weaponData),
         )
-        .filter(({ weapon }) => isDamageDealingWeapon(weapon));
+        .filter(({ weapon }) => isDamageDealingWeapon(weapon))
+        // An ability's EBPS reference and our state tree mapping can resolve to the same weapon.
+        .filter(
+          ({ weapon_id }, index, members) =>
+            members.findIndex((member) => member.weapon_id === weapon_id) === index,
+        );
 
       return {
         ability,
