@@ -1,11 +1,12 @@
 import React from "react";
 import Link from "next/link";
-import { Avatar, Button, Tooltip, UnstyledButton } from "@mantine/core";
-import { IconBrandSteam, IconUser } from "@tabler/icons-react";
+import { Avatar, Tooltip, UnstyledButton } from "@mantine/core";
+import { IconUser } from "@tabler/icons-react";
 import { TFunction } from "next-i18next/pages";
 import { useAuth } from "../../../src/auth/useAuth";
 import { getSteamAvatarUrl } from "../../../src/apis/player-settings-api";
 import { getSettingsRoute } from "../../../src/routes";
+import SteamSignInButton from "../../steam-sign-in-button";
 
 interface AccountButtonProps {
   t: TFunction;
@@ -29,10 +30,7 @@ export const AccountButton: React.FC<AccountButtonProps> = ({ t, close }) => {
 
   return (
     <div style={{ display: "grid", alignItems: "center" }}>
-      <Button
-        variant="default"
-        radius="md"
-        leftSection={<IconBrandSteam size={18} />}
+      <SteamSignInButton
         onClick={() => {
           close?.();
           login();
@@ -43,7 +41,7 @@ export const AccountButton: React.FC<AccountButtonProps> = ({ t, close }) => {
         style={{ gridArea: "1 / 1", visibility: showSignIn ? "visible" : "hidden" }}
       >
         {t("mainMenu.signIn", "Sign In")}
-      </Button>
+      </SteamSignInButton>
 
       {showAvatar && (
         <Tooltip label={accountLabel} withArrow>

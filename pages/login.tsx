@@ -3,12 +3,13 @@ import Head from "next/head";
 import { useRouter } from "next/router";
 import { generateNextSeo } from "next-seo/pages";
 import { serverSideTranslations } from "next-i18next/pages/serverSideTranslations";
-import { Alert, Button, Container, Loader, Stack, Text, Title } from "@mantine/core";
+import { Alert, Container, Loader, Stack, Text, Title } from "@mantine/core";
 import * as Sentry from "@sentry/nextjs";
 import { useAuth } from "../src/auth/useAuth";
 import { getAuthState, loginWithOpenId } from "../src/auth/auth-store";
 import { LOGIN_PAGE_PATH, pickOpenIdParams } from "../src/auth/steam-openid";
 import { getSettingsRoute } from "../src/routes";
+import SteamSignInButton from "../components/steam-sign-in-button";
 import { consumeReturnPath } from "../src/auth/return-path";
 
 /**
@@ -123,7 +124,9 @@ const LoginPage = () => {
         <Alert color="red" title="Login failed">
           <Text size="sm">Something went wrong while logging in with Steam.</Text>
         </Alert>
-        <Button onClick={login}>Try again</Button>
+        <SteamSignInButton size="md" onClick={login}>
+          Try again
+        </SteamSignInButton>
       </>
     );
   } else if (showLoader) {
@@ -132,9 +135,9 @@ const LoginPage = () => {
     content = (
       <>
         <Text>Log in with your Steam account.</Text>
-        <Button size="md" onClick={login}>
+        <SteamSignInButton size="md" onClick={login}>
           Sign in through Steam
-        </Button>
+        </SteamSignInButton>
       </>
     );
   }
