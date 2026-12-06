@@ -685,8 +685,10 @@ const UnitDetail: NextPage<UnitDetailProps> = ({
               </Card>
               {formationPreview && (
                 <Card p="md" radius="md" withBorder data-testid="formation-card">
-                  {/* Keyed by the unit, so the squad size / situation reset on unit navigation */}
-                  <FormationCard key={`${raceId}-${unitId}`} preview={formationPreview} />
+                  <FormationCard
+                    key={`${raceId}-${unitId}-${patch}`}
+                    preview={formationPreview}
+                  />
                 </Card>
               )}
               {/* Desktop only - on phones this column is above the stats, too prominent for a tip */}

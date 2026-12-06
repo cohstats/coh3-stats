@@ -317,6 +317,9 @@ it.each([0, 1])(
     await choose(patches[slot], olderPatch);
     expect(patches[slot]).toHaveValue(olderPatch);
     expect(patches[slot]).toHaveAccessibleDescription("Older patch data may be incomplete.");
+    expect(
+      patches[slot].closest(".mantine-Select-root")?.previousElementSibling,
+    ).toHaveTextContent("Older patch data may be incomplete.");
     expect(patches[1 - slot]).not.toHaveAccessibleDescription();
     expect(getByTestId(`loaded-unit-${slot}`)).toHaveTextContent(
       `${olderPatch}:attacker ${olderPatch}`,

@@ -1,5 +1,5 @@
 import React from "react";
-import { Grid, Group, Flex, Tooltip, ActionIcon, Image, Space } from "@mantine/core";
+import { Box, Flex, Tooltip, ActionIcon, Image, Space } from "@mantine/core";
 import { PatchSelector } from "./PatchSelector";
 import { UnitSearch } from "../unitSearch";
 import type { CustomizableUnit } from "../../../../src/unitStats/dpsCommon";
@@ -76,24 +76,19 @@ export const UnitSelectionPanel: React.FC<UnitSelectionPanelProps> = ({
 }) => {
   return (
     <>
-      <Grid>
-        <Grid.Col span={6}>
-          <Group wrap="nowrap" gap="sm">
-            {generateFilterButtons(unitFilter, onFilterToggle, position, unitSelectionList)}
-          </Group>
-        </Grid.Col>
-        <Grid.Col span={6}>
-          <Flex justify="flex-end" wrap="wrap">
-            {position === 2 && <Space h="2rem" />}
-            <PatchSelector
-              patchList={patchList}
-              patchVersion={patchVersion}
-              disabled={disabled}
-              onPatchChange={(value) => onPatchChange(value, position)}
-            />
-          </Flex>
-        </Grid.Col>
-      </Grid>
+      <Flex gap="xs" align="flex-start" wrap="wrap">
+        <Flex gap={{ base: 6, xs: "sm" }}>
+          {generateFilterButtons(unitFilter, onFilterToggle, position, unitSelectionList)}
+        </Flex>
+        <Box ml="auto" maw="100%">
+          <PatchSelector
+            patchList={patchList}
+            patchVersion={patchVersion}
+            disabled={disabled}
+            onPatchChange={(value) => onPatchChange(value, position)}
+          />
+        </Box>
+      </Flex>
       <Space h="sm" />
       <UnitSearch
         key={`Search${position}`}

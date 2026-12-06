@@ -173,20 +173,19 @@ export const getFactionDetailProps = async (
 ) => {
   const current = patch === config.latestPatch ? await getMappings(locale) : undefined;
   const dataLocale = resolvePatchLocstringLocale(locale);
+  const displayLocale = current ? locale : historicalDisplayLocale(patch, dataLocale);
   const mappings = current ?? (await getDpsMappings(patch, dataLocale));
   const { ebpsData, upgradesData, abilitiesData } = mappings;
   const battlegroupData = current
     ? current.battlegroupData
-    : await getBattlegroupStats(historicalDisplayLocale(patch, dataLocale), patch).catch(
-        (error) => {
-          if (isMissingMappingFile(error)) return [];
-          throw error;
-        },
-      );
+    : await getBattlegroupStats(displayLocale, patch).catch((error) => {
+        if (isMissingMappingFile(error)) return [];
+        throw error;
+      });
   // The resolved squads go to the client, they don't need the raw formation tables.
   const sbpsData = mappings.sbpsData.map(omitSquadFormation);
 
-  const descriptions = getUnitStatsCOH3Descriptions(locale);
+  const descriptions = getUnitStatsCOH3Descriptions(displayLocale);
 
   // Pass sbpsData to resolve function - it will pre-calculate everything
   const resolvedBattlegroups = resolveBattlegroupBranches(
@@ -224,16 +223,13 @@ export const getFactionUnitsProps = async (
   raceToFetch: raceType,
   patch = config.latestPatch,
 ) => {
-  let sbpsData: SbpsType[];
-  if (patch === config.latestPatch) {
-    ({ sbpsData } = await getMappings(locale));
-  } else {
-    const displayLocale = await loadHistoricalDisplayLocale(
-      patch,
-      resolvePatchLocstringLocale(locale),
-    );
-    sbpsData = await getSbpsStats(patch, displayLocale);
-  }
+  const current = patch === config.latestPatch;
+  const displayLocale = current
+    ? locale
+    : await loadHistoricalDisplayLocale(patch, resolvePatchLocstringLocale(locale));
+  const sbpsData = current
+    ? (await getMappings(locale)).sbpsData
+    : await getSbpsStats(patch, displayLocale);
 
   const factionMap: Partial<Record<raceType, string>> = {
     dak: "afrika_korps",
@@ -250,7 +246,7 @@ export const getFactionUnitsProps = async (
     patch,
     raceToFetch,
     units,
-    descriptions: getUnitStatsCOH3Descriptions(locale),
+    descriptions: getUnitStatsCOH3Descriptions(displayLocale),
     ...(await serverSideTranslations(locale, ["common", "explorer"])),
   };
 };

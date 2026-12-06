@@ -1,4 +1,4 @@
-import { Alert, Button, Select, Stack, Tooltip } from "@mantine/core";
+import { Alert, Button, Flex, Select, Stack, Text, Tooltip } from "@mantine/core";
 import { useTranslation } from "next-i18next/pages";
 import { useState } from "react";
 import config from "../../../../config";
@@ -27,8 +27,8 @@ export const PatchSelector = ({
   const [failure, setFailure] = useState<"failed" | "unitUnavailable">();
   const [loading, setLoading] = useState(false);
   const selected = inheritedPatch ? INHERIT_PATCH : patchVersion;
-  const isHistoricalPatch = patchVersion !== config.latestPatch;
-  const inputWidth = label ? 220 : 90;
+  const warning =
+    patchVersion === config.latestPatch ? undefined : t("dpsCompareUi.patch.incompleteData");
 
   const selectPatch = async (patch: string) => {
     setFailure(undefined);
@@ -50,31 +50,45 @@ export const PatchSelector = ({
   };
 
   return (
-    <Stack gap="xs" align="flex-end">
-      <Tooltip label={t("dpsCompareUi.patch.label")}>
-        <Select
-          w={isHistoricalPatch && !label ? 115 : inputWidth}
-          styles={{ wrapper: { maxWidth: inputWidth, marginInlineStart: "auto" } }}
-          aria-label={t("dpsCompareUi.patch.label")}
-          description={isHistoricalPatch ? t("dpsCompareUi.patch.incompleteData") : undefined}
-          descriptionProps={{ ta: "right" }}
-          inputWrapperOrder={["label", "input", "description", "error"]}
-          label={label}
-          placeholder="Patch"
-          onChange={(value) => {
-            if (value) void selectPatch(value);
-          }}
-          data={
-            label
-              ? [{ value: INHERIT_PATCH, label: t("dpsCompareUi.patch.inherit") }, ...patchList]
-              : patchList
-          }
-          value={requested ?? selected}
-          disabled={disabled || loading}
-          withCheckIcon={false}
-          allowDeselect={false}
-        />
-      </Tooltip>
+    <Stack gap="xs" align="flex-end" maw="100%">
+      <Flex gap={6} align={label ? "flex-end" : "center"} wrap="nowrap" maw="100%">
+        {warning && (
+          <Text
+            c="dimmed"
+            size="xs"
+            lh={1.15}
+            ta="right"
+            maw={{ base: 76, xs: 115 }}
+            miw={0}
+            mb={label ? 4 : undefined}
+            style={{ overflowWrap: "anywhere" }}
+          >
+            {warning}
+          </Text>
+        )}
+        <Tooltip label={t("dpsCompareUi.patch.label")}>
+          <Select
+            w={label ? { base: 190, xs: 220 } : 90}
+            miw={label ? 150 : 90}
+            aria-label={t("dpsCompareUi.patch.label")}
+            aria-description={warning}
+            label={label}
+            placeholder="Patch"
+            onChange={(value) => {
+              if (value) void selectPatch(value);
+            }}
+            data={
+              label
+                ? [{ value: INHERIT_PATCH, label: t("dpsCompareUi.patch.inherit") }, ...patchList]
+                : patchList
+            }
+            value={requested ?? selected}
+            disabled={disabled || loading}
+            withCheckIcon={false}
+            allowDeselect={false}
+          />
+        </Tooltip>
+      </Flex>
       {failure && requested && (
         <Alert color="red" p="xs">
           <Stack gap="xs" align="flex-start">
