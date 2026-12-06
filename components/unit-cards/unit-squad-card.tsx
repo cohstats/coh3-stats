@@ -2,6 +2,7 @@ import { Flex, Grid, Group, Stack, Text, Title } from "@mantine/core";
 import ImageWithFallback, { symbolPlaceholder } from "../placeholders";
 import { StatsVehicleArmor, VehicleArmorType } from "./vehicle-armor-card";
 import { useTranslation } from "next-i18next/pages";
+import { formatPercent, isChangedMultiplier } from "./weapon-loadout/helpers";
 
 // So have to split and make another card for the squad info like Sight Range,
 // Speed (walking, driving), Range of Fire, Reload Time (for tanks), Armor
@@ -15,16 +16,17 @@ type UnitSquadInput = {
   ui: {
     armorIcon: string;
   };
-  health: {
+  health?: {
     /** Only applies to infantry. Zero by default. */
     armor: number;
     frontal: number;
     rear: number;
     side: number;
     targetSize: number;
-  };
+    receivedAccuracyMultiplier?: number;
+    receivedDamageMultiplier?: number;
+  } | null;
   type: string;
-  // Get the default weapon max range value.
   range: {
     max: number;
   };
@@ -85,6 +87,8 @@ export const UnitSquadCard = ({
   type,
 }: UnitSquadInput) => {
   const { t } = useTranslation(["explorer"]);
+  const receivedAccuracy = health?.receivedAccuracyMultiplier ?? 1;
+  const receivedDamage = health?.receivedDamageMultiplier ?? 1;
 
   const StatItem = ({
     icon,
@@ -210,9 +214,23 @@ export const UnitSquadCard = ({
           label={t("statsCard.targetSize")}
           value={health?.targetSize ?? 0}
         />
+        <StatItem
+          show={isChangedMultiplier(receivedAccuracy)}
+          icon={UnitSquadIcons.target_size}
+          alt=""
+          label={t("dpsCompareUi.modifiers.receivedAccuracy")}
+          value={formatPercent(1 - receivedAccuracy)}
+        />
+        <StatItem
+          show={isChangedMultiplier(receivedDamage)}
+          icon={UnitSquadIcons.infantry_armor}
+          alt=""
+          label={t("dpsCompareUi.modifiers.receivedDamage")}
+          value={formatPercent(1 - receivedDamage)}
+        />
       </Grid>
 
-      {type === "vehicles" ? (
+      {type === "vehicles" && health ? (
         StatsVehicleArmor(
           {
             type: ui.armorIcon as VehicleArmorType,

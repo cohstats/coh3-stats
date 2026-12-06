@@ -690,6 +690,7 @@ const getWeaponStats = async (patch = "latest", locale = "en") => {
     });
   }
 
+  if (!weaponSetAll.length) throw new Error(`No weapons mapped from ${weaponUrl}`);
   // Initialize nested structure if needed
   if (!WeaponPatchData[patch]) WeaponPatchData[patch] = {};
   WeaponPatchData[patch][locale] = weaponSetAll;

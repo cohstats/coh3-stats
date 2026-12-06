@@ -11,10 +11,8 @@ import {
 } from "./dpsDefaults";
 
 const id = z.string().min(1).max(240);
-const patch = z
-  .string()
-  .refine((value) => Object.hasOwn(config.patches, value))
-  .default(config.latestPatch);
+const patchVersion = z.string().refine((value) => Object.hasOwn(config.patches, value));
+const patch = patchVersion.default(config.latestPatch);
 const finite = z.number().finite();
 const modifier = z.object({
   type: z.enum(["percentage", "absolute", "additive"]),
@@ -58,6 +56,7 @@ const unit = z.object({
   heavyBarrels: z.boolean().optional(),
   dakCoax: z.boolean().optional(),
 });
+const compareUnit = unit.extend({ patch: patchVersion.optional() });
 const factions = z.array(z.enum(["american", "german", "afrika_korps", "british_africa"])).max(4);
 const point = z.object({ x: finite, y: finite });
 const scatter = z.object({
@@ -97,8 +96,8 @@ const schema = z.discriminatedUnion("mode", [
     ...common,
     mode: z.literal("compare"),
     patch,
-    attackers: z.array(unit).max(6).default([]),
-    target: unit
+    attackers: z.array(compareUnit).max(6).default([]),
+    target: compareUnit
       .extend({ id: id.default(DEFAULT_COMPARE_TARGET_IDS.infantry) })
       .nullable()
       .default(() => ({ id: DEFAULT_COMPARE_TARGET_IDS.infantry })),

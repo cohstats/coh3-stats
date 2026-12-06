@@ -2,8 +2,7 @@
  * Read the cumulative, auto-applied veterancy modifiers already mapped from
  * sbps.json + veterancy.json. Keep these separate from manual custom modifiers.
  *
- * This implements the modifiers understood by the DPS calculator; other
- * effects (sight, movement, abilities, special payloads, etc.) are omitted.
+ * Includes modifiers used by the DPS calculation and the unit stats hover.
  */
 type VetModifier = { id: string; value: number };
 type VetRank = {
@@ -47,8 +46,18 @@ export type DpsVeterancyEffects = {
   squadCountAddition: number;
   aoeMaxMemberHitAddition: number;
   frontArmorAddition: number;
+  sideArmorAddition: number;
   rangeMultiplier: number;
   rangeAddition: number;
+  sightAddition: number;
+  detectionAddition: number;
+  speedMultiplier: number;
+  accelerationMultiplier: number;
+  rotationMultiplier: number;
+  captureRateMultiplier: number;
+  captureRateAddition: number;
+  revertRateMultiplier: number;
+  revertRateAddition: number;
 };
 
 const neutral = (): DpsVeterancyEffects => ({
@@ -72,8 +81,18 @@ const neutral = (): DpsVeterancyEffects => ({
   squadCountAddition: 0,
   aoeMaxMemberHitAddition: 0,
   frontArmorAddition: 0,
+  sideArmorAddition: 0,
   rangeMultiplier: 1,
   rangeAddition: 0,
+  sightAddition: 0,
+  detectionAddition: 0,
+  speedMultiplier: 1,
+  accelerationMultiplier: 1,
+  rotationMultiplier: 1,
+  captureRateMultiplier: 1,
+  captureRateAddition: 0,
+  revertRateMultiplier: 1,
+  revertRateAddition: 0,
 });
 
 const levelKeys = ["one", "two", "three", "four"] as const;
@@ -184,11 +203,42 @@ export const getDpsVeterancyEffects = (unit?: VeterancyCarrier): DpsVeterancyEff
         case "FRONT_ARMOR_ADDITION":
           result.frontArmorAddition += value;
           break;
+        case "SIDE_ARMOR_ADDITION":
+          result.sideArmorAddition += value;
+          break;
         case "WEAPON_RANGE_MULTIPLICATION_MODIFIER":
           result.rangeMultiplier *= value;
           break;
         case "WEAPON_RANGE_MODIFIER":
           result.rangeAddition += value;
+          break;
+        case "UNIT_SIGHT_MODIFIER":
+          result.sightAddition += value;
+          break;
+        case "DETECTION_VISION_MODIFIER":
+        case "DETECTION_VISION_MODIFIER_SQUAD":
+          result.detectionAddition += value;
+          break;
+        case "SPEED_MODIFIER":
+          result.speedMultiplier *= value;
+          break;
+        case "ACCELERATION_MODIFIER":
+          result.accelerationMultiplier *= value;
+          break;
+        case "UNIT_ROTATION_RATE_MODIFIER":
+          result.rotationMultiplier *= value;
+          break;
+        case "CAPTURE_RATE_MODIFIER":
+          result.captureRateMultiplier *= value;
+          break;
+        case "CAPTURE_RATE_ADDITION_MODIFIER":
+          result.captureRateAddition += value;
+          break;
+        case "CAPTURE_REVERT_RATE_MODIFIER":
+          result.revertRateMultiplier *= value;
+          break;
+        case "CAPTURE_RATE_REVERT_ADDITION_MODIFIER":
+          result.revertRateAddition += value;
           break;
       }
     }

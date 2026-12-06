@@ -9,7 +9,13 @@
 
 import config from "../../config";
 import { fetchJsonWithLogging } from "../unitStats/fetch-mappings-withLogs";
-import { fetchLocstring } from "../unitStats/locstring";
+import {
+  fetchEnglishMetadataLocstring,
+  fetchLocstring,
+  setLocstring,
+} from "../unitStats/locstring";
+import { isMissingMappingFile } from "../unitStats/mappingFileErrors";
+import { historicalDisplayLocale } from "./explorerPatch";
 
 /** A resolved locstring file - locstring id -> text. Missing texts are stored as `null`. */
 type PatchLocstring = Record<string, string | null>;
@@ -120,6 +126,20 @@ const clearPatchLocstringCache = () => {
   for (const key of Object.keys(patchLocstringCache)) delete patchLocstringCache[key];
 };
 
+/** Register archived display strings under a key isolated from the current patch. */
+const loadHistoricalDisplayLocale = async (patch: string, locale: PatchLocstringLocale) => {
+  const displayLocale = historicalDisplayLocale(patch, locale);
+  const strings =
+    locale === "en"
+      ? await fetchEnglishMetadataLocstring(patch)
+      : await getLocstringForPatch(patch, locale).catch((error) => {
+          if (isMissingMappingFile(error)) return fetchEnglishMetadataLocstring(patch);
+          throw error;
+        });
+  setLocstring(strings, displayLocale);
+  return displayLocale;
+};
+
 /* -------------------------------------------------------------------------- */
 /* Resolving texts                                                            */
 /* -------------------------------------------------------------------------- */
@@ -217,6 +237,7 @@ export {
   clearPatchLocstringCache,
   formatLocstringNumber,
   getLocstringForPatch,
+  loadHistoricalDisplayLocale,
   resolveLocstring,
   resolveLocstringFormatter,
   resolveLocstringText,
