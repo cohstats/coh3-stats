@@ -382,7 +382,8 @@ export const getUnitDetailProps = async (
   unitId: string,
   patch = config.latestPatch,
 ) => {
-  const historical = patch === config.latestPatch ? undefined : await getDpsMappings(patch);
+  const historical =
+    patch === config.latestPatch ? undefined : await getDpsMappings(patch, locale);
   const { abilitiesData, ebpsData, sbpsData, upgradesData, weaponData } =
     historical ?? (await getMappings(locale));
 

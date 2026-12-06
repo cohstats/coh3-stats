@@ -3,6 +3,7 @@
 import axios from "axios";
 import { fetchJsonWithLogging } from "../../../src/unitStats/fetch-mappings-withLogs";
 import { isMissingMappingFile } from "../../../src/unitStats/mappingFileErrors";
+import { readCachedJson } from "../../../src/unitStats/data-file-cache.server";
 
 jest.mock("axios", () => ({
   __esModule: true,
@@ -10,7 +11,7 @@ jest.mock("axios", () => ({
 }));
 jest.mock("axios-retry", () => ({ __esModule: true, default: jest.fn() }));
 jest.mock("../../../src/unitStats/data-file-cache.server", () => ({
-  readCachedJson: () => undefined,
+  readCachedJson: jest.fn(),
 }));
 
 beforeEach(() => {
@@ -47,5 +48,19 @@ it("shares an in-flight mapping read and retries after a malformed response", as
   expect(fetchJsonWithLogging(url, "entities")).toBe(first);
   await expect(first).rejects.toThrow("Expected a JSON object or array");
   await expect(fetchJsonWithLogging(url, "entities")).resolves.toEqual({ races: {} });
+  expect(get).toHaveBeenCalledTimes(2);
+});
+
+it("bypasses an empty required file on disk and retries an empty download", async () => {
+  jest.mocked(readCachedJson).mockReturnValueOnce({}).mockReturnValueOnce({});
+  const get = jest.mocked(axios.create).mock.results[0].value.get as jest.Mock;
+  const valid = { races: { american: {} } };
+  get.mockReset().mockResolvedValueOnce({ data: {} }).mockResolvedValueOnce({ data: valid });
+
+  const url = "https://example.test/ebps.json";
+  await expect(fetchJsonWithLogging(url, "weapons")).rejects.toThrow(
+    "Required mapping file is empty",
+  );
+  await expect(fetchJsonWithLogging(url, "entities")).resolves.toEqual(valid);
   expect(get).toHaveBeenCalledTimes(2);
 });

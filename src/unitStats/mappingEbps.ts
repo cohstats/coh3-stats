@@ -463,8 +463,10 @@ const getEbpsStats = async (patch = "latest", locale = "en") => {
       // filter by relevant entity types
       switch (item.unitType) {
         case "emplacements": // Buildable outside base (AA guns, AT guns).
+        case "emplacement": // Final Stand uses the singular folder name.
         case "production": // Base buildings.
         case "infantry": // General infantry
+        case "infantry_assault":
         case "defensive":
         // case "flame_throwers":
         case "team_weapons": // Team weapons (squad members).
@@ -484,12 +486,16 @@ const getEbpsStats = async (patch = "latest", locale = "en") => {
         case "vehicles": // General Vehicles
           ebpsSetAll.push(item);
           break;
+        case "specialevents":
+          if (item.unitTypes.includes("emplacement")) ebpsSetAll.push(item);
+          break;
         default:
           return;
       }
     });
   }
 
+  if (!ebpsSetAll.length) throw new Error(`No entities mapped from ${ebpsUrl}`);
   if (!EbpsPatchData) EbpsPatchData = {};
   EbpsPatchData[cacheKey] = ebpsSetAll;
 

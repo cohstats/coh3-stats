@@ -60,11 +60,13 @@ import { UnitSquadCard } from "../../unit-cards/unit-squad-card";
 import { UnitCostCard } from "../../unit-cards/unit-cost-card";
 import { HitpointCard } from "../../unit-cards/hitpoints-card";
 import { roundValue } from "../../unit-cards/weapon-loadout/helpers";
+import { getExplorerPatchRoute } from "../../../src/explorer/explorerPatch";
 
 const vetStarIconPath = "/icons/hud/decorators/vet_star.png";
 const vetStarEmptyIconPath = "/icons/hud/decorators/vet_star_empty.png";
 
 interface IUnitProps {
+  patchVersion: string;
   unit: CustomizableUnit;
   onChange: (...args: any[]) => void;
   index: number;
@@ -187,7 +189,7 @@ export const DpsUnitCustomizing = (props: IUnitProps) => {
   const totalCost = getSquadTotalCost(props.unit.sbps, props.ebps);
   const unit = props.unit;
   const vet = getDpsVeterancyEffects(unit);
-  const { armorLayout } = unit.ebps_default.health;
+  const armorLayout = unit.ebps_default.health?.armorLayout;
   const armor = roundValue(getFrontArmor(unit, vet.frontArmorAddition));
   const sight = unit.ebps_default.sight_ext;
   const movement = unit.ebps_default.moving_ext;
@@ -241,10 +243,10 @@ export const DpsUnitCustomizing = (props: IUnitProps) => {
                           },
                         }}
                         component={Link}
-                        href={
-                          `/explorer/races/${resolveFactionLinkid(props.unit.faction)}/units/` +
-                          props.unit.id
-                        }
+                        href={getExplorerPatchRoute(
+                          `/explorer/races/${resolveFactionLinkid(props.unit.faction)}/units/${props.unit.id}`,
+                          props.patchVersion,
+                        )}
                       >
                         <Avatar
                           src={props.unit.icon_name}
@@ -262,61 +264,63 @@ export const DpsUnitCustomizing = (props: IUnitProps) => {
                   </HoverCard.Target>
                   <HoverCard.Dropdown>
                     <Stack>
-                      <UnitSquadCard
-                        id={props.unit.id}
-                        ui={{ armorIcon: props.unit.sbps.ui.armorIcon }}
-                        health={{
-                          armor,
-                          frontal: armor,
-                          rear: armorLayout.rearArmor,
-                          side: roundValue(armorLayout.sideArmor + vet.sideArmorAddition),
-                          targetSize: unit.target_size,
-                          receivedAccuracyMultiplier: applyReceivedAccuracy(
-                            1,
-                            unit,
-                            vet.receivedAccuracyMultiplier,
-                          ),
-                          receivedDamageMultiplier: applyReceivedDamage(
-                            1,
-                            unit,
-                            vet.receivedDamageMultiplier,
-                          ),
-                        }}
-                        type={props.unit.unit_type}
-                        sight={{
-                          coneAngle: 1,
-                          outerRadius: roundValue(
-                            sight.sight_package.outer_radius + vet.sightAddition,
-                          ),
-                          tp_global: roundValue(
-                            (sight.detect_camouflage?.tp_global ?? 0) + vet.detectionAddition,
-                          ),
-                        }}
-                        moving={{
-                          defaultSpeed: roundValue(
-                            movement.speed_scaling_table.default_speed * vet.speedMultiplier,
-                          ),
-                          maxSpeed: movement.speed_scaling_table.max_speed,
-                          acceleration: roundValue(
-                            movement.acceleration * vet.accelerationMultiplier,
-                          ),
-                          deceleration: movement.deceleration,
-                          rotation: roundValue(movement.rotation_rate * vet.rotationMultiplier),
-                        }}
-                        range={{
-                          max: roundValue(getUnitModifiedRangeInfo(unit).modifiedMaxRange),
-                        }}
-                        capture={{
-                          cap: roundValue(
-                            unit.sbps.capture_rate * vet.captureRateMultiplier +
-                              vet.captureRateAddition,
-                          ),
-                          decap: roundValue(
-                            unit.sbps.capture_revert * vet.revertRateMultiplier +
-                              vet.revertRateAddition,
-                          ),
-                        }}
-                      />
+                      {armorLayout && sight && movement && (
+                        <UnitSquadCard
+                          id={props.unit.id}
+                          ui={{ armorIcon: props.unit.sbps.ui.armorIcon }}
+                          health={{
+                            armor,
+                            frontal: armor,
+                            rear: armorLayout.rearArmor,
+                            side: roundValue(armorLayout.sideArmor + vet.sideArmorAddition),
+                            targetSize: unit.target_size,
+                            receivedAccuracyMultiplier: applyReceivedAccuracy(
+                              1,
+                              unit,
+                              vet.receivedAccuracyMultiplier,
+                            ),
+                            receivedDamageMultiplier: applyReceivedDamage(
+                              1,
+                              unit,
+                              vet.receivedDamageMultiplier,
+                            ),
+                          }}
+                          type={props.unit.unit_type}
+                          sight={{
+                            coneAngle: 1,
+                            outerRadius: roundValue(
+                              sight.sight_package.outer_radius + vet.sightAddition,
+                            ),
+                            tp_global: roundValue(
+                              (sight.detect_camouflage?.tp_global ?? 0) + vet.detectionAddition,
+                            ),
+                          }}
+                          moving={{
+                            defaultSpeed: roundValue(
+                              movement.speed_scaling_table.default_speed * vet.speedMultiplier,
+                            ),
+                            maxSpeed: movement.speed_scaling_table.max_speed,
+                            acceleration: roundValue(
+                              movement.acceleration * vet.accelerationMultiplier,
+                            ),
+                            deceleration: movement.deceleration,
+                            rotation: roundValue(movement.rotation_rate * vet.rotationMultiplier),
+                          }}
+                          range={{
+                            max: roundValue(getUnitModifiedRangeInfo(unit).modifiedMaxRange),
+                          }}
+                          capture={{
+                            cap: roundValue(
+                              unit.sbps.capture_rate * vet.captureRateMultiplier +
+                                vet.captureRateAddition,
+                            ),
+                            decap: roundValue(
+                              unit.sbps.capture_revert * vet.revertRateMultiplier +
+                                vet.revertRateAddition,
+                            ),
+                          }}
+                        />
+                      )}
                       {UnitCostCard(totalCost)}
                     </Stack>
                   </HoverCard.Dropdown>

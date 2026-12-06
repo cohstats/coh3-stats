@@ -2,15 +2,12 @@
 
 import config from "../../../config";
 import fixture from "../../test-assets/formation-fixtures.json";
-import { getDpsData } from "../../../src/unitStats/dpsData.server";
+import { getDpsData, getDpsMappings } from "../../../src/unitStats/dpsData.server";
 import { fetchJsonWithLogging } from "../../../src/unitStats/fetch-mappings-withLogs";
 
 jest.mock("../../../src/unitStats/fetch-mappings-withLogs", () => ({
   fetchJsonWithLogging: jest.fn(),
 }));
-jest.mock("../../../src/unitStats/mappingWeapon", () => ({ getWeaponStats: async () => [] }));
-jest.mock("../../../src/unitStats/mappingEbps", () => ({ getEbpsStats: async () => [] }));
-
 const fetchJson = jest.mocked(fetchJsonWithLogging);
 const oldPatches = Object.keys(config.patches).filter((patch) => patch !== config.latestPatch);
 const english = { accuracy: "+15% main gun accuracy" };
@@ -57,6 +54,10 @@ const missing = () => new Error("Missing file", { cause: { response: { status: 4
 
 const loadNormally = async (url: string) => {
   if (url.endsWith("/sbps.json")) return squads;
+  if (url.endsWith("/ebps.json"))
+    return { races: { american: { infantry: { soldier: { extensions: [] } } } } };
+  if (url.endsWith("/weapon.json"))
+    return { american: { rifle: { rifle_fixture: { weapon_bag: {} } } } };
   if (url.endsWith("/en-locstring.json")) return english;
   if (url.endsWith("/squad_formations.json")) return fixture.squadFormations;
   if (url.endsWith("/formations.json")) return fixture.formations;
@@ -67,6 +68,44 @@ const loadNormally = async (url: string) => {
 
 beforeEach(() => {
   fetchJson.mockReset();
+});
+
+it.each([
+  ["sbps.json", "1.9.4", "sbpsData"],
+  ["ebps.json", "1.9.3", "ebpsData"],
+  ["weapon.json", "1.9.1", "weaponData"],
+] as const)("retries when mandatory %s maps to no records", async (file, patch, dataKey) => {
+  const fileUrl = config.getPatchDataUrl(file, patch);
+  let empty = true;
+  fetchJson.mockImplementation(async (url) =>
+    url === fileUrl && empty ? {} : loadNormally(url),
+  );
+
+  await expect(getDpsData(patch)).rejects.toThrow(fileUrl);
+  empty = false;
+  const recovered = await getDpsData(patch);
+  expect(recovered[dataKey]).toHaveLength(1);
+});
+
+it("isolates archived display translations and falls back to the same patch's English text", async () => {
+  const patch = "1.9.0";
+  const translated = "+15% Hauptgeschützgenauigkeit";
+  fetchJson.mockImplementation(async (url) => {
+    if (url === config.getPatchDataLocaleUrl("de", patch)) return { accuracy: translated };
+    if (url === config.getPatchDataLocaleUrl("fr", patch)) throw missing();
+    if (url === config.getPatchDataUrl("veterancy.json", patch)) return {};
+    return loadNormally(url);
+  });
+  const german = await getDpsMappings(patch, "de");
+  const englishDps = await getDpsData(patch);
+  const fallback = await getDpsMappings(patch, "fr");
+
+  expect(german.sbpsData[0].veterancyInfo.one).toMatchObject({
+    screenName: translated,
+    modifiers: [{ id: "WEAPON_MAIN_GUN_ACCURACY_MODIFIER", value: 1.15 }],
+  });
+  expect(englishDps.sbpsData[0].veterancyInfo.one.screenName).toBe(english.accuracy);
+  expect(fallback.sbpsData[0].veterancyInfo.one.screenName).toBe(english.accuracy);
 });
 
 it("retries temporary formation failures through both the formation and aggregate caches", async () => {

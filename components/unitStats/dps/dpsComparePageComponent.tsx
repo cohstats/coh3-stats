@@ -458,7 +458,11 @@ export const DpsComparePageComponent: React.FC<DpsData> = (props) => {
     const newAttackers = attackingUnits.filter((_, i) => i !== index);
     setAttackingUnits(newAttackers);
     setAttackerPreviewIds((previous) => previous.filter((_, i) => i !== index));
-    setPatchOverrides(({ [slot]: _, ...remaining }) => remaining);
+    setPatchOverrides((previous) => {
+      const remaining = { ...previous };
+      delete remaining[slot];
+      return remaining;
+    });
   };
 
   // Handle squad config change
@@ -998,6 +1002,7 @@ export const DpsComparePageComponent: React.FC<DpsData> = (props) => {
                   </Flex>
                   <DpsUnitCustomizing
                     unit={attacker}
+                    patchVersion={attackerData.patch}
                     onChange={onSquadConfigChange}
                     index={index + 1}
                     ebps={attackerData.ebpsData}

@@ -20,12 +20,11 @@ import {
 import { getMappings } from "../unitStats/mappings";
 import { getDpsMappings } from "../unitStats/dpsData.server";
 import { getSbpsStats } from "../unitStats/mappingSbps";
-import { fetchEnglishMetadataLocstring, setLocstring } from "../unitStats/locstring";
 import { getBattlegroupStats } from "../unitStats/mappingBattlegroups";
 import { isMissingMappingFile } from "../unitStats/mappingFileErrors";
 import { getUnitStatsCOH3Descriptions } from "../unitStats/descriptions";
 import { historicalDisplayLocale } from "./explorerPatch";
-import { getLocstringForPatch, resolvePatchLocstringLocale } from "./patch-locstring";
+import { loadHistoricalDisplayLocale, resolvePatchLocstringLocale } from "./patch-locstring";
 
 // New interface for pre-calculated building data
 export interface PreCalculatedBuilding {
@@ -173,14 +172,17 @@ export const getFactionDetailProps = async (
   patch = config.latestPatch,
 ) => {
   const current = patch === config.latestPatch ? await getMappings(locale) : undefined;
-  const mappings = current ?? (await getDpsMappings(patch));
+  const dataLocale = resolvePatchLocstringLocale(locale);
+  const mappings = current ?? (await getDpsMappings(patch, dataLocale));
   const { ebpsData, upgradesData, abilitiesData } = mappings;
   const battlegroupData = current
     ? current.battlegroupData
-    : await getBattlegroupStats(historicalDisplayLocale(patch), patch).catch((error) => {
-        if (isMissingMappingFile(error)) return [];
-        throw error;
-      });
+    : await getBattlegroupStats(historicalDisplayLocale(patch, dataLocale), patch).catch(
+        (error) => {
+          if (isMissingMappingFile(error)) return [];
+          throw error;
+        },
+      );
   // The resolved squads go to the client, they don't need the raw formation tables.
   const sbpsData = mappings.sbpsData.map(omitSquadFormation);
 
@@ -226,16 +228,10 @@ export const getFactionUnitsProps = async (
   if (patch === config.latestPatch) {
     ({ sbpsData } = await getMappings(locale));
   } else {
-    const dataLocale = resolvePatchLocstringLocale(locale);
-    const displayLocale = historicalDisplayLocale(patch, dataLocale);
-    const strings =
-      dataLocale === "en"
-        ? await fetchEnglishMetadataLocstring(patch)
-        : await getLocstringForPatch(patch, dataLocale).catch((error) => {
-            if (isMissingMappingFile(error)) return fetchEnglishMetadataLocstring(patch);
-            throw error;
-          });
-    setLocstring(strings, displayLocale);
+    const displayLocale = await loadHistoricalDisplayLocale(
+      patch,
+      resolvePatchLocstringLocale(locale),
+    );
     sbpsData = await getSbpsStats(patch, displayLocale);
   }
 

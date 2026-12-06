@@ -586,7 +586,7 @@ const getSbpsStats = async (
     });
   }
 
-  // sbpsStats = sbpsSetAll;
+  if (!sbpsSetAll.length) throw new Error(`No squads mapped from ${sbpsUrl}`);
   if (!sbpsPatchData) sbpsPatchData = {};
   if (completeMetadata) sbpsPatchData[cacheKey] = sbpsSetAll;
 

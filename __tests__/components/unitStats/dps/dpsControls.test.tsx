@@ -17,6 +17,7 @@ import {
 } from "../../../../src/unitStats/dpsCommon";
 import { getDirectionalCoverLine } from "../../../../src/unitStats/squadFormations";
 import { calculatorMember, calculatorUnit } from "../../../test-assets/calculator-fixtures";
+import config from "../../../../config";
 
 jest.mock("react-chartjs-2", () => ({ Line: () => null }));
 
@@ -128,6 +129,26 @@ const changeInput = async (input: HTMLInputElement, value: string) => {
   });
 };
 
+it("links to the selected patch even when the unit has no mapped entity", async () => {
+  const patch = Object.keys(config.patches).find((patch) => patch !== config.latestPatch)!;
+  const unit = calculatorUnit({ screen_name: "Archived squad", icon_name: "/squad.png" });
+  await render(
+    <DpsUnitCustomizing
+      unit={unit}
+      patchVersion={patch}
+      onChange={() => {}}
+      index={0}
+      ebps={[]}
+      weapons={[]}
+      allowAllWeapons={false}
+    />,
+  );
+  expect(container.querySelector('img[alt="Archived squad"]')?.closest("a")).toHaveAttribute(
+    "href",
+    `/explorer/patch/${patch}/races/american/units/squad`,
+  );
+});
+
 it("updates the unit hover after veterancy, custom stats and loadout edits", async () => {
   const longWeapon = { ...calculatorMember({ range_max: 60 }), weapon_id: "long", num: 0 };
   const unit = calculatorUnit({
@@ -179,6 +200,7 @@ it("updates the unit hover after veterancy, custom stats and loadout edits", asy
     render(
       <DpsUnitCustomizing
         unit={unit}
+        patchVersion={config.latestPatch}
         onChange={() => {}}
         index={0}
         ebps={[]}

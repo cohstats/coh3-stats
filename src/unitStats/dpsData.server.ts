@@ -1,6 +1,9 @@
 import config from "../../config";
-import { fetchEnglishMetadataLocstring, fetchLocstring, setLocstring } from "./locstring";
-import { historicalDisplayLocale } from "../explorer/explorerPatch";
+import { fetchLocstring } from "./locstring";
+import {
+  loadHistoricalDisplayLocale,
+  resolvePatchLocstringLocale,
+} from "../explorer/patch-locstring";
 import { getWeaponStats } from "./mappingWeapon";
 import { getEbpsStats } from "./mappingEbps";
 import { getSbpsStats } from "./mappingSbps";
@@ -48,26 +51,29 @@ const requests = new Map<string, Promise<DpsData>>();
 // An uncached old patch can be large. Avoid mapping several such patches concurrently.
 let pending: Promise<unknown> = Promise.resolve();
 
-export const getDpsMappings = (patch = "latest"): Promise<DpsMappings> => {
-  const key = normalizeDpsPatch(patch);
+export const getDpsMappings = (patch = "latest", locale = "en"): Promise<DpsMappings> => {
+  const version = normalizeDpsPatch(patch);
+  const dataLocale = resolvePatchLocstringLocale(locale);
+  const key = `${version}-${dataLocale}`;
   let request = mappingRequests.get(key);
   if (!request) {
     request = pending.then(async () => {
-      const current = key === config.latestPatch;
-      const locale = current ? "en" : historicalDisplayLocale(key);
-      if (current) await fetchLocstring(locale);
-      else setLocstring(await fetchEnglishMetadataLocstring(key), locale);
+      const current = version === config.latestPatch;
+      const displayLocale = current
+        ? dataLocale
+        : await loadHistoricalDisplayLocale(version, dataLocale);
+      if (current) await fetchLocstring(displayLocale);
       const [weaponData, ebpsData, sbpsData, upgradesData, abilitiesData] = await Promise.all([
-        getWeaponStats(key, locale),
-        getEbpsStats(key, locale),
-        getSbpsStats(key, locale, { requireCompleteMetadata: true }),
-        getDpsUpgrades(key, locale),
-        getAbilitiesStats(key, locale).catch((error) => {
+        getWeaponStats(version, displayLocale),
+        getEbpsStats(version, displayLocale),
+        getSbpsStats(version, displayLocale, { requireCompleteMetadata: true }),
+        getDpsUpgrades(version, displayLocale),
+        getAbilitiesStats(version, displayLocale).catch((error) => {
           if (!current && isMissingMappingFile(error)) return [];
           throw error;
         }),
       ]);
-      return { patch: key, weaponData, ebpsData, sbpsData, upgradesData, abilitiesData };
+      return { patch: version, weaponData, ebpsData, sbpsData, upgradesData, abilitiesData };
     });
     pending = request.catch(() => undefined);
     mappingRequests.set(key, request);

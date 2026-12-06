@@ -64,6 +64,7 @@ export const UnitCustomizationPanel: React.FC<UnitCustomizationPanelProps> = ({
             <DpsUnitCustomizing
               key={unit.id + "." + position + "." + (patchSelector ? "compare" : patchVersion)}
               unit={unit}
+              patchVersion={patchVersion}
               onChange={onSquadConfigChange}
               index={position}
               ebps={ebpsData}

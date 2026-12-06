@@ -130,11 +130,15 @@ const readFromDiskCache = (url: string, context: string): any | undefined => {
  * @throws Error with detailed information about what failed
  */
 const loadJson = async (url: string, context: string): Promise<any> => {
+  const isEmptyRequiredMapping = (data: object) =>
+    /\/(?:ebps|sbps|weapon)\.json$/.test(url) && Object.keys(data).length === 0;
+
   // On the server (build) try the local disk cache first, it's filled by `yarn prebuild`.
   // See scripts/prefetch-data.ts
   if (typeof window === "undefined") {
     const cached = readFromDiskCache(url, context);
-    if (cached !== null && typeof cached === "object") return cached;
+    if (cached !== null && typeof cached === "object" && !isEmptyRequiredMapping(cached))
+      return cached;
   }
 
   try {
@@ -144,6 +148,7 @@ const loadJson = async (url: string, context: string): Promise<any> => {
     if (response.data === null || typeof response.data !== "object") {
       throw new Error("Expected a JSON object or array");
     }
+    if (isEmptyRequiredMapping(response.data)) throw new Error("Required mapping file is empty");
     return response.data;
   } catch (error) {
     const errorMsg = `Failed to parse JSON for ${context}. URL: ${url}, Error: ${error instanceof Error ? error.message : String(error)}`;
