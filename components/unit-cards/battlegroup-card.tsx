@@ -18,7 +18,7 @@ import {
   Group,
 } from "@mantine/core";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter } from "next/router";
 import { raceType } from "../../src/coh3/coh3-types";
 import {
   AbilitiesType,
@@ -33,6 +33,8 @@ import { UnitUpgradeCard } from "./unit-upgrade-card";
 import { useToggle } from "@mantine/hooks";
 import { IconBaselineDensityLarge, IconLane } from "@tabler/icons-react";
 import { getExplorerUnitRoute } from "../../src/routes";
+import config from "../../config";
+import { getExplorerPatchRoute } from "../../src/explorer/explorerPatch";
 import ImageWithFallback, { iconPlaceholder } from "../placeholders";
 import { getIconsPathOnCDN } from "../../src/utils";
 import { UnitCostCard } from "./unit-cost-card";
@@ -55,17 +57,23 @@ const groupBy = <T, K extends string | number>(arr: T[], fn: (item: T) => K) => 
 interface BattlegroupCardProps {
   race: raceType;
   resolvedBattlegroups: BattlegroupResolvedType[];
+  patch?: string;
 }
 
 export const BattlegroupCard: React.FC<BattlegroupCardProps> = ({
   race,
   resolvedBattlegroups,
+  patch = config.latestPatch,
 }) => {
   // Workarounds are now applied server-side in resolveBattlegroupBranches
   // No need for client-side mutations anymore
 
   // Options to toggle between comparison or full width mode for desktop.
   const [value, toggle] = useToggle([1, 2]);
+  const router = useRouter();
+  const unitHref = (unit: string) =>
+    getExplorerPatchRoute(getExplorerUnitRoute(race, unit), patch);
+  const navigate = (href: string) => void router.push(href);
 
   return (
     <Stack>
@@ -115,7 +123,13 @@ export const BattlegroupCard: React.FC<BattlegroupCardProps> = ({
                       <Title order={4}>{branches.LEFT.name}</Title>
                     </Accordion.Control>
                     <Accordion.Panel>
-                      {BattlegroupBranchMapping(branches.LEFT, race, value === 1)}
+                      {BattlegroupBranchMapping(
+                        branches.LEFT,
+                        race,
+                        value === 1,
+                        unitHref,
+                        navigate,
+                      )}
                     </Accordion.Panel>
                   </Accordion.Item>
                 </Accordion>
@@ -128,7 +142,13 @@ export const BattlegroupCard: React.FC<BattlegroupCardProps> = ({
                       <Title order={4}>{branches.RIGHT.name}</Title>
                     </Accordion.Control>
                     <Accordion.Panel>
-                      {BattlegroupBranchMapping(branches.RIGHT, race, value === 1)}
+                      {BattlegroupBranchMapping(
+                        branches.RIGHT,
+                        race,
+                        value === 1,
+                        unitHref,
+                        navigate,
+                      )}
                     </Accordion.Panel>
                   </Accordion.Item>
                 </Accordion>
@@ -144,10 +164,10 @@ export const BattlegroupCard: React.FC<BattlegroupCardProps> = ({
 const BattlegroupBranchMapping = (
   branch: BattlegroupResolvedBranchType,
   faction: raceType,
-  compact: boolean = false,
+  compact: boolean,
+  unitHref: (unit: string) => string,
+  navigate: (href: string) => void,
 ) => {
-  const router = useRouter();
-
   const groupedRows = groupBy(branch.upgrades, (item) => item.upg.uiPosition.row);
 
   const factionBackgroundSrc = BattlegroupBackgrounds[faction];
@@ -266,7 +286,9 @@ const BattlegroupBranchMapping = (
               label="Select squad / emplacement"
               placeholder="Pick one"
               data={mappedSpawnItems}
-              onChange={(val) => (val ? router.push(getExplorerUnitRoute(faction, val)) : "")}
+              onChange={(val) => {
+                if (val) navigate(unitHref(val));
+              }}
             />
           </HoverCard.Dropdown>
         </HoverCard>
@@ -283,7 +305,7 @@ const BattlegroupBranchMapping = (
             },
           }}
           component={Link}
-          href={getExplorerUnitRoute(faction, spawnItemsResolved[0].id)}
+          href={unitHref(spawnItemsResolved[0].id)}
         >
           {bgCallInCard({ upg, ability })}
         </Anchor>

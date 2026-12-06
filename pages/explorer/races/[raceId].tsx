@@ -33,7 +33,20 @@ import {
   generateLanguageAlternates,
   getLocalizedUrl,
 } from "../../../src/seo-utils";
-import { getExplorerRoute, getExplorerFactionRoute } from "../../../src/routes";
+import {
+  getExplorerRoute,
+  getExplorerFactionRoute,
+  getExplorerFactionUnitsRoute,
+} from "../../../src/routes";
+import { ExplorerPatchSelector } from "../../../components/explorer-patch-selector";
+import {
+  getExplorerPatchRoute,
+  historicalDisplayLocale,
+} from "../../../src/explorer/explorerPatch";
+import { getDpsData } from "../../../src/unitStats/dpsData.server";
+import { getBattlegroupStats } from "../../../src/unitStats/mappingBattlegroups";
+import { isMissingMappingFile } from "../../../src/unitStats/mappingFileErrors";
+import Link from "next/link";
 import { getMappings } from "../../../src/unitStats/mappings";
 import { useEffect } from "react";
 import { AnalyticsExplorerFactionView } from "../../../src/firebase/analytics";
@@ -76,6 +89,8 @@ interface PreCalculatedBuilding {
 }
 
 interface RaceDetailProps {
+  patch: string;
+  raceId: raceType;
   descriptions: {
     raceDescription: string | null;
     buildings: string | null;
@@ -85,16 +100,16 @@ interface RaceDetailProps {
 }
 
 const RaceDetail: NextPage<RaceDetailProps> = ({
+  patch,
+  raceId: raceToFetch,
   descriptions,
   resolvedBattlegroups,
   preCalculatedBuildings,
 }) => {
-  // The `query` contains the `raceId`, which is the filename as route slug.
-  const { query, locale = "en" } = useRouter();
+  const { locale = "en" } = useRouter();
 
   const { t } = useTranslation(["explorer"]);
 
-  const raceToFetch = (query.raceId as raceType) || "american";
   const localizedRace = localizedNames[raceToFetch];
   // Not the `asPath`, that has the query string on the client.
   const path = getExplorerFactionRoute(raceToFetch);
@@ -162,21 +177,33 @@ const RaceDetail: NextPage<RaceDetailProps> = ({
               )}
             </Stack>
           </Flex>
-          <FactionSwitch
-            races={raceTypeArray}
-            activeRace={raceToFetch}
-            getHref={getExplorerFactionRoute}
-          />
+          <Stack align="flex-end">
+            <FactionSwitch
+              races={raceTypeArray}
+              activeRace={raceToFetch}
+              getHref={(race) => getExplorerPatchRoute(getExplorerFactionRoute(race), patch)}
+            />
+            <ExplorerPatchSelector path={path} patch={patch} />
+          </Stack>
         </Flex>
 
+        <Link href={getExplorerPatchRoute(getExplorerFactionUnitsRoute(raceToFetch), patch)}>
+          {t("common:finalStand.multiplayerUnits")}
+        </Link>
         {/* Battlegroups Section */}
-        <Stack mt={32}>
-          <Title order={2} size="h2">
-            {t("common.battleGroups")}
-          </Title>
+        {resolvedBattlegroups.length > 0 && (
+          <Stack mt={32}>
+            <Title order={2} size="h2">
+              {t("common.battleGroups")}
+            </Title>
 
-          <BattlegroupCard race={raceToFetch} resolvedBattlegroups={resolvedBattlegroups} />
-        </Stack>
+            <BattlegroupCard
+              race={raceToFetch}
+              resolvedBattlegroups={resolvedBattlegroups}
+              patch={patch}
+            />
+          </Stack>
+        )}
 
         {/* Buildings Section */}
         <Stack mt={32}>
@@ -188,6 +215,7 @@ const RaceDetail: NextPage<RaceDetailProps> = ({
             preCalculatedBuildings={preCalculatedBuildings}
             t={t}
             faction={raceToFetch}
+            patch={patch}
           />
         </Stack>
 
@@ -214,10 +242,12 @@ const RaceDetail: NextPage<RaceDetailProps> = ({
 const BuildingMapping = ({
   preCalculatedBuildings,
   faction,
+  patch,
   t,
 }: {
   preCalculatedBuildings: PreCalculatedBuilding[];
   faction: raceType;
+  patch: string;
   t: (key: string) => string;
 }) => {
   return (
@@ -226,6 +256,7 @@ const BuildingMapping = ({
         <Card key={building.id} p="sm" radius="md" withBorder>
           <BuildingCard
             faction={faction}
+            patch={patch}
             types={building.unitTypes as BuildingType[]}
             desc={building.desc}
             units={building.units}
@@ -379,15 +410,22 @@ export const getStaticPaths: GetStaticPaths<{ raceId: string }> = async () => {
   };
 };
 
-export const getStaticProps: GetStaticProps = async (context) => {
-  const locale = context.locale || "en";
-  const params = await context.params;
-  const mappings = await getMappings(locale);
-  const { ebpsData, upgradesData, abilitiesData, battlegroupData } = mappings;
+export const getFactionDetailProps = async (
+  locale: string,
+  raceId: raceType,
+  patch = config.latestPatch,
+) => {
+  const current = patch === config.latestPatch ? await getMappings(locale) : undefined;
+  const mappings = current ?? (await getDpsData(patch));
+  const { ebpsData, upgradesData, abilitiesData } = mappings;
+  const battlegroupData =
+    current?.battlegroupData ??
+    (await getBattlegroupStats(historicalDisplayLocale(patch), patch).catch((error) => {
+      if (isMissingMappingFile(error)) return [];
+      throw error;
+    }));
   // The resolved squads go to the client, they don't need the raw formation tables.
   const sbpsData = mappings.sbpsData.map(omitSquadFormation);
-
-  const raceId = params?.raceId as raceType;
 
   const descriptions = getUnitStatsCOH3Descriptions(locale);
 
@@ -410,18 +448,21 @@ export const getStaticProps: GetStaticProps = async (context) => {
   );
 
   return {
-    props: {
-      // sbpsData removed - no longer needed on client!
-      resolvedBattlegroups: resolvedBattlegroups,
-      preCalculatedBuildings: preCalculatedBuildings,
-      descriptions: {
-        raceDescription: descriptions[raceId as raceType]?.description || null,
-        buildings: descriptions.common.buildings || null,
-      },
-      ...(await serverSideTranslations(locale, ["common", "explorer"])),
+    patch,
+    raceId,
+    resolvedBattlegroups,
+    preCalculatedBuildings: preCalculatedBuildings,
+    descriptions: {
+      raceDescription: descriptions[raceId as raceType]?.description || null,
+      buildings: descriptions.common.buildings || null,
     },
-    revalidate: false,
+    ...(await serverSideTranslations(locale, ["common", "explorer"])),
   };
 };
+
+export const getStaticProps: GetStaticProps = async ({ locale = "en", params }) => ({
+  props: await getFactionDetailProps(locale, (params?.raceId as raceType) || "american"),
+  revalidate: false,
+});
 
 export default RaceDetail;

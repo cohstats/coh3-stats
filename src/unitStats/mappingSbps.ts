@@ -516,7 +516,7 @@ const BanishedRequirements = ["mass_production", "campaign"];
 // puts the result array into the exported SbpsData variable.
 // This variable can be imported everywhere.
 // this method is called after loading the JSON at build time.
-/** Load SBPS records and enrich current-patch ranks when optional vet data exists. */
+/** Load SBPS records and enrich ranks with the selected patch's optional veterancy data. */
 const getSbpsStats = async (
   patch = "latest",
   locale = "en",
@@ -537,22 +537,17 @@ const getSbpsStats = async (
   ]);
   let completeMetadata = englishMetadata !== undefined;
 
-  // The veterancy file is optional: older datasets may not contain it yet.
-  // Always retain the normal SBPS data when the additional request fails.
-  // When a latest-patch file is published, production can use it too.
   let veterancyRoot: any = undefined;
-  if (patch === "latest") {
-    try {
-      veterancyRoot = await fetchJsonWithLogging(
-        config.getPatchDataUrl("veterancy.json", patch),
-        `veterancy.json for patch ${patch}`,
-      );
-    } catch (error) {
-      // A missing optional file is expected. Temporary failures must be retryable.
-      if (!isMissingMappingFile(error)) {
-        if (options.requireCompleteMetadata) throw error;
-        completeMetadata = false;
-      }
+  try {
+    veterancyRoot = await fetchJsonWithLogging(
+      config.getPatchDataUrl("veterancy.json", patch),
+      `veterancy.json for patch ${patch}`,
+    );
+  } catch (error) {
+    // A missing optional file is expected. Temporary failures must be retryable.
+    if (!isMissingMappingFile(error)) {
+      if (options.requireCompleteMetadata) throw error;
+      completeMetadata = false;
     }
   }
 

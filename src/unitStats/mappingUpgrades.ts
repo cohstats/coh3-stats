@@ -341,9 +341,9 @@ export { upgradesStats, setUpgradesStats, getUpgradesStats };
 export type { UpgradesType };
 
 /** Keep upgrade grants and bonuses aligned with the selected patch's squads and weapons. */
-export const getDpsUpgrades = async (patch: string) => {
-  if (patch === "latest" || patch === config.latestPatch) return getUpgradesStats();
-  return loadUpgrades(patch, "en").catch((error) => {
+export const getDpsUpgrades = async (patch: string, locale = "en") => {
+  if (patch === "latest" || patch === config.latestPatch) return getUpgradesStats(locale);
+  return loadUpgrades(patch, locale).catch((error) => {
     if (isMissingMappingFile(error)) return [];
     throw error;
   });

@@ -1,5 +1,6 @@
 import config from "../../config";
-import { fetchLocstring } from "./locstring";
+import { fetchEnglishMetadataLocstring, fetchLocstring, setLocstring } from "./locstring";
+import { historicalDisplayLocale } from "../explorer/explorerPatch";
 import { getWeaponStats } from "./mappingWeapon";
 import { getEbpsStats } from "./mappingEbps";
 import { getSbpsStats } from "./mappingSbps";
@@ -50,17 +51,18 @@ export const getDpsData = (patch = "latest"): Promise<DpsData> => {
   let request = requests.get(key);
   if (!request) {
     request = pending.then(async () => {
-      // Keep the calculator's existing English game text.
-      // Other pages' EBPS display workarounds are intentionally not applied here.
-      await fetchLocstring("en");
+      const current = key === config.latestPatch;
+      const locale = current ? "en" : historicalDisplayLocale(key);
+      if (current) await fetchLocstring(locale);
+      else setLocstring(await fetchEnglishMetadataLocstring(key), locale);
       const [weaponData, ebpsData, sbpsData, upgradesData, abilitiesData, formationData] =
         await Promise.all([
-          getWeaponStats(key),
-          getEbpsStats(key),
-          getSbpsStats(key, "en", { requireCompleteMetadata: true }),
-          getDpsUpgrades(key),
-          getAbilitiesStats(key).catch((error) => {
-            if (key !== config.latestPatch && isMissingMappingFile(error)) return [];
+          getWeaponStats(key, locale),
+          getEbpsStats(key, locale),
+          getSbpsStats(key, locale, { requireCompleteMetadata: true }),
+          getDpsUpgrades(key, locale),
+          getAbilitiesStats(key, locale).catch((error) => {
+            if (!current && isMissingMappingFile(error)) return [];
             throw error;
           }),
           getFormationData(key),

@@ -60,7 +60,7 @@ const loadNormally = async (url: string) => {
   if (url.endsWith("/en-locstring.json")) return english;
   if (url.endsWith("/squad_formations.json")) return fixture.squadFormations;
   if (url.endsWith("/formations.json")) return fixture.formations;
-  if (url.endsWith("/veterancy.json")) return {};
+  if (url.endsWith("/veterancy.json")) throw missing();
   if (url.endsWith("/upgrade.json") || url.endsWith("/abilities.json")) return {};
   throw new Error(`Unexpected request: ${url}`);
 };

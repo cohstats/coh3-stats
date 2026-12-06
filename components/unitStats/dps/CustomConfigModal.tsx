@@ -45,6 +45,7 @@ interface CustomConfigModalProps {
   unitName?: string;
   unitColor?: string;
   modifierScope?: CustomModifierScope;
+  patchSelector?: React.ReactNode;
 }
 
 type PercentStackMode = "normal" | "inverse";
@@ -320,6 +321,7 @@ export const CustomConfigModal: React.FC<CustomConfigModalProps> = ({
   unitName,
   unitColor,
   modifierScope = "all",
+  patchSelector,
 }) => {
   const { t } = useTranslation("explorer");
   const [localModifiers, setLocalModifiers] = useState<CustomModifiers>(() => ({
@@ -608,6 +610,7 @@ export const CustomConfigModal: React.FC<CustomConfigModalProps> = ({
       centered
     >
       <Stack gap="md">
+        {patchSelector}
         {selectedVet > 0 && remainingBonuses.length > 0 && (
           <Group gap={6} wrap="wrap">
             {remainingBonuses.map(({ id, value }) => (

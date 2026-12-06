@@ -19,6 +19,8 @@ import { BuildingType } from "../../src/coh3";
 import { hasCost, ResourceValues, SbpsType, UpgradesType } from "../../src/unitStats";
 import { raceType } from "../../src/coh3/coh3-types";
 import { getExplorerUnitRoute } from "../../src/routes";
+import config from "../../config";
+import { getExplorerPatchRoute } from "../../src/explorer/explorerPatch";
 import { RequirementCard } from "./requirement-card";
 import { getIconsPathOnCDN } from "../../src/utils";
 
@@ -42,6 +44,7 @@ type BuildingDescription = {
 
 export type BuildingSchema = {
   faction: raceType;
+  patch?: string;
   types: BuildingType[];
   desc: BuildingDescription;
   /** Extracted from `ebpextensions\\spawner_ext` within the building `ebps`. */
@@ -137,7 +140,7 @@ const BuildingUpgradeMapper = (upgrades: BuildingSchema["upgrades"]) => {
   );
 };
 
-const BuildingUnitMapper = (units: BuildingSchema["units"], faction: raceType) => {
+const BuildingUnitMapper = (units: BuildingSchema["units"], faction: raceType, patch: string) => {
   if (!units.length) return <></>;
   return (
     <Grid columns={1}>
@@ -164,7 +167,7 @@ const BuildingUnitMapper = (units: BuildingSchema["units"], faction: raceType) =
                 },
               }}
               component={LinkWithOutPrefetch}
-              href={getExplorerUnitRoute(faction as raceType, id)}
+              href={getExplorerPatchRoute(getExplorerUnitRoute(faction, id), patch)}
             >
               <Box p="lg" className={classes.buildingBuildCard}>
                 <Grid columns={5} align="center">
@@ -226,6 +229,7 @@ const BuildingAccordionLabel = ({ label, symbolIcon }: AccordionLabelProps) => {
 
 export const BuildingCard = ({
   faction,
+  patch = config.latestPatch,
   desc,
   units,
   time_cost,
@@ -244,7 +248,7 @@ export const BuildingCard = ({
             label={t("common.produces")}
           />
         </Accordion.Control>
-        <Accordion.Panel>{BuildingUnitMapper(units, faction)}</Accordion.Panel>
+        <Accordion.Panel>{BuildingUnitMapper(units, faction, patch)}</Accordion.Panel>
       </Accordion.Item>
     );
   }

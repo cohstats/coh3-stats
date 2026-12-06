@@ -5,33 +5,44 @@ import { useState } from "react";
 interface PatchSelectorProps {
   patchList: string[];
   patchVersion: string;
+  inheritedPatch?: string;
+  label?: string;
   disabled?: boolean;
-  onPatchChange: (patch: string) => Promise<void>;
+  onPatchChange: (patch: string) => Promise<void | false>;
 }
+
+export const INHERIT_PATCH = "comparison";
 
 export const PatchSelector = ({
   patchList,
   patchVersion,
+  inheritedPatch,
+  label,
   disabled,
   onPatchChange,
 }: PatchSelectorProps) => {
   const { t } = useTranslation("explorer");
   const [requested, setRequested] = useState<string>();
-  const [failed, setFailed] = useState(false);
+  const [failure, setFailure] = useState<"failed" | "unitUnavailable">();
+  const [loading, setLoading] = useState(false);
+  const selected = inheritedPatch ? INHERIT_PATCH : patchVersion;
 
   const selectPatch = async (patch: string) => {
-    setFailed(false);
-    if (patch === patchVersion) {
+    setFailure(undefined);
+    if (patch === selected) {
       setRequested(undefined);
       return;
     }
     setRequested(patch);
+    setLoading(true);
     try {
-      await onPatchChange(patch);
-      setRequested(undefined);
+      if ((await onPatchChange(patch)) === false) setFailure("unitUnavailable");
+      else setRequested(undefined);
     } catch (error) {
-      console.error("Failed to load DPS patch:", patch, error);
-      setFailed(true);
+      console.error("Failed to load patch:", patch, error);
+      setFailure("failed");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -39,26 +50,41 @@ export const PatchSelector = ({
     <Stack gap="xs" align="flex-end">
       <Tooltip label={t("dpsCompareUi.patch.label")}>
         <Select
-          w={90}
+          w={label ? 220 : 90}
           aria-label={t("dpsCompareUi.patch.label")}
+          label={label}
           placeholder="Patch"
           onChange={(value) => {
             if (value) void selectPatch(value);
           }}
-          data={patchList}
-          value={requested ?? patchVersion}
-          disabled={disabled}
+          data={
+            label
+              ? [{ value: INHERIT_PATCH, label: t("dpsCompareUi.patch.inherit") }, ...patchList]
+              : patchList
+          }
+          value={requested ?? selected}
+          disabled={disabled || loading}
           withCheckIcon={false}
           allowDeselect={false}
         />
       </Tooltip>
-      {failed && requested && (
+      {failure && requested && (
         <Alert color="red" p="xs">
           <Stack gap="xs" align="flex-start">
-            {t("dpsCompareUi.patch.failed", { requested, loaded: patchVersion })}
-            <Button size="compact-xs" variant="light" onClick={() => void selectPatch(requested)}>
-              {t("dpsCompareUi.patch.retry")}
-            </Button>
+            {t(`dpsCompareUi.patch.${failure}`, {
+              requested,
+              loaded: inheritedPatch || patchVersion,
+            })}
+            {failure === "failed" && (
+              <Button
+                size="compact-xs"
+                variant="light"
+                disabled={disabled}
+                onClick={() => void selectPatch(requested)}
+              >
+                {t("dpsCompareUi.patch.retry")}
+              </Button>
+            )}
           </Stack>
         </Alert>
       )}

@@ -65,19 +65,19 @@ const mapTechTreeBag = (root: any, bg: BattlegroupsType, locale: string = "en") 
   bg.activationRef = techTreeBag.activation_upgrade?.instance_reference || "";
   bg.name = resolveLocstring(techTreeBag.name, locale) || "";
   // The first item in the array is the left branch. The second is the right branch.
-  const [leftBranch, rightBranch] = techTreeBag.branches;
+  const [leftBranch, rightBranch] = techTreeBag.branches ?? [];
   bg.branchesRefs = {
     LEFT: {
-      name: resolveLocstring(leftBranch.branch.name, locale) || "",
-      upgrades: Array.isArray(leftBranch.branch.upgrades)
+      name: resolveLocstring(leftBranch?.branch?.name, locale) || "",
+      upgrades: Array.isArray(leftBranch?.branch?.upgrades)
         ? leftBranch.branch.upgrades.map(
             (x: { upgrade: { instance_reference: string } }) => x.upgrade.instance_reference,
           )
         : [],
     },
     RIGHT: {
-      name: resolveLocstring(rightBranch.branch.name, locale) || "",
-      upgrades: Array.isArray(rightBranch.branch.upgrades)
+      name: resolveLocstring(rightBranch?.branch?.name, locale) || "",
+      upgrades: Array.isArray(rightBranch?.branch?.upgrades)
         ? rightBranch.branch.upgrades.map(
             (x: { upgrade: { instance_reference: string } }) => x.upgrade.instance_reference,
           )
@@ -89,10 +89,11 @@ const mapTechTreeBag = (root: any, bg: BattlegroupsType, locale: string = "en") 
 // Calls the mapping for each entity and puts the result array into the exported
 // SbpsData variable. This variable can be imported everywhere. this method is
 // called after loading the JSON at build time.
-const getBattlegroupStats = async (locale: string = "en") => {
-  if (battlegroupStats[locale]) return battlegroupStats[locale];
+const getBattlegroupStats = async (locale: string = "en", patch = "latest") => {
+  const cacheKey = patch === "latest" ? locale : `${patch}-${locale}`;
+  if (battlegroupStats[cacheKey]) return battlegroupStats[cacheKey];
 
-  const battlegroupUrl = config.getPatchDataUrl("battlegroup.json");
+  const battlegroupUrl = config.getPatchDataUrl("battlegroup.json", patch);
   const root = await fetchJsonWithLogging(
     battlegroupUrl,
     `battlegroup.json for locale ${locale}`,
@@ -117,7 +118,7 @@ const getBattlegroupStats = async (locale: string = "en") => {
     });
   }
 
-  setBattlegroupStats(bgSetAll, locale);
+  setBattlegroupStats(bgSetAll, cacheKey);
 
   return bgSetAll;
 };

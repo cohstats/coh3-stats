@@ -1,5 +1,5 @@
 import React from "react";
-import { Box, Center, Text, Space, useMantineTheme, MantineColor } from "@mantine/core";
+import { Badge, Box, Center, Text, Space, useMantineTheme, MantineColor } from "@mantine/core";
 import { DpsUnitCustomizing } from "../dpsUnitCustomizing";
 import type { CustomModifierScope } from "../CustomConfigModal";
 import { CustomizableUnit } from "../../../../src/unitStats/dpsCommon";
@@ -18,6 +18,8 @@ interface UnitCustomizationPanelProps {
   modifierScope?: CustomModifierScope;
   fogOfWar?: boolean;
   onFogOfWarChange?: (checked: boolean) => void;
+  patchSelector?: React.ReactNode;
+  patchOverride?: string;
 }
 
 export const UnitCustomizationPanel: React.FC<UnitCustomizationPanelProps> = ({
@@ -32,6 +34,8 @@ export const UnitCustomizationPanel: React.FC<UnitCustomizationPanelProps> = ({
   modifierScope,
   fogOfWar,
   onFogOfWarChange,
+  patchSelector,
+  patchOverride,
 }) => {
   const theme = useMantineTheme();
 
@@ -56,8 +60,9 @@ export const UnitCustomizationPanel: React.FC<UnitCustomizationPanelProps> = ({
         )}
         {unit && (
           <Box style={boxStyle} data-testid={`dps-unit-card-${position}`}>
+            {patchOverride && <Badge variant="light">{patchOverride}</Badge>}
             <DpsUnitCustomizing
-              key={unit.id + "." + position + "." + patchVersion}
+              key={unit.id + "." + position + "." + (patchSelector ? "compare" : patchVersion)}
               unit={unit}
               onChange={onSquadConfigChange}
               index={position}
@@ -67,6 +72,7 @@ export const UnitCustomizationPanel: React.FC<UnitCustomizationPanelProps> = ({
               modifierScope={modifierScope}
               fogOfWar={fogOfWar}
               onFogOfWarChange={onFogOfWarChange}
+              patchSelector={patchSelector}
             />
           </Box>
         )}

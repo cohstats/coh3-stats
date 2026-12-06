@@ -95,6 +95,9 @@ import {
 } from "../../../../../src/routes";
 import PageJsonLd from "../../../../../components/page-json-ld";
 import Link from "next/link";
+import { ExplorerPatchSelector } from "../../../../../components/explorer-patch-selector";
+import { getExplorerPatchRoute } from "../../../../../src/explorer/explorerPatch";
+import { getDpsData } from "../../../../../src/unitStats/dpsData.server";
 import ImageWithFallback, { symbolPlaceholder } from "../../../../../components/placeholders";
 import IngameTipCard, { IngameTipCardTip } from "../../../../../components/ingame-tip-card";
 import { getIngameTips } from "../../../../../src/explorer/ingame-tips/ingame-tips";
@@ -117,30 +120,35 @@ type AbilityWeaponMember = {
 };
 
 interface UnitDetailProps {
-  calculatedData: {
-    resolvedSquad: SbpsType;
-    totalCost: ResourceValues;
-    totalUpkeepCost: ResourceValues;
-    squadWeapons: WeaponMember[];
-    upgradeWeaponLoadouts: UpgradeWeaponLoadout[];
-    abilityWeaponLoadouts: AbilityWeaponLoadout[];
-    resolvedEntities: EbpsType[];
-    upgrades: Array<
-      UpgradesType & {
-        resolvedDisplayRequirements: Array<UnitUpgradeDisplayRequirement & { rank?: number }>;
+  patch: string;
+  raceId: raceType;
+  unitId: string;
+  calculatedData:
+    | {
+        resolvedSquad: SbpsType;
+        totalCost: ResourceValues;
+        totalUpkeepCost: ResourceValues;
+        squadWeapons: WeaponMember[];
+        upgradeWeaponLoadouts: UpgradeWeaponLoadout[];
+        abilityWeaponLoadouts: AbilityWeaponLoadout[];
+        resolvedEntities: EbpsType[];
+        upgrades: Array<
+          UpgradesType & {
+            resolvedDisplayRequirements: Array<UnitUpgradeDisplayRequirement & { rank?: number }>;
+          }
+        >;
+        abilities: Array<
+          AbilitiesType & {
+            resolvedDisplayRequirements: Array<UnitUpgradeDisplayRequirement & { rank?: number }>;
+          }
+        >;
+        buildables: EbpsType[];
+        veterancyFourRequirement: {
+          label: string;
+          icon?: string;
+        } | null;
       }
-    >;
-    abilities: Array<
-      AbilitiesType & {
-        resolvedDisplayRequirements: Array<UnitUpgradeDisplayRequirement & { rank?: number }>;
-      }
-    >;
-    buildables: EbpsType[];
-    veterancyFourRequirement: {
-      label: string;
-      icon?: string;
-    } | null;
-  };
+    | { error: string };
   descriptions: Record<string, Record<string, string | null>>;
   /** Null when the unit has no formation data. */
   formationPreview: SquadFormationPreview | null;
@@ -180,31 +188,43 @@ const UnitCostGroup = ({
 };
 
 const UnitDetail: NextPage<UnitDetailProps> = ({
+  patch,
+  raceId,
+  unitId,
   calculatedData,
   descriptions,
   formationPreview,
   ingameTips,
   ingameTipSeed,
 }) => {
-  const { query, locale = "en" } = useRouter();
+  const { locale = "en" } = useRouter();
   const { t } = useTranslation(["explorer"]);
-
-  const unitId = query.unitId as string;
-  const raceId = query.raceId as raceType;
 
   useEffect(() => {
     AnalyticsExplorerUnitDetailsView(unitId);
   }, []);
 
-  const { resolvedSquad, resolvedEntities } = calculatedData;
+  const { resolvedSquad, resolvedEntities } =
+    "resolvedSquad" in calculatedData
+      ? calculatedData
+      : { resolvedSquad: null, resolvedEntities: [] };
 
   // The resolved entity does not matter at all, as we can obtain such from the squad loadout.
   // console.log("🚀 ~ file: [unitId].tsx:35 ~ resolvedSquad:", resolvedSquad);
   // console.log("🚀 ~ file: [unitId].tsx:35 ~ resolvedEntities:", resolvedEntities);
 
-  if (!resolvedSquad || !resolvedEntities?.length) {
+  if ("error" in calculatedData || !resolvedSquad || !resolvedEntities?.length) {
     // How to redirect back?
-    return <Error statusCode={404} title="Unit Not Found" />;
+    if (patch === config.latestPatch) return <Error statusCode={404} title="Unit Not Found" />;
+    return (
+      <Stack align="flex-start">
+        <ExplorerPatchSelector path={getExplorerUnitRoute(raceId, unitId)} patch={patch} />
+        <Text>{t("historicalPatch.unitUnavailable", { patch })}</Text>
+        <Link href={getExplorerPatchRoute(getExplorerFactionUnitsRoute(raceId), patch)}>
+          {t("common:finalStand.multiplayerUnits")}
+        </Link>
+      </Stack>
+    );
   }
 
   // Helper function to translate veterancy requirements on client-side
@@ -481,10 +501,13 @@ const UnitDetail: NextPage<UnitDetailProps> = ({
           },
         ]
       : [
-          { name: localizedRace, path: getExplorerFactionRoute(raceId) },
+          {
+            name: localizedRace,
+            path: getExplorerPatchRoute(getExplorerFactionRoute(raceId), patch),
+          },
           {
             name: t("common:mainMenu.explMenu.units"),
-            path: getExplorerFactionUnitsRoute(raceId),
+            path: getExplorerPatchRoute(getExplorerFactionUnitsRoute(raceId), patch),
           },
         ]),
   ];
@@ -547,6 +570,9 @@ const UnitDetail: NextPage<UnitDetailProps> = ({
         image={unitIcon}
       />
       <Container fluid pl={0} pr={0} pt={"md"} data-testid="unit-detail-container">
+        <Group justify="flex-end" mb="sm">
+          <ExplorerPatchSelector path={path} patch={patch} />
+        </Group>
         <Grid columns={3} grow>
           <Grid.Col span={3}>
             <Group align="stretch" gap="xl">
@@ -572,7 +598,10 @@ const UnitDetail: NextPage<UnitDetailProps> = ({
                 />
               </Card>
               <Box style={{ display: "flex", alignItems: "stretch" }} visibleFrom="sm">
-                <Link href={getExplorerFactionRoute(raceId)} data-testid="faction-link">
+                <Link
+                  href={getExplorerPatchRoute(getExplorerFactionRoute(raceId), patch)}
+                  data-testid="faction-link"
+                >
                   <FactionIcon
                     name={raceId}
                     width={150}
@@ -1570,22 +1599,26 @@ const createdCalculateValuesForUnits = (
   };
 };
 
-export const getStaticProps: GetStaticProps = async (context) => {
-  const locale = context.locale || "en";
-  const params = await context.params;
-
+export const getUnitDetailProps = async (
+  locale: string,
+  raceId: raceType,
+  unitId: string,
+  patch = config.latestPatch,
+) => {
+  const historical = patch === config.latestPatch ? undefined : await getDpsData(patch);
   const { abilitiesData, ebpsData, sbpsData, upgradesData, weaponData } =
-    await getMappings(locale);
-
-  // const raceId = params?.raceId as string;
-  const unitId = params?.unitId as string;
+    historical ?? (await getMappings(locale));
 
   const squad = sbpsData.find((x) => x.id === unitId);
   // Only the precomputed positions go to the client.
   let formationPreview: SquadFormationPreview | null = null;
   if (squad?.formation) {
     try {
-      formationPreview = getSquadFormationPreview(squad, ebpsData, await getFormationData());
+      formationPreview = getSquadFormationPreview(
+        squad,
+        ebpsData,
+        historical?.formationData ?? (await getFormationData()),
+      );
     } catch (error) {
       // The formation card is optional, don't fail the whole unit page because of it.
       console.warn(`Formation data unavailable for unit ${unitId}`, error);
@@ -1600,7 +1633,7 @@ export const getStaticProps: GetStaticProps = async (context) => {
   // Only the tips for this kind of unit (infantry, vehicles, ...), and only their id + text.
   // getIngameTips never throws - null when the data tag has no tips file.
   const ingameTips =
-    "resolvedSquad" in calculatedData && calculatedData.resolvedSquad
+    !historical && "resolvedSquad" in calculatedData && calculatedData.resolvedSquad
       ? filterIngameTipsForUnit((await getIngameTips({ locale }))?.tips ?? [], {
           unitType: calculatedData.resolvedSquad.unitType,
           isEngineer: isEngineerUnit(
@@ -1611,18 +1644,23 @@ export const getStaticProps: GetStaticProps = async (context) => {
       : [];
 
   return {
-    props: {
-      ...(await serverSideTranslations(locale, ["common", "explorer"])),
-      calculatedData,
-      ingameTips,
-      // The page is never revalidated, so the tip is picked once per build.
-      ingameTipSeed: Math.floor(Math.random() * 1_000_000),
-      descriptions: getUnitStatsCOH3Descriptions(locale),
-      formationPreview,
-    },
-    revalidate: false,
+    ...(await serverSideTranslations(locale, ["common", "explorer"])),
+    patch,
+    raceId,
+    unitId,
+    calculatedData,
+    ingameTips,
+    // The page is never revalidated, so the tip is picked once per build.
+    ingameTipSeed: Math.floor(Math.random() * 1_000_000),
+    descriptions: getUnitStatsCOH3Descriptions(locale),
+    formationPreview,
   };
 };
+
+export const getStaticProps: GetStaticProps = async ({ locale = "en", params }) => ({
+  props: await getUnitDetailProps(locale, params?.raceId as raceType, params?.unitId as string),
+  revalidate: false,
+});
 
 export const getStaticPaths: GetStaticPaths<{ unitId: string }> = async () => {
   // If FULL_BUILD is not enabled, return empty paths to minimize build time

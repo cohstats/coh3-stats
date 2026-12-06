@@ -75,6 +75,7 @@ interface IUnitProps {
   modifierScope?: CustomModifierScope;
   fogOfWar?: boolean;
   onFogOfWarChange?: (checked: boolean) => void;
+  patchSelector?: React.ReactNode;
 }
 
 export const DpsUnitCustomizing = (props: IUnitProps) => {
@@ -551,6 +552,7 @@ export const DpsUnitCustomizing = (props: IUnitProps) => {
         onModifiersChange={onCustomConfigChange}
         unit={props.unit}
         modifierScope={props.modifierScope}
+        patchSelector={props.patchSelector}
         unitName={
           props.unit.screen_name !== "No text found" ? props.unit.screen_name : props.unit.id
         }

@@ -162,9 +162,44 @@ it("extracts bonuses from canonical English metadata while keeping translated de
 it("does not cache incomplete squads after an English metadata failure", async () => {
   const patch = "3.0.0";
   let metadataAvailable = false;
+  const archivedRank = {
+    veterancy_rank: {
+      ...rank("", "accuracy").veterancy_rank,
+      custom_properties: {
+        custom_pbgid_properties: [
+          {
+            custom_pbgid_property: {
+              pbg: { instance_reference: "custom_property_container/veterancy/archived_rank" },
+            },
+          },
+        ],
+      },
+    },
+  };
+  const archivedSbps = {
+    races: {
+      american: {
+        vehicles: {
+          ...root.races.american.vehicles,
+          archived_fixture: squad([archivedRank]),
+        },
+      },
+    },
+  };
   const fetchJson = jest.mocked(fetchJsonWithLogging);
   fetchJson.mockImplementation(async (url) => {
-    if (url === config.getPatchDataUrl("sbps.json", patch)) return root;
+    if (url === config.getPatchDataUrl("sbps.json", patch)) return archivedSbps;
+    if (url === config.getPatchDataUrl("veterancy.json", patch)) {
+      return {
+        archived_rank: {
+          custom_property_bag: {
+            custom_float_properties: [
+              { custom_float_property: { id: "RECEIVED_ACCURACY_MODIFIER", value: 0.9 } },
+            ],
+          },
+        },
+      };
+    }
     if (url === config.getPatchDataLocaleUrl("en", patch)) {
       if (!metadataAvailable) throw new Error("Temporary metadata failure");
       return english;
@@ -185,5 +220,8 @@ it("does not cache incomplete squads after an English metadata failure", async (
   expect(
     recovered.find(({ id }) => id === "sherman_fixture")!.veterancyInfo.one.modifiers,
   ).toEqual([{ id: "WEAPON_MAIN_GUN_ACCURACY_MODIFIER", value: 1.15 }]);
+  expect(
+    recovered.find(({ id }) => id === "archived_fixture")!.veterancyInfo.one.modifiers,
+  ).toEqual([{ id: "RECEIVED_ACCURACY_MODIFIER", value: 0.9 }]);
   expect(await getSbpsStats(patch)).toBe(recovered);
 });

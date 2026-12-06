@@ -27,6 +27,7 @@ import {
   Box,
   SegmentedControl,
   Stack,
+  Badge,
 } from "@mantine/core";
 import { useRouter } from "next/router";
 import { getDPSCalculatorRoute } from "../../../src/routes";
@@ -55,9 +56,10 @@ import {
   getUnitModelCount,
   getDisplayedWeaponMaxRange,
   getBaseDistanceForDisplayedRange,
+  setUnitVeterancyLevel,
 } from "../../../src/unitStats/dpsCommon";
+import { getMaxDpsVeterancyLevel } from "../../../src/unitStats/dpsVeterancy";
 import config from "../../../config";
-import type { FormationData } from "../../../src/unitStats/mappingFormations";
 import {
   getSquadWeaponEntity,
   getCalculatorFormation,
@@ -69,7 +71,7 @@ import {
 } from "../../../src/firebase/analytics";
 
 import { CompareSettingsPanel, FactionFilter } from "./components/CompareSettingsPanel";
-import { PatchSelector } from "./components/PatchSelector";
+import { INHERIT_PATCH, PatchSelector } from "./components/PatchSelector";
 import { UnitCustomizationPanel } from "./components/UnitCustomizationPanel";
 import {
   DEFAULT_SCATTER_FORMATION,
@@ -164,7 +166,6 @@ export const DpsComparePageComponent: React.FC<DpsData> = (props) => {
     ...DEFAULT_SCATTER_FORMATION,
     disabledModelIds: [],
   });
-  const [formationData, setFormationData] = useState<FormationData>(props.formationData ?? {});
   const [scatterSamples, setScatterSamples] = useState(DEFAULT_COMPARE_SETTINGS.samples);
   const [scatterFogOfWar, setScatterFogOfWar] = useState(DEFAULT_COMPARE_SETTINGS.fogOfWar);
   const [rerender, setRerender] = useState(false);
@@ -174,9 +175,15 @@ export const DpsComparePageComponent: React.FC<DpsData> = (props) => {
   const [restoreAttempt, setRestoreAttempt] = useState(0);
   const restoredScatterTarget = useRef<string | undefined>(undefined);
   const [catalog, setCatalog] = useState(() => createDpsUnitCatalog(props));
+  const [patchOverrides, setPatchOverrides] = useState<Partial<Record<number, DpsUnitCatalog>>>(
+    {},
+  );
   const patchVersion = catalog.data.patch;
   const patchRequest = useRef(0);
   const { ebpsData: cachedEbps, weaponData: cachedWeapons } = catalog.data;
+  const targetCatalog = patchOverrides[0] ?? catalog;
+  const targetPatch = targetCatalog.data.patch;
+  const { formationData, ebpsData: targetEbps, weaponData: targetWeapons } = targetCatalog.data;
 
   // Target mode controls the defender search separately from the attacker search.
   const [targetType, setTargetType] = useState<CompareTargetType>(
@@ -191,10 +198,24 @@ export const DpsComparePageComponent: React.FC<DpsData> = (props) => {
   // Stable instance IDs distinguish e.g. two Shermans with different upgrades/veterancy.
   // Keep these aligned with attackingUnits, including when removing or reloading a unit.
   const [attackerPreviewIds, setAttackerPreviewIds] = useState<number[]>([]);
-  const latestSelections = useRef({ targetType, targetUnit, attackingUnits, attackerPreviewIds });
+  const latestSelections = useRef({
+    catalog,
+    patchOverrides,
+    targetType,
+    targetUnit,
+    attackingUnits,
+    attackerPreviewIds,
+  });
   useIsomorphicEffect(() => {
-    latestSelections.current = { targetType, targetUnit, attackingUnits, attackerPreviewIds };
-  }, [targetType, targetUnit, attackingUnits, attackerPreviewIds]);
+    latestSelections.current = {
+      catalog,
+      patchOverrides,
+      targetType,
+      targetUnit,
+      attackingUnits,
+      attackerPreviewIds,
+    };
+  }, [catalog, patchOverrides, targetType, targetUnit, attackingUnits, attackerPreviewIds]);
   const nextAttackerPreviewId = useRef(0);
   const [selectedPreviewWeaponId, setSelectedPreviewWeaponId] = useState<string | null>(null);
   // The preview has its own range, independent from the DPS graph. Reset to max
@@ -222,7 +243,7 @@ export const DpsComparePageComponent: React.FC<DpsData> = (props) => {
   // Preserve the current selection when the attacker faction filter changes.
   const targetSelectionList = useMemo(() => {
     const matches = filterDpsUnitOptions(
-      catalog.unitOptions,
+      targetCatalog.unitOptions,
       factionFilter,
       showFinalStand,
       false,
@@ -232,15 +253,15 @@ export const DpsComparePageComponent: React.FC<DpsData> = (props) => {
       isInfantryTarget(targetUnit) === (targetType === "infantry") &&
       !matches.some((unit) => unit.id === targetUnit.id)
     ) {
-      const option = catalog.unitOptions.find((unit) => unit.id === targetUnit.id);
+      const option = targetCatalog.unitOptions.find((unit) => unit.id === targetUnit.id);
       if (option) matches.push(option);
     }
     return matches;
     // The attacker list changes after initial data load, patch changes, and faction changes.
-  }, [catalog, unitSelectionList, targetType, targetUnit]);
+  }, [targetCatalog, factionFilter, showFinalStand, targetType, targetUnit]);
 
   useEffect(() => {
-    const key = `${patchVersion}:${targetUnit?.id ?? ""}`;
+    const key = `${targetPatch}:${targetUnit?.id ?? ""}`;
     if (restoredScatterTarget.current === key) {
       restoredScatterTarget.current = undefined;
       return;
@@ -251,7 +272,7 @@ export const DpsComparePageComponent: React.FC<DpsData> = (props) => {
       targetModelId: 1,
       groundTarget: null,
     }));
-  }, [targetUnit?.path, targetUnit?.id, patchVersion, urlReady]);
+  }, [targetUnit?.path, targetUnit?.id, targetPatch, urlReady]);
 
   // Patch list
   const patchList = Object.keys(config.patches);
@@ -271,25 +292,27 @@ export const DpsComparePageComponent: React.FC<DpsData> = (props) => {
       // Selections can change while the download is pending.
       const current = latestSelections.current;
       setCatalog(nextCatalog);
-      setFormationData(data.formationData);
 
       // Re-select the current defender or restore the real default if that unit is unavailable.
-      const newTarget =
-        (current.targetUnit ? nextCatalog.createUnit(current.targetUnit.id) : undefined) ??
-        getDefaultTarget(nextCatalog, current.targetType);
-      setTargetUnit(
-        newTarget && isInfantryTarget(newTarget) === (current.targetType === "infantry")
-          ? newTarget
-          : getDefaultTarget(nextCatalog, current.targetType),
-      );
+      if (!current.patchOverrides[0]) {
+        const newTarget = current.targetUnit && nextCatalog.createUnit(current.targetUnit.id);
+        setTargetUnit(
+          newTarget && isInfantryTarget(newTarget) === (current.targetType === "infantry")
+            ? newTarget
+            : getDefaultTarget(nextCatalog, current.targetType),
+        );
+      }
 
       const refreshedAttackers = current.attackingUnits
         .map((attacker, index) => {
-          const newAttacker = nextCatalog.createUnit(attacker.id);
+          const previewId = current.attackerPreviewIds[index];
+          const newAttacker = current.patchOverrides[previewId]
+            ? attacker
+            : nextCatalog.createUnit(attacker.id);
           return newAttacker
             ? {
                 unit: newAttacker,
-                previewId: current.attackerPreviewIds[index] ?? ++nextAttackerPreviewId.current,
+                previewId,
               }
             : undefined;
         })
@@ -303,8 +326,57 @@ export const DpsComparePageComponent: React.FC<DpsData> = (props) => {
     }
   };
 
-  const restoreDefaultTarget = (type: CompareTargetType) => {
-    const fallback = getDefaultTarget(catalog, type);
+  const changeUnitPatch = async (slot: number, unitId: string, value: string) => {
+    const followsComparison = value === INHERIT_PATCH;
+    const selectedCatalog = latestSelections.current.catalog;
+    const override = followsComparison
+      ? undefined
+      : value === selectedCatalog.data.patch
+        ? selectedCatalog
+        : createDpsUnitCatalog(value === props.patch ? props : await fetchDpsData(value));
+    const current = latestSelections.current;
+    const index = current.attackerPreviewIds.indexOf(slot);
+    const previous = slot === 0 ? current.targetUnit : current.attackingUnits[index];
+    if (!previous || previous.id !== unitId) return;
+
+    const nextCatalog = override ?? current.catalog;
+    const previousCatalog = current.patchOverrides[slot] ?? current.catalog;
+    if (previousCatalog.data.patch !== nextCatalog.data.patch) {
+      const next = nextCatalog.createUnit(unitId);
+      if (!next || (slot === 0 && isInfantryTarget(next) !== (current.targetType === "infantry")))
+        return false as const;
+      // Rebuild weapons for the selected patch and keep the unit's combat settings.
+      next.cover = previous.cover;
+      next.is_moving = previous.is_moving;
+      next.custom_modifiers = previous.custom_modifiers;
+      next.heavyBarrelsEnabled = Boolean(next.heavyBarrels && previous.heavyBarrelsEnabled);
+      next.dakCoaxUpgradeEnabled = previous.dakCoaxUpgradeEnabled;
+      setUnitVeterancyLevel(
+        next,
+        Math.min(previous.veterancyLevel ?? 0, getMaxDpsVeterancyLevel(next)),
+      );
+      if (slot === 0) setTargetUnit(next);
+      else setAttackingUnits((units) => units.map((unit) => (unit === previous ? next : unit)));
+    }
+    setPatchOverrides((previous) => ({ ...previous, [slot]: override }));
+  };
+
+  const unitPatchSelector = (slot: number, unitId: string) => {
+    const override = patchOverrides[slot];
+    return (
+      <PatchSelector
+        patchList={patchList}
+        patchVersion={override?.data.patch ?? patchVersion}
+        inheritedPatch={override ? undefined : patchVersion}
+        label={t("dpsCompareUi.patch.label")}
+        disabled={isLoading}
+        onPatchChange={(value) => changeUnitPatch(slot, unitId, value)}
+      />
+    );
+  };
+
+  const restoreDefaultTarget = (type: CompareTargetType, from = targetCatalog) => {
+    const fallback = getDefaultTarget(from, type);
     // Clearing an already selected default must also restore the Select's search text.
     setTargetResetVersion((version) => version + 1);
     setTargetUnit(fallback);
@@ -339,7 +411,7 @@ export const DpsComparePageComponent: React.FC<DpsData> = (props) => {
       return;
     }
     const unitBp = targetSelectionList.some((unit) => unit.id === selection)
-      ? catalog.createUnit(selection)
+      ? targetCatalog.createUnit(selection)
       : undefined;
     // Search and selection use the same strict category filter.
     if (unitBp && isInfantryTarget(unitBp) === (targetType === "infantry")) {
@@ -366,9 +438,11 @@ export const DpsComparePageComponent: React.FC<DpsData> = (props) => {
 
   // Remove an attacker unit
   const handleRemoveAttacker = (index: number) => {
+    const slot = attackerPreviewIds[index];
     const newAttackers = attackingUnits.filter((_, i) => i !== index);
     setAttackingUnits(newAttackers);
     setAttackerPreviewIds((previous) => previous.filter((_, i) => i !== index));
+    setPatchOverrides(({ [slot]: _, ...remaining }) => remaining);
   };
 
   // Handle squad config change
@@ -378,7 +452,8 @@ export const DpsComparePageComponent: React.FC<DpsData> = (props) => {
 
   // Reset all units
   const handleResetUnits = () => {
-    restoreDefaultTarget(targetType);
+    restoreDefaultTarget(targetType, catalog);
+    setPatchOverrides({});
     setAttackingUnits([]);
     setAttackerPreviewIds([]);
     setSelectedUnitToAdd(null);
@@ -404,20 +479,46 @@ export const DpsComparePageComponent: React.FC<DpsData> = (props) => {
           return;
         }
         const loaded = saved.patch === props.patch ? props : await fetchDpsData(saved.patch);
+        const overrides = [
+          ...new Set([saved.target?.patch, ...saved.attackers.map((unit) => unit.patch)]),
+        ].filter((patch): patch is string => patch !== undefined);
+        const catalogs = new Map(
+          await Promise.all(
+            overrides.map(
+              async (patch) =>
+                [
+                  patch,
+                  createDpsUnitCatalog(
+                    patch === loaded.patch
+                      ? loaded
+                      : patch === props.patch
+                        ? props
+                        : await fetchDpsData(patch),
+                  ),
+                ] as const,
+            ),
+          ),
+        );
         if (!active) return;
         const nextCatalog = createDpsUnitCatalog(loaded);
+        const nextOverrides: typeof patchOverrides = {};
         const attackers = saved.attackers.flatMap((unit, index) => {
-          const restored = restoreDpsUnit(unit, nextCatalog);
+          const override = unit.patch ? catalogs.get(unit.patch) : undefined;
+          const restored = restoreDpsUnit(unit, override ?? nextCatalog);
+          if (restored && override) nextOverrides[index + 1] = override;
           return restored ? [{ unit: restored, previewId: index + 1 }] : [];
         });
-        const target = restoreDpsUnit(saved.target, nextCatalog);
+        const override = saved.target?.patch ? catalogs.get(saved.target.patch) : undefined;
+        const defenderCatalog = override ?? nextCatalog;
+        const target = restoreDpsUnit(saved.target, defenderCatalog);
         const defender =
           target && isInfantryTarget(target) !== (saved.targetType === "infantry")
-            ? getDefaultTarget(nextCatalog, saved.targetType)
+            ? getDefaultTarget(defenderCatalog, saved.targetType)
             : target;
-        restoredScatterTarget.current = `${loaded.patch}:${defender?.id ?? ""}`;
+        if (override) nextOverrides[0] = override;
+        restoredScatterTarget.current = `${defenderCatalog.data.patch}:${defender?.id ?? ""}`;
         setCatalog(nextCatalog);
-        setFormationData(loaded.formationData);
+        setPatchOverrides(nextOverrides);
         setAttackingUnits(attackers.map(({ unit }) => unit));
         setAttackerPreviewIds(attackers.map(({ previewId }) => previewId));
         nextAttackerPreviewId.current = saved.attackers.length;
@@ -478,7 +579,7 @@ export const DpsComparePageComponent: React.FC<DpsData> = (props) => {
             humanCount,
             scatterFormation.formation ?? "default",
             scatterFormation.preset,
-            getSquadWeaponEntity(targetUnit.sbps, cachedEbps),
+            getSquadWeaponEntity(targetUnit.sbps, targetEbps),
           )
         : undefined,
     // Unit customizers mutate cover/movement in place.
@@ -486,6 +587,7 @@ export const DpsComparePageComponent: React.FC<DpsData> = (props) => {
     [
       targetUnit,
       formationData,
+      targetEbps,
       humanCount,
       scatterCompatibleTarget,
       scatterFormation.formation,
@@ -603,12 +705,25 @@ export const DpsComparePageComponent: React.FC<DpsData> = (props) => {
 
   // Customizers mutate units in place, so include their render signal in the snapshots.
   const sharedAttackers = useMemo(
-    () => attackingUnits.map((unit) => snapshotDpsUnit(unit, catalog.getUnit(unit.id))!),
-    [attackingUnits, catalog, rerender],
+    () =>
+      attackingUnits.map((unit, index) => {
+        const override = patchOverrides[attackerPreviewIds[index]];
+        return {
+          ...snapshotDpsUnit(unit, (override ?? catalog).getUnit(unit.id))!,
+          patch: override?.data.patch,
+        };
+      }),
+    [attackingUnits, attackerPreviewIds, catalog, patchOverrides, rerender],
   );
   const sharedTarget = useMemo(
-    () => snapshotDpsUnit(targetUnit, targetUnit ? catalog.getUnit(targetUnit.id) : undefined),
-    [targetUnit, catalog, rerender],
+    () =>
+      targetUnit
+        ? {
+            ...snapshotDpsUnit(targetUnit, targetCatalog.getUnit(targetUnit.id))!,
+            patch: patchOverrides[0]?.data.patch,
+          }
+        : null,
+    [targetUnit, targetCatalog, patchOverrides, rerender],
   );
   useSharedDpsUrl(urlReady && !isLoading, {
     v: 1,
@@ -718,7 +833,13 @@ export const DpsComparePageComponent: React.FC<DpsData> = (props) => {
 
   attackingUnits.forEach((attacker, index) => {
     if (dpsLines[index] && dpsLines[index].length > 0) {
-      const set = mapChartData(dpsLines[index], attacker.screen_name || attacker.id, false);
+      const name = attacker.screen_name || attacker.id;
+      const override = patchOverrides[attackerPreviewIds[index]];
+      const set = mapChartData(
+        dpsLines[index],
+        override ? `${name} (${override.data.patch})` : name,
+        false,
+      );
       set.borderColor = theme.colors[ATTACKER_COLORS[index]][5];
       chartData.datasets.push(set);
       dpsLines[index].forEach((point) => {
@@ -827,45 +948,51 @@ export const DpsComparePageComponent: React.FC<DpsData> = (props) => {
 
         {/* Attacker units grid */}
         <Grid>
-          {attackingUnits.map((attacker, index) => (
-            <Grid.Col key={`attacker-${index}`} span={{ base: 12, sm: 6 }}>
-              <Box
-                p="sm"
-                pb={0}
-                style={{
-                  borderRadius: "var(--mantine-radius-md)",
-                  border: `solid 2px ${theme.colors[ATTACKER_COLORS[index]][5]}`,
-                  backgroundColor: `light-dark(var(--mantine-color-white), var(--mantine-color-dark-6))`,
-                  textAlign: "left" as const,
-                  padding: "var(--mantine-spacing-xs)",
-                }}
-                data-testid={`dps-attacker-${index}`}
-              >
-                <Flex justify="space-between" align="center" mb="xs">
-                  <Group gap="xs" wrap="nowrap">
-                    <Text size="sm" fw={500} c={ATTACKER_COLORS[index]}>
-                      {attacker.screen_name || attacker.id}
-                    </Text>
-                    {isFinalStandUnit({ id: attacker.id }) && <FinalStandBadge size="xs" />}
-                    {isFinalStandEnemyUnit({ id: attacker.id }) && (
-                      <FinalStandEnemyBadge size="xs" />
-                    )}
-                  </Group>
-                  <CloseButton size="sm" onClick={() => handleRemoveAttacker(index)} />
-                </Flex>
-                <DpsUnitCustomizing
-                  key={attacker.id + "." + (index + 1) + "." + patchVersion}
-                  unit={attacker}
-                  onChange={onSquadConfigChange}
-                  index={index + 1}
-                  ebps={cachedEbps}
-                  weapons={cachedWeapons}
-                  allowAllWeapons={allowAllWeapons}
-                  modifierScope="offensive"
-                />
-              </Box>
-            </Grid.Col>
-          ))}
+          {attackingUnits.map((attacker, index) => {
+            const slot = attackerPreviewIds[index];
+            const override = patchOverrides[slot];
+            const attackerData = (override ?? catalog).data;
+            return (
+              <Grid.Col key={slot} span={{ base: 12, sm: 6 }}>
+                <Box
+                  p="sm"
+                  pb={0}
+                  style={{
+                    borderRadius: "var(--mantine-radius-md)",
+                    border: `solid 2px ${theme.colors[ATTACKER_COLORS[index]][5]}`,
+                    backgroundColor: `light-dark(var(--mantine-color-white), var(--mantine-color-dark-6))`,
+                    textAlign: "left" as const,
+                    padding: "var(--mantine-spacing-xs)",
+                  }}
+                  data-testid={`dps-attacker-${index}`}
+                >
+                  <Flex justify="space-between" align="center" mb="xs">
+                    <Group gap="xs" wrap="nowrap">
+                      <Text size="sm" fw={500} c={ATTACKER_COLORS[index]}>
+                        {attacker.screen_name || attacker.id}
+                      </Text>
+                      {override && <Badge variant="light">{override.data.patch}</Badge>}
+                      {isFinalStandUnit({ id: attacker.id }) && <FinalStandBadge size="xs" />}
+                      {isFinalStandEnemyUnit({ id: attacker.id }) && (
+                        <FinalStandEnemyBadge size="xs" />
+                      )}
+                    </Group>
+                    <CloseButton size="sm" onClick={() => handleRemoveAttacker(index)} />
+                  </Flex>
+                  <DpsUnitCustomizing
+                    unit={attacker}
+                    onChange={onSquadConfigChange}
+                    index={index + 1}
+                    ebps={attackerData.ebpsData}
+                    weapons={attackerData.weaponData}
+                    allowAllWeapons={allowAllWeapons}
+                    modifierScope="offensive"
+                    patchSelector={unitPatchSelector(slot, attacker.id)}
+                  />
+                </Box>
+              </Grid.Col>
+            );
+          })}
         </Grid>
 
         <Space h="md" />
@@ -887,8 +1014,8 @@ export const DpsComparePageComponent: React.FC<DpsData> = (props) => {
           <UnitSearch
             key={`target-search-${targetType}-${targetResetVersion}`}
             searchData={targetSelectionList}
-            getUnit={catalog.getUnit}
-            ebpsData={cachedEbps}
+            getUnit={targetCatalog.getUnit}
+            ebpsData={targetEbps}
             value={targetUnit?.id ?? null}
             onSelect={handleTargetSelect}
             position={0}
@@ -903,9 +1030,11 @@ export const DpsComparePageComponent: React.FC<DpsData> = (props) => {
             <UnitCustomizationPanel
               unit={targetUnit}
               position={0}
-              patchVersion={patchVersion}
-              ebpsData={cachedEbps}
-              weaponData={cachedWeapons}
+              patchVersion={targetPatch}
+              patchSelector={unitPatchSelector(0, targetUnit.id)}
+              patchOverride={patchOverrides[0]?.data.patch}
+              ebpsData={targetEbps}
+              weaponData={targetWeapons}
               allowAllWeapons={allowAllWeapons}
               onSquadConfigChange={onSquadConfigChange}
               borderColor="gray"
