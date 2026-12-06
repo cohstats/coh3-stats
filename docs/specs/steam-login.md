@@ -78,7 +78,7 @@ build their own return address.
 | State                                                | Behaviour                                                    |
 | ---------------------------------------------------- | ------------------------------------------------------------ |
 | Anonymous, no params                                 | "Sign in through Steam" button                               |
-| Params present                                       | Loader, finish login, go to `/players/{profileID}`           |
+| Params present                                       | Loader, finish login, go to `/settings/account`              |
 | Already logged in (hint cookie + successful refresh) | Go straight to `/players/{profileID}`                        |
 | `403 PROFILE_NOT_FOUND`                              | Show the backend `message` ("play at least one match…")      |
 | Any other failure                                    | "Login failed" + **Try again** (restarts the Steam redirect) |
