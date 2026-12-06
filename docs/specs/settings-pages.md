@@ -68,7 +68,7 @@ are lost. Logging out from the Account section does not trigger the guard (it go
   travel in the OpenID `return_to` (the backend only checks its origin; `/login` reads the Steam
   params from it).
 - `/login` reads and removes it after a successful login and in its "already logged in" branch.
-  Valid → go there; otherwise → the player card (unchanged behaviour).
+  Valid → go there; otherwise → `/settings/account`.
 - Valid: starts with exactly one `/`, not `//`, no `\`, no scheme, no control characters.
 
 ### Backend contract
@@ -164,7 +164,7 @@ never the active tab.
 
 ## Out of scope
 
-Header avatar / user menu; showing Social Links and honouring Privacy Settings on the player card
+A user menu behind the header avatar (it links straight to `/settings/account`); showing Social Links and honouring Privacy Settings on the player card
 (player card follow-up); log out of all Sessions, Session list, account deletion; cache purging
 after a save; translations other than English; syncing login state between tabs; backend changes.
 Browser back/forward with unsaved changes is not asked about.
