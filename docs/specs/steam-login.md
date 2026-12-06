@@ -66,8 +66,9 @@ Tokens (HS256, issuer `coh3stats`, audience `coh3stats-api`):
 4. Page POSTs the openid.* params to /api/auth/login
 5. Next route → POST {BASE}/sharedAPIGen2Http/auth/login
    on 200: sets refresh cookie + hint cookie, returns { accessToken, expiresIn }
-6. Page removes the openid params from the URL (router.replace) and navigates to
-   /players/{profileID}
+6. Page removes the openid params from the URL (router.replace) and navigates to the stored
+   return path (e.g. the settings page that sent the user to log in), otherwise to
+   /settings/account
 ```
 
 `{origin}` is `window.location.origin`, so localhost, dev, preview and Vercel previews each
@@ -75,13 +76,13 @@ build their own return address.
 
 ### `/login` page behaviour
 
-| State                                                | Behaviour                                                    |
-| ---------------------------------------------------- | ------------------------------------------------------------ |
-| Anonymous, no params                                 | "Sign in through Steam" button                               |
-| Params present                                       | Loader, finish login, go to `/settings/account`              |
-| Already logged in (hint cookie + successful refresh) | Go straight to `/players/{profileID}`                        |
-| `403 PROFILE_NOT_FOUND`                              | Show the backend `message` ("play at least one match…")      |
-| Any other failure                                    | "Login failed" + **Try again** (restarts the Steam redirect) |
+| State                                                | Behaviour                                                                    |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Anonymous, no params                                 | "Sign in through Steam" button                                               |
+| Params present                                       | Loader, finish login, go to the stored return path, else `/settings/account` |
+| Already logged in (hint cookie + successful refresh) | Go straight to the stored return path, else `/settings/account`              |
+| `403 PROFILE_NOT_FOUND`                              | Show the backend `message` ("play at least one match…")                      |
+| Any other failure                                    | "Login failed" + **Try again** (restarts the Steam redirect)                 |
 
 - English-only, hardcoded text.
 - Not linked anywhere; may appear in the sitemap and be indexed.
