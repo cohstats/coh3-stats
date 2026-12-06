@@ -174,9 +174,9 @@ Browser back/forward with unsaved changes is not asked about.
 - Privacy Settings hide data for every viewer including the owner, so public player data stays
   cacheable.
 - The "within 15 minutes" text depends on the backend lowering the player stats cache from "until
-  7 AM UTC" to 15 minutes or less. Ship together or adjust the text. The player page adds its own
-  shared cache on top (`s-maxage=30, stale-while-revalidate=60`, up to ~90 seconds), so the
-  backend cache should stay around 13 minutes to keep the whole chain within 15 minutes.
+  7 AM UTC" to at most 13 minutes 30 seconds (13 minutes leaves a margin): the player page adds its
+  own shared cache on top (`s-maxage=30, stale-while-revalidate=60`, up to ~90 seconds). Ship
+  together and check the backend limit before deploying, or adjust the text.
 - The cache proxy must forward `Authorization`, answer CORS preflights and honour `no-store` for
   the settings endpoints (same open item as the Steam login).
 - Optional backend improvement: include the alias in the settings response, so the menu header
