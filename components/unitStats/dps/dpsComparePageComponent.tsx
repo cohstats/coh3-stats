@@ -68,11 +68,8 @@ import {
   AnalyticsDPSExplorerSquadSelection,
 } from "../../../src/firebase/analytics";
 
-import {
-  CompareSettingsPanel,
-  FactionFilter,
-  PatchSelector,
-} from "./components/CompareSettingsPanel";
+import { CompareSettingsPanel, FactionFilter } from "./components/CompareSettingsPanel";
+import { PatchSelector } from "./components/PatchSelector";
 import { UnitCustomizationPanel } from "./components/UnitCustomizationPanel";
 import {
   DEFAULT_SCATTER_FORMATION,
@@ -301,8 +298,6 @@ export const DpsComparePageComponent: React.FC<DpsData> = (props) => {
         );
       setAttackingUnits(refreshedAttackers.map((entry) => entry.unit));
       setAttackerPreviewIds(refreshedAttackers.map((entry) => entry.previewId));
-    } catch (error) {
-      console.error("Failed to load DPS patch:", error);
     } finally {
       if (request === patchRequest.current) setIsLoading(false);
     }

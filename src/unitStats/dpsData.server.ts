@@ -1,9 +1,11 @@
+import config from "../../config";
 import { fetchLocstring } from "./locstring";
 import { getWeaponStats } from "./mappingWeapon";
 import { getEbpsStats } from "./mappingEbps";
 import { getSbpsStats } from "./mappingSbps";
 import { getDpsUpgrades } from "./mappingUpgrades";
 import { getAbilitiesStats } from "./mappingAbilities";
+import { isMissingMappingFile } from "./mappingFileErrors";
 import { getFormationData } from "./mappingFormations";
 import { mapCustomizableUnit } from "./dpsCommon";
 import { normalizeDpsPatch } from "./dpsData";
@@ -57,7 +59,10 @@ export const getDpsData = (patch = "latest"): Promise<DpsData> => {
           getEbpsStats(key),
           getSbpsStats(key, "en", { requireCompleteMetadata: true }),
           getDpsUpgrades(key),
-          getAbilitiesStats(key),
+          getAbilitiesStats(key).catch((error) => {
+            if (key !== config.latestPatch && isMissingMappingFile(error)) return [];
+            throw error;
+          }),
           getFormationData(key),
         ]);
       const data = {

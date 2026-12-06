@@ -11,6 +11,7 @@ import { fetchJsonWithLogging } from "./fetch-mappings-withLogs";
 import { isMissingMappingFile } from "./mappingFileErrors";
 
 const HEAVY_BARRELS_ID = "improved_vehicle_machine_guns_us";
+const WEAPON_UPGRADE_TEMPLATE = "upgrade/dev/templates/weapon_upgrade";
 
 // Need to be extended by all required fields
 type UpgradesType = {
@@ -244,7 +245,56 @@ const mapUpgradeCustomProperties = (root: any, upgrade: UpgradesType) => {
   }
 };
 
-const loadUpgrades = async (patch: string, locale: string, onlyId?: string) => {
+const fillArchivedWeaponUpgrade = (upgrade: UpgradesType, subtree: any, root: any) => {
+  const lineage = [];
+  const seen = new Set();
+  let branch = upgrade.actionTreeOpeningBranch;
+  for (let entry = subtree; entry && !seen.has(entry);) {
+    seen.add(entry);
+    lineage.push(entry);
+    branch ||= entry.upgrade_bag?.state_tree_references?.on_action_tree?.ActionTree_OpeningBranch;
+    if (branch && branch !== "weapon_upgrade") return;
+
+    const parent = internalSlash(getReferenceString(entry.parent_pbg));
+    if (parent === WEAPON_UPGRADE_TEMPLATE) {
+      branch = "weapon_upgrade";
+      break;
+    }
+    if (!parent.startsWith("upgrade/")) break;
+    entry = parent
+      .split("/")
+      .slice(1)
+      .reduce((node, part) => node?.[part], root);
+  }
+  if (branch !== "weapon_upgrade") return;
+  upgrade.actionTreeOpeningBranch = branch;
+
+  // Sparse exports omitted IDs on overrides of the template's COUNT and WEAPON_PBG_1.
+  // Read child values first so they take precedence over values inherited from a parent.
+  const { int32, pbgid } = upgrade.customProperties;
+  for (const entry of lineage) {
+    const properties = entry.custom_properties;
+    if (!int32.some(({ id }) => id.toUpperCase() === "COUNT")) {
+      const count = properties?.custom_int32_properties?.find(
+        ({ custom_int32_property }: any) =>
+          custom_int32_property && (custom_int32_property.id ?? "COUNT") === "COUNT",
+      )?.custom_int32_property.value;
+      if (typeof count === "number") int32.push({ id: "COUNT", value: count });
+    }
+
+    for (const id of ["WEAPON_PBG_1", "WEAPON_PBG_2"]) {
+      if (pbgid.some((property) => property.id.toUpperCase() === id)) continue;
+      const property = properties?.custom_pbgid_properties?.find(
+        ({ custom_pbgid_property }: any) =>
+          custom_pbgid_property && (custom_pbgid_property.id ?? "WEAPON_PBG_1") === id,
+      )?.custom_pbgid_property;
+      const pbg = getReferenceString(property?.pbg);
+      if (pbg) pbgid.push({ id, pbg });
+    }
+  }
+};
+
+const loadUpgrades = async (patch: string, locale: string) => {
   const upgradeUrl = config.getPatchDataUrl("upgrade.json", patch);
   const root = await fetchJsonWithLogging(
     upgradeUrl,
@@ -256,9 +306,9 @@ const loadUpgrades = async (patch: string, locale: string, onlyId?: string) => {
       root[obj],
       isUpgradeBagContainer,
       (filename: string, subtree: any, jsonPath: string, parent: string) => {
-        if (onlyId === undefined || filename === onlyId) {
-          upgrades.push(mapUpgradesData(filename, subtree, jsonPath, parent, locale));
-        }
+        const upgrade = mapUpgradesData(filename, subtree, jsonPath, parent, locale);
+        if (patch !== "latest") fillArchivedWeaponUpgrade(upgrade, subtree, root);
+        upgrades.push(upgrade);
       },
       obj,
       obj,
@@ -290,13 +340,11 @@ const setUpgradesStats = (stats: UpgradesType[]) => {
 export { upgradesStats, setUpgradesStats, getUpgradesStats };
 export type { UpgradesType };
 
-/** The DPS tool uses latest optional weapon definitions. Only Heavy Barrels is patch-specific. */
+/** Keep upgrade grants and bonuses aligned with the selected patch's squads and weapons. */
 export const getDpsUpgrades = async (patch: string) => {
-  const latest = await getUpgradesStats();
-  if (patch === "latest" || patch === config.latestPatch) return latest;
-  const historical = await loadUpgrades(patch, "en", HEAVY_BARRELS_ID).catch((error) => {
+  if (patch === "latest" || patch === config.latestPatch) return getUpgradesStats();
+  return loadUpgrades(patch, "en").catch((error) => {
     if (isMissingMappingFile(error)) return [];
     throw error;
   });
-  return [...latest.filter((upgrade) => upgrade.id !== HEAVY_BARRELS_ID), ...historical];
 };

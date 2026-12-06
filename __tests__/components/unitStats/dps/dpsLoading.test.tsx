@@ -30,7 +30,18 @@ jest.mock("next/router", () => ({
 }));
 
 jest.mock("next-i18next/pages", () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
+  useTranslation: () => ({
+    t: (key: string, values?: Record<string, string>) => {
+      if (!key.startsWith("dpsCompareUi.patch.")) return key;
+      const { patch } = jest.requireActual(
+        "../../../../public/locales/en/explorer.json",
+      ).dpsCompareUi;
+      return patch[key.split(".").pop()!].replace(
+        /{{(\w+)}}/g,
+        (_: string, name: string) => values?.[name] ?? "",
+      );
+    },
+  }),
 }));
 
 jest.mock("next-i18next/pages/serverSideTranslations", () => ({
@@ -285,7 +296,7 @@ it.each([
 });
 
 it.each([0, 1])(
-  "keeps VS slot %i on its loaded patch when a subsequent download fails",
+  "keeps the previous data visible and retries the selected patch in VS slot %i",
   async (slot) => {
     await renderTool(<DpsPageComponent {...dataset()} />);
     const patches = patchInputs();
@@ -302,13 +313,14 @@ it.each([0, 1])(
     fetchData.mockReturnValueOnce(failedDownload.promise);
     await choose(patches[slot], failedPatch);
     expect(patches[slot]).toBeDisabled();
-    expect(patches[slot]).toHaveValue(olderPatch);
+    expect(patches[slot]).toHaveValue(failedPatch);
     expect(patches[1 - slot]).toBeEnabled();
     expect(patches[1 - slot]).toHaveValue(config.latestPatch);
 
     await act(async () => failedDownload.reject(new Error("Patch download failed")));
     expect(patches[slot]).toBeEnabled();
-    expect(patches[slot]).toHaveValue(olderPatch);
+    expect(patches[slot]).toHaveValue(failedPatch);
+    expect(alert()).toHaveTextContent(`Couldn’t load ${failedPatch}. Showing ${olderPatch}.`);
     expect(getByTestId(`dps-unit-search-${slot + 1}`)).toHaveValue(`attacker ${olderPatch}`);
     expect(getByTestId(`loaded-unit-${slot}`)).toHaveTextContent(
       `${olderPatch}:attacker ${olderPatch}`,
@@ -316,7 +328,9 @@ it.each([0, 1])(
     expect(status()).not.toBeInTheDocument();
 
     fetchData.mockResolvedValueOnce(dataset(failedPatch));
-    await choose(patches[slot], failedPatch);
+    await click(retryButton()!);
+    expect(fetchData).toHaveBeenLastCalledWith(failedPatch);
+    expect(alert()).not.toBeInTheDocument();
     expect(patches[slot]).toHaveValue(failedPatch);
     expect(getByTestId(`loaded-unit-${slot}`)).toHaveTextContent(
       `${failedPatch}:attacker ${failedPatch}`,
@@ -325,7 +339,7 @@ it.each([0, 1])(
   },
 );
 
-it("keeps Compare's selector, attackers, and defender on the loaded patch after failure", async () => {
+it("retries Compare's selected patch while preserving the previous attackers and defender", async () => {
   await renderTool(<DpsComparePageComponent {...dataset()} />);
   const patch = patchInputs()[0];
   await choose(getByTestId("dps-compare-add-search"), `attacker ${config.latestPatch}`);
@@ -343,11 +357,12 @@ it("keeps Compare's selector, attackers, and defender on the loaded patch after 
   fetchData.mockReturnValueOnce(failedDownload.promise);
   await choose(patch, failedPatch);
   expect(patch).toBeDisabled();
-  expect(patch).toHaveValue(olderPatch);
+  expect(patch).toHaveValue(failedPatch);
   await act(async () => failedDownload.reject(new Error("Patch download failed")));
 
   expect(patch).toBeEnabled();
-  expect(patch).toHaveValue(olderPatch);
+  expect(patch).toHaveValue(failedPatch);
+  expect(alert()).toHaveTextContent(`Couldn’t load ${failedPatch}. Showing ${olderPatch}.`);
   expect(getByTestId("dps-attacker-0")).toHaveTextContent(`attacker ${olderPatch}`);
   expect(getByTestId("dps-compare-target-search")).toHaveValue(
     `panzergrenadier_ak ${olderPatch}`,
@@ -357,13 +372,33 @@ it("keeps Compare's selector, attackers, and defender on the loaded patch after 
   );
   expect(status()).not.toBeInTheDocument();
 
+  fetchData.mockRejectedValueOnce(new Error("Still offline"));
+  await click(retryButton()!);
+  expect(patch).toHaveValue(failedPatch);
+  expect(alert()).toBeVisible();
   fetchData.mockResolvedValueOnce(dataset(failedPatch));
-  await choose(patch, failedPatch);
+  await click(retryButton()!);
+  expect(fetchData).toHaveBeenLastCalledWith(failedPatch);
+  expect(alert()).not.toBeInTheDocument();
   expect(patch).toHaveValue(failedPatch);
   expect(getByTestId("dps-attacker-0")).toHaveTextContent(`attacker ${failedPatch}`);
   expect(getByTestId("loaded-unit-0")).toHaveTextContent(
     `${failedPatch}:panzergrenadier_ak ${failedPatch}`,
   );
+});
+
+it("dismisses a failed selection when the user returns to the loaded patch", async () => {
+  await renderTool(<DpsPageComponent {...dataset()} />);
+  const patch = patchInputs()[0];
+  await choose(getByTestId("dps-unit-search-1"), `attacker ${config.latestPatch}`);
+  fetchData.mockRejectedValueOnce(new Error("Offline"));
+  await choose(patch, olderPatch);
+  expect(alert()).toBeVisible();
+  await choose(patch, config.latestPatch);
+  expect(alert()).not.toBeInTheDocument();
+  expect(patch).toHaveValue(config.latestPatch);
+  expect(fetchData).toHaveBeenCalledTimes(1);
+  expect(getByTestId("loaded-unit-0")).toHaveTextContent(`${config.latestPatch}:attacker`);
 });
 
 it("applies a downloaded patch to edits made while the download was pending", async () => {

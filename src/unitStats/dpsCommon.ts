@@ -1222,7 +1222,7 @@ const getUnitBaseMaxRange = (unit: CustomizableUnit): number => {
   }, 0);
 };
 
-const getUnitModifiedRangeInfo = (unit: CustomizableUnit) => {
+export const getUnitModifiedRangeInfo = (unit: CustomizableUnit) => {
   const baseMaxRange = getUnitBaseMaxRange(unit);
 
   if (baseMaxRange <= 0) {

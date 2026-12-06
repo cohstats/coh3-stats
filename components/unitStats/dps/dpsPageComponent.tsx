@@ -360,8 +360,6 @@ export const DpsPageComponent = (props: IDPSProps) => {
         if (unit) activeData[slot] = unit;
         else delete activeData[slot];
       }
-    } catch (error) {
-      console.error("Failed to load DPS patch:", error);
     } finally {
       if (request === patchRequests.current[slot])
         setLoadingPatches((previous) =>

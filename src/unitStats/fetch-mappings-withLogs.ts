@@ -129,21 +129,37 @@ const readFromDiskCache = (url: string, context: string): any | undefined => {
  * @returns Promise<any> - The parsed JSON response
  * @throws Error with detailed information about what failed
  */
-export const fetchJsonWithLogging = async (url: string, context: string): Promise<any> => {
+const loadJson = async (url: string, context: string): Promise<any> => {
   // On the server (build) try the local disk cache first, it's filled by `yarn prebuild`.
   // See scripts/prefetch-data.ts
   if (typeof window === "undefined") {
     const cached = readFromDiskCache(url, context);
-    if (cached !== undefined) return cached;
+    if (cached !== null && typeof cached === "object") return cached;
   }
 
   try {
     const response = await fetchMappingsWithLogs(url, context);
-    // console.log(`[Axios] Successfully parsed JSON for: ${context}`);
+    // Axios can return a string for an interrupted JSON body or an HTML error page.
+    // An empty mapping would otherwise be cached as a successful patch.
+    if (response.data === null || typeof response.data !== "object") {
+      throw new Error("Expected a JSON object or array");
+    }
     return response.data;
   } catch (error) {
     const errorMsg = `Failed to parse JSON for ${context}. URL: ${url}, Error: ${error instanceof Error ? error.message : String(error)}`;
     console.error(`[Axios Parse Error] ${errorMsg}`);
     throw new Error(errorMsg, { cause: error });
   }
+};
+
+// Both the entity and weapon mappers read the same large ebps.json during a cold load.
+// Share only concurrent reads so raw files do not accumulate as users switch patches.
+const inFlight = new Map<string, Promise<any>>();
+export const fetchJsonWithLogging = (url: string, context: string): Promise<any> => {
+  let request = inFlight.get(url);
+  if (!request) {
+    request = loadJson(url, context).finally(() => inFlight.delete(url));
+    inFlight.set(url, request);
+  }
+  return request;
 };

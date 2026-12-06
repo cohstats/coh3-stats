@@ -10,11 +10,15 @@ import {
   DEFAULT_SCATTER_FORMATION,
   ScatterFormationEditor,
 } from "../../../../components/unitStats/dps/components/ScatterFormationEditor";
+import { DpsUnitCustomizing } from "../../../../components/unitStats/dps/dpsUnitCustomizing";
 import {
   createDefaultCustomModifiers,
   type CustomizableUnit,
 } from "../../../../src/unitStats/dpsCommon";
 import { getDirectionalCoverLine } from "../../../../src/unitStats/squadFormations";
+import { calculatorMember, calculatorUnit } from "../../../test-assets/calculator-fixtures";
+
+jest.mock("react-chartjs-2", () => ({ Line: () => null }));
 
 jest.mock("next-i18next/pages", () => {
   const translations = jest.requireActual("../../../../public/locales/en/explorer.json");
@@ -123,6 +127,114 @@ const changeInput = async (input: HTMLInputElement, value: string) => {
     input.dispatchEvent(new Event("input", { bubbles: true }));
   });
 };
+
+it("updates the unit hover after veterancy, custom stats and loadout edits", async () => {
+  const longWeapon = { ...calculatorMember({ range_max: 60 }), weapon_id: "long", num: 0 };
+  const unit = calculatorUnit({
+    screen_name: "Test vehicle",
+    icon_name: "/vehicle.png",
+    unit_type: "vehicles",
+    armor: 70,
+    target_size: 18,
+    passiveReceivedDamageMultiplier: 0.9,
+    weapon_member: [calculatorMember(), longWeapon],
+  });
+  Object.assign(unit.ebps_default, {
+    health: { armorLayout: { frontArmor: 70, sideArmor: 40, rearArmor: 25 } },
+    sight_ext: { sight_package: { outer_radius: 35 }, detect_camouflage: { tp_global: 10 } },
+    moving_ext: {
+      speed_scaling_table: { default_speed: 4.5, max_speed: 5 },
+      acceleration: 2,
+      deceleration: 3,
+      rotation_rate: 30,
+    },
+  });
+  unit.sbps.capture_rate = 1.25;
+  unit.sbps.capture_revert = 1;
+  const emptyRank = { exp: 0, screenName: "", requirementIds: [], modifiers: [] };
+  unit.sbps.veterancyInfo = {
+    one: {
+      ...emptyRank,
+      exp: 100,
+      modifiers: [
+        { id: "FRONT_ARMOR_ADDITION", value: 10 },
+        { id: "SIDE_ARMOR_ADDITION", value: 15 },
+        { id: "WEAPON_RANGE_MODIFIER", value: 5 },
+        { id: "RECEIVED_ACCURACY_MODIFIER", value: 0.8 },
+        { id: "RECEIVED_DAMAGE_MODIFIER", value: 0.8 },
+        { id: "UNIT_SIGHT_MODIFIER", value: 5 },
+        { id: "DETECTION_VISION_MODIFIER_SQUAD", value: 5 },
+        { id: "SPEED_MODIFIER", value: 1.2 },
+        { id: "UNIT_ROTATION_RATE_MODIFIER", value: 1.2 },
+        { id: "ACCELERATION_MODIFIER", value: 1.25 },
+        { id: "CAPTURE_RATE_MODIFIER", value: 1.2 },
+        { id: "CAPTURE_RATE_ADDITION_MODIFIER", value: 0.5 },
+        { id: "CAPTURE_REVERT_RATE_MODIFIER", value: 1.25 },
+      ],
+    },
+    two: emptyRank,
+    three: emptyRank,
+  };
+  const renderUnit = () =>
+    render(
+      <DpsUnitCustomizing
+        unit={unit}
+        onChange={() => {}}
+        index={0}
+        ebps={[]}
+        weapons={[]}
+        allowAllWeapons={false}
+      />,
+    );
+  const stat = (label: string) =>
+    Array.from(document.querySelectorAll("p")).find((element) => element.textContent === label);
+  const value = (label: string) =>
+    stat(label)?.parentElement?.parentElement?.lastElementChild?.textContent;
+  const armorValue = (label: string) =>
+    stat(label)?.closest(".mantine-Grid-inner")?.lastElementChild?.textContent;
+
+  await renderUnit();
+  await act(async () =>
+    container
+      .querySelector('img[alt="Test vehicle"]')!
+      .closest("a")!
+      .parentElement!.dispatchEvent(new MouseEvent("mouseenter")),
+  );
+  const deadline = Date.now() + 2000;
+  while (value("Max Range") === undefined) {
+    if (Date.now() > deadline) throw new Error("Unit hover did not open");
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 10)));
+  }
+  expect(value("Max Range")).toBe("40");
+  expect(value("Harder to hit")).toBeUndefined();
+
+  await act(async () =>
+    container
+      .querySelector<HTMLButtonElement>('[data-testid="dps-veterancy-control"] button')!
+      .click(),
+  );
+  longWeapon.num = 1;
+  unit.custom_modifiers!.range = { type: "percentage", value: 20, enabled: true };
+  unit.custom_modifiers!.armor = { type: "absolute", value: 80, enabled: true };
+  unit.custom_modifiers!.receivedAccuracy = { type: "percentage", value: 25, enabled: true };
+  unit.custom_modifiers!.receivedDamage = { type: "percentage", value: 25, enabled: true };
+  await renderUnit();
+
+  expect(value("Max Range")).toBe("78");
+  expect(value("Target Size")).toBe("18");
+  expect(value("Harder to hit")).toBe("40%");
+  expect(value("Damage Reduction")).toBe("46%");
+  expect(armorValue("frontal")).toBe("90");
+  expect(armorValue("side")).toBe("55");
+  expect(armorValue("rear")).toBe("25");
+  expect(value("Sight Range")).toBe("40");
+  expect(value("Detection")).toBe("15");
+  expect(value("Speed")).toBe("5.4");
+  expect(value("Acceleration")).toBe("2.5");
+  expect(value("Rotation")).toBe("36");
+  expect(value("Capture Multiplier")).toBe("2");
+  expect(value("Decapture Multiplier")).toBe("1.25");
+});
 
 it("shows combined percentage totals while leaving the saved manual modifiers unchanged", async () => {
   const modifiers = createDefaultCustomModifiers();

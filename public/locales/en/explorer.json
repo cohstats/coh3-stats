@@ -330,6 +330,11 @@
     }
   },
   "dpsCompareUi": {
+    "patch": {
+      "label": "Patch version",
+      "failed": "Couldn’t load {{requested}}. Showing {{loaded}}.",
+      "retry": "Retry"
+    },
     "rangerPassive": "Ranger passive: +20% accuracy · Fire on the move",
     "compare": {
       "title": "CoH3 DPS Calculator",

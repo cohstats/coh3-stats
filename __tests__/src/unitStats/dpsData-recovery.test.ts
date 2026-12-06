@@ -10,10 +10,6 @@ jest.mock("../../../src/unitStats/fetch-mappings-withLogs", () => ({
 }));
 jest.mock("../../../src/unitStats/mappingWeapon", () => ({ getWeaponStats: async () => [] }));
 jest.mock("../../../src/unitStats/mappingEbps", () => ({ getEbpsStats: async () => [] }));
-jest.mock("../../../src/unitStats/mappingUpgrades", () => ({ getDpsUpgrades: async () => [] }));
-jest.mock("../../../src/unitStats/mappingAbilities", () => ({
-  getAbilitiesStats: async () => [],
-}));
 
 const fetchJson = jest.mocked(fetchJsonWithLogging);
 const oldPatches = Object.keys(config.patches).filter((patch) => patch !== config.latestPatch);
@@ -65,6 +61,7 @@ const loadNormally = async (url: string) => {
   if (url.endsWith("/squad_formations.json")) return fixture.squadFormations;
   if (url.endsWith("/formations.json")) return fixture.formations;
   if (url.endsWith("/veterancy.json")) return {};
+  if (url.endsWith("/upgrade.json") || url.endsWith("/abilities.json")) return {};
   throw new Error(`Unexpected request: ${url}`);
 };
 
@@ -137,3 +134,114 @@ it("also retries a temporary failure of the optional latest-patch veterancy file
   expect(recovered.sbpsData[0].veterancyInfo.one.modifiers).toHaveLength(1);
   expect(await getDpsData()).toBe(recovered);
 });
+
+it("uses the same patch's legacy English file and retries it if the download was interrupted", async () => {
+  const patch = "1.0.7";
+  const legacy = config.getPatchDataUrl("locstring.json", patch);
+  let available = false;
+  fetchJson.mockImplementation(async (url) => {
+    if (url === config.getPatchDataLocaleUrl("en", patch)) throw missing();
+    if (url === legacy) {
+      if (!available) throw new Error("Interrupted legacy download");
+      return english;
+    }
+    return loadNormally(url);
+  });
+  await expect(getDpsData(patch)).rejects.toThrow("Interrupted legacy download");
+  available = true;
+  const recovered = await getDpsData(patch);
+  expect(recovered.sbpsData[0].veterancyInfo.one.modifiers).toEqual([
+    { id: "WEAPON_MAIN_GUN_ACCURACY_MODIFIER", value: 1.15 },
+  ]);
+  expect(fetchJson.mock.calls.filter(([url]) => url === legacy)).toHaveLength(2);
+});
+
+it("maps sparse weapon grants from the selected patch without reading latest upgrades", async () => {
+  const patch = "2.0.2";
+  fetchJson.mockImplementation(async (url) => {
+    if (url === config.getPatchDataUrl("upgrade.json", patch)) {
+      return {
+        american: {
+          rifles: {
+            historical_upgrade: {
+              upgrade_bag: {},
+              parent_pbg: { instance_reference: "upgrade/dev/templates/weapon_upgrade" },
+              custom_properties: {
+                custom_int32_properties: [{ custom_int32_property: { value: 2 } }],
+                custom_pbgid_properties: [
+                  {
+                    custom_pbgid_property: {
+                      pbg: { instance_reference: "ebps/races/american/weapons/historical_rifle" },
+                    },
+                  },
+                ],
+              },
+            },
+            archived_upgrade: {
+              upgrade_bag: {},
+              parent_pbg: { instance_reference: "upgrade/american/rifles/historical_upgrade" },
+              custom_properties: {
+                custom_pbgid_properties: [
+                  {
+                    custom_pbgid_property: {
+                      pbg: { instance_reference: "ebps/races/american/weapons/archived_rifle" },
+                    },
+                  },
+                ],
+              },
+            },
+          },
+        },
+      };
+    }
+    return loadNormally(url);
+  });
+  const data = await getDpsData(patch);
+  expect(data.upgradesData).toMatchObject([
+    {
+      id: "historical_upgrade",
+      actionTreeOpeningBranch: "weapon_upgrade",
+      customProperties: {
+        int32: [{ id: "COUNT", value: 2 }],
+        pbgid: [{ id: "WEAPON_PBG_1", pbg: "ebps/races/american/weapons/historical_rifle" }],
+      },
+    },
+    {
+      id: "archived_upgrade",
+      actionTreeOpeningBranch: "weapon_upgrade",
+      customProperties: {
+        int32: [{ id: "COUNT", value: 2 }],
+        pbgid: [{ id: "WEAPON_PBG_1", pbg: "ebps/races/american/weapons/archived_rifle" }],
+      },
+    },
+  ]);
+  expect(
+    fetchJson.mock.calls.filter(([url]) => url.endsWith("/upgrade.json")).map(([url]) => url),
+  ).toEqual([config.getPatchDataUrl("upgrade.json", patch)]);
+});
+
+it.each([
+  ["upgrade.json", "2.0.1", "upgradesData"],
+  ["abilities.json", "2.0.0", "abilitiesData"],
+] as const)(
+  "retries a failed historical %s download and supports archives without the file",
+  async (filename, patch, dataKey) => {
+    const fileUrl = config.getPatchDataUrl(filename, patch);
+    let downloadFailed = true;
+    fetchJson.mockImplementation(async (url) => {
+      if (url === fileUrl) {
+        if (downloadFailed) throw new Error("Temporary download failure");
+        throw missing();
+      }
+      return loadNormally(url);
+    });
+    await expect(getDpsData(patch)).rejects.toThrow("Temporary download failure");
+    downloadFailed = false;
+    const data = await getDpsData(patch);
+    expect(data.sbpsData).toHaveLength(1);
+    expect(data[dataKey]).toEqual([]);
+    expect(
+      fetchJson.mock.calls.filter(([url]) => url.endsWith(`/${filename}`)).map(([url]) => url),
+    ).toEqual([fileUrl, fileUrl]);
+  },
+);

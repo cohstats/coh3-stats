@@ -1,5 +1,6 @@
 import React from "react";
-import { Grid, Group, Flex, Tooltip, ActionIcon, Image, Select, Space } from "@mantine/core";
+import { Grid, Group, Flex, Tooltip, ActionIcon, Image, Space } from "@mantine/core";
+import { PatchSelector } from "./PatchSelector";
 import { UnitSearch } from "../unitSearch";
 import type { CustomizableUnit } from "../../../../src/unitStats/dpsCommon";
 import type { DpsUnitOption } from "../../../../src/unitStats/dpsData";
@@ -22,7 +23,7 @@ interface UnitSelectionPanelProps {
     unitFilter: string[],
     unitSelectionList: DpsUnitOption[],
   ) => void;
-  onPatchChange: (value: string, index: number) => void;
+  onPatchChange: (value: string, index: number) => Promise<void>;
   onUnitSelect: (selection: string | null, index: number) => void;
 }
 
@@ -84,22 +85,12 @@ export const UnitSelectionPanel: React.FC<UnitSelectionPanelProps> = ({
         <Grid.Col span={6}>
           <Flex justify="flex-end" wrap="wrap">
             {position === 2 && <Space h="2rem" />}
-            <Group>
-              <Tooltip label="Patch Version">
-                <Select
-                  styles={{ wrapper: { width: 90 } }}
-                  placeholder="Patch"
-                  onChange={(value) => {
-                    if (value) onPatchChange(value, position);
-                  }}
-                  data={patchList}
-                  value={patchVersion}
-                  withCheckIcon={false}
-                  allowDeselect={false}
-                  disabled={disabled}
-                />
-              </Tooltip>
-            </Group>
+            <PatchSelector
+              patchList={patchList}
+              patchVersion={patchVersion}
+              disabled={disabled}
+              onPatchChange={(value) => onPatchChange(value, position)}
+            />
           </Flex>
         </Grid.Col>
       </Grid>

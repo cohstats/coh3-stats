@@ -35,3 +35,17 @@ it.each([404, 503])(
     expect((error as Error).cause).toHaveProperty("cause", cause);
   },
 );
+
+it("shares an in-flight mapping read and retries after a malformed response", async () => {
+  const get = jest.mocked(axios.create).mock.results[0].value.get as jest.Mock;
+  get
+    .mockReset()
+    .mockResolvedValueOnce({ data: "<html>" })
+    .mockResolvedValueOnce({ data: { races: {} } });
+  const url = "https://example.test/ebps.json";
+  const first = fetchJsonWithLogging(url, "weapons");
+  expect(fetchJsonWithLogging(url, "entities")).toBe(first);
+  await expect(first).rejects.toThrow("Expected a JSON object or array");
+  await expect(fetchJsonWithLogging(url, "entities")).resolves.toEqual({ races: {} });
+  expect(get).toHaveBeenCalledTimes(2);
+});
