@@ -106,12 +106,13 @@ test.describe("About Page - Regression Tests", () => {
     await aboutPage.verifySectionHasContent("donate");
   });
 
-  test("should display Legal section with Privacy Policy link", async () => {
+  test("should display Legal section with Privacy Policy and Terms of Use links", async () => {
     await aboutPage.navigateToSection("legal");
     await aboutPage.verifySectionHasContent("legal");
 
     await expect(aboutPage.privacyPolicyLink).toBeVisible();
     await expect(aboutPage.privacyPolicyLink).toHaveAttribute("href", /privacy/);
+    await expect(aboutPage.termsOfUseLink).toBeVisible();
   });
 
   test("should have external links with proper attributes", async () => {

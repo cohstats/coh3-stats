@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { navigateAndWait, checkPageLoaded, checkFooterPresent } from "../helpers/test-utils";
 
 /**
- * The remaining static content pages - `/other/*` and `/legal/privacy`.
+ * The remaining static content pages - `/other/*`, `/legal/privacy` and `/legal/terms`.
  *
  * This used to be six "the page loads" tests, three of which are now covered in depth elsewhere
  * (`desktop-app.spec.ts`, `live-games.spec.ts`) and the 404 by `error-paths.spec.ts`. What is left
@@ -55,6 +55,16 @@ test.describe("Other pages", () => {
 
     await expect(page.locator("h1").last()).toContainText(/Privacy/i);
     await expect(page.locator("body")).toContainText(/cookies|data/i);
+    await expect(page.locator("body")).toContainText(/Steam/);
+    await checkFooterPresent(page);
+  });
+
+  test("should render the terms of use", async ({ page }) => {
+    await navigateAndWait(page, "/legal/terms");
+    await checkPageLoaded(page);
+
+    await expect(page.locator("h1").last()).toContainText(/Terms of Use/i);
+    await expect(page.locator('a[href*="/legal/privacy"]').first()).toBeVisible();
     await checkFooterPresent(page);
   });
 });

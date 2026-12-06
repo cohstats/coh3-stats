@@ -270,6 +270,10 @@ export const getPrivacyPolicyRoute = () => {
   return encodeURI(`/legal/privacy`);
 };
 
+export const getTermsOfUseRoute = () => {
+  return encodeURI(`/legal/terms`);
+};
+
 /** /wiki, /wiki/<category> or /wiki/<category>/<article> */
 export const getWikiRoute = (category?: string, articleSlug?: string) => {
   if (category && articleSlug) {
