@@ -530,7 +530,7 @@ const PlayerRecentMatchesTab = ({
       {hideCustomGames && (
         <Center>
           <Text span size={"sm"} c="dimmed">
-            Custom games are hidden for this player. Please contact admin to enable them.
+            Custom games are hidden by this player.
           </Text>
         </Center>
       )}

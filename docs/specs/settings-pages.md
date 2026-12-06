@@ -109,7 +109,7 @@ interface PlayerSettingsUpdate {
 - Explicit Save per section, disabled while the form equals the loaded settings (and, for Social
   links, while a field is invalid). The PATCH body contains only changed fields.
 - Success shows a Mantine notification; a note says changes reach the public player card within
-  5 minutes.
+  15 minutes.
 - Unsaved changes: `window.confirm` on in-app link clicks, the browser dialog on tab close.
 
 ### Privacy
@@ -173,8 +173,8 @@ Browser back/forward with unsaved changes is not asked about.
 
 - Privacy Settings hide data for every viewer including the owner, so public player data stays
   cacheable.
-- The "within 5 minutes" text depends on the backend lowering the player stats cache from "until
-  7 AM UTC" to 5 minutes. Ship together or adjust the text.
+- The "within 15 minutes" text depends on the backend lowering the player stats cache from "until
+  7 AM UTC" to 15 minutes or less. Ship together or adjust the text.
 - The cache proxy must forward `Authorization`, answer CORS preflights and honour `no-store` for
   the settings endpoints (same open item as the Steam login).
 - Optional backend improvement: include the alias in the settings response, so the menu header

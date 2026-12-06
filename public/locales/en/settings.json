@@ -29,7 +29,7 @@
     "savedMessage": "Your changes were saved.",
     "saveFailed": "Saving failed. Please try again.",
     "errorTitle": "Your changes were not saved",
-    "publicDelay": "Saved changes appear on your public player card within 5 minutes.",
+    "publicDelay": "Saved changes appear on your public player card within 15 minutes.",
     "unsavedChanges": "You have unsaved changes. Leave this page without saving them?"
   },
   "account": {
@@ -43,8 +43,8 @@
   },
   "privacy": {
     "intro": "Choose what your player card shows.",
-    "switchOn": "SHOW",
-    "switchOff": "HIDE",
+    "switchOn": "SHOWN",
+    "switchOff": "HIDDEN",
     "groups": {
       "playerCard": "Player Card & Stats",
       "matches": "Matches"
@@ -53,19 +53,19 @@
     "keys": {
       "activity": {
         "label": "Show activity charts",
-        "description": "Activity by date, weekday and hour."
+        "description": "Activity tab and main card widget."
       },
       "nemesis": {
         "label": "Show nemesis",
-        "description": "The players you lose to and win against the most."
+        "description": "Nemesis tab and main card widget."
       },
       "detailedStats": {
         "label": "Show detailed stats",
-        "description": "The stat groups per game mode."
+        "description": "Detailed stats tab and counters and map widgets."
       },
       "teamStandings": {
         "label": "Show team standings",
-        "description": "Your teams and top teams."
+        "description": "Team standings tab and top teams on main card."
       },
       "customMatches": {
         "label": "Show custom matches",
