@@ -15,10 +15,10 @@ export type EditablePrivacyKey = Exclude<PrivacyKey, "lastMatchTime">;
 
 /** Display order */
 export const PRIVACY_KEYS: EditablePrivacyKey[] = [
-  "activity",
-  "nemesis",
   "detailedStats",
   "teamStandings",
+  "activity",
+  "nemesis",
   "customMatches",
 ];
 

@@ -42,7 +42,9 @@
       "playerExport": "API para exportar"
     },
     "about": "Acerca de",
-    "supportUs": "Apóyanos"
+    "supportUs": "Apóyanos",
+    "signIn": "Iniciar sesión",
+    "accountSettings": "Configuración de la cuenta"
   },
   "header": {
     "playerInGames": "Jugadores en partida",

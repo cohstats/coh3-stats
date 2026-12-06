@@ -23,7 +23,7 @@ import { useUnsavedChangesGuard } from "./use-unsaved-changes";
 const PRIVACY_GROUPS: Array<{ key: "playerCard" | "matches"; keys: EditablePrivacyKey[] }> = [
   {
     key: "playerCard",
-    keys: ["activity", "nemesis", "detailedStats", "teamStandings"],
+    keys: ["detailedStats", "teamStandings", "activity", "nemesis"],
   },
   { key: "matches", keys: ["customMatches"] },
 ];

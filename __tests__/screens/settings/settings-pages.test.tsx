@@ -249,7 +249,7 @@ describe("privacy section", () => {
     expect(screen.queryByTestId("privacy-switch-lastMatchTime")).not.toBeInTheDocument();
     expect(screen.getAllByRole("switch")).toHaveLength(5);
     expect(screen.getByText(/shows on your player card, for everyone\./)).toBeInTheDocument();
-    expect(screen.getByText(/within 5 minutes/)).toBeInTheDocument();
+    expect(screen.getByText(/within 15 minutes/)).toBeInTheDocument();
   });
 
   test("groups the switches into Player Card & Stats and Matches", async () => {

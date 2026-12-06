@@ -3,7 +3,7 @@ import Head from "next/head";
 import { useRouter } from "next/router";
 import { generateNextSeo } from "next-seo/pages";
 import { useTranslation } from "next-i18next/pages";
-import { Container, Skeleton, Stack } from "@mantine/core";
+import { Card, Container, Divider, Group, Skeleton, Stack } from "@mantine/core";
 import { useAuth } from "../../src/auth/useAuth";
 import { AuthRequiredError } from "../../src/auth/auth-store";
 import { storeReturnPath } from "../../src/auth/return-path";
@@ -17,20 +17,99 @@ import { SettingsDesktopMenu, SettingsMobileMenu } from "./settings-menu";
 import { getSectionFromPathname, SETTINGS_SECTIONS } from "./settings-sections";
 import classes from "./Settings.module.css";
 
+/** Text-line skeleton as tall as the text it stands in for */
+const LineSkeleton = ({
+  height,
+  width,
+  hiddenFrom,
+}: {
+  height: number;
+  width?: number | string;
+  /** For lines that only exist where the text wraps (phones) */
+  hiddenFrom?: "md";
+}) => (
+  <Skeleton
+    height={height * 0.7}
+    width={width}
+    my={height * 0.15}
+    radius="sm"
+    hiddenFrom={hiddenFrom}
+  />
+);
+
+/**
+ * Built from the same components and sizes as the menu and the account section (the default
+ * section), so the page doesn't jump when the real content replaces it.
+ */
 const SettingsSkeleton = () => (
   <div className={classes.layout} data-testid="settings-skeleton" aria-busy="true">
-    <Stack gap="sm" className={classes.desktopMenu}>
-      <Skeleton height={48} />
-      <Skeleton height={36} />
-      <Skeleton height={36} />
-      <Skeleton height={36} />
+    <Stack gap={4} className={classes.desktopMenu}>
+      {/* User link: avatar md + two text lines, padding xs */}
+      <Group gap="sm" p="xs" wrap="nowrap">
+        <Skeleton height={38} circle />
+        <Stack gap={0} style={{ flex: 1 }}>
+          <LineSkeleton height={24} width="70%" />
+          <LineSkeleton height={19} width="55%" />
+        </Stack>
+      </Group>
+      <Divider my="xs" />
+      {SETTINGS_SECTIONS.map((section) => (
+        <Skeleton key={section.key} height={40} />
+      ))}
     </Stack>
-    <Stack gap="md">
-      <Skeleton height={32} width="40%" />
-      <Skeleton height={20} />
-      <Skeleton height={20} />
-      <Skeleton height={20} width="70%" />
-    </Stack>
+
+    <div className={classes.mobileMenu}>
+      <Stack gap="xs">
+        <Group gap="sm" p="xs" wrap="nowrap">
+          <Skeleton height={38} circle />
+          <Stack gap={0} style={{ flex: 1 }}>
+            <LineSkeleton height={24} width="50%" />
+            <LineSkeleton height={19} width="35%" />
+          </Stack>
+        </Group>
+        <Group gap="xs" wrap="nowrap">
+          {SETTINGS_SECTIONS.map((section) => (
+            <Skeleton key={section.key} height={33} width={110} radius="md" />
+          ))}
+        </Group>
+      </Stack>
+    </div>
+
+    <div className={classes.content}>
+      {/* SettingsSectionHeader: h2 title + dimmed intro */}
+      <Stack gap={4} mb="lg">
+        <LineSkeleton height={35} width={180} />
+        <LineSkeleton height={25} width="75%" />
+        <LineSkeleton height={20} width="45%" hiddenFrom="md" />
+      </Stack>
+      <Stack gap="lg">
+        {/* Account card: avatar lg + alias, then the Steam ID / Profile ID table */}
+        <Card withBorder padding="lg">
+          <Group gap="md" wrap="nowrap">
+            <Skeleton height={56} circle />
+            <Stack gap={2} style={{ flex: 1 }}>
+              <LineSkeleton height={28} width="40%" />
+              <LineSkeleton height={22} width="30%" />
+            </Stack>
+          </Group>
+          <Stack gap={0} mt="md">
+            <LineSkeleton height={30} width="60%" />
+            <LineSkeleton height={30} width="50%" />
+          </Stack>
+        </Card>
+        {/* Log out card: title, description, button */}
+        <Card withBorder padding="lg">
+          <Stack gap="sm">
+            <LineSkeleton height={25} width={90} />
+            <Stack gap={0}>
+              <LineSkeleton height={20} width="65%" />
+              <LineSkeleton height={20} width="40%" hiddenFrom="md" />
+            </Stack>
+            <Skeleton height={36} width={110} radius="sm" />
+          </Stack>
+        </Card>
+      </Stack>
+    </div>
   </div>
 );
 

@@ -21,9 +21,11 @@ test.describe("Dynamic Routes - Explorer faction pages", () => {
       await checkPageLoaded(page);
 
       // The faction page lists unit links into the unit detail pages. They live inside
-      // collapsible sections, so assert they exist rather than that they are on screen.
+      // collapsible sections, so assert they exist rather than that they are on screen. They are
+      // rendered on the client only (not in the server HTML), so wait for them instead of
+      // counting right away.
       const unitLinks = page.locator(`a[href^="/explorer/races/${race}/units/"]`);
-      expect(await unitLinks.count()).toBeGreaterThan(0);
+      await expect(unitLinks.first()).toBeAttached();
       await checkFooterPresent(page);
     });
   }

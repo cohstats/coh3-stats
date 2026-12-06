@@ -42,7 +42,9 @@
       "playerExport": "Экспорт API игрока"
     },
     "about": "О нас",
-    "supportUs": "Поддержите нас"
+    "supportUs": "Поддержите нас",
+    "signIn": "Войти",
+    "accountSettings": "Настройки аккаунта"
   },
   "header": {
     "playerInGames": "Игроков в игре",

@@ -32,7 +32,7 @@ const OPENID_QUERY = {
   "openid.sig": "sig",
 };
 
-const PLAYER_CARD = "/players/12345";
+const ACCOUNT_SETTINGS = "/settings/account";
 
 const storePath = (value: string) =>
   window.sessionStorage.setItem(RETURN_PATH_STORAGE_KEY, value);
@@ -71,17 +71,17 @@ describe("/login return path", () => {
   });
 
   test.each(["//evil.com", "https://evil.com/settings", "/\\evil.com", "\\\\evil.com", ""])(
-    "the stored value %p is ignored, the login ends on the player card",
+    "the stored value %p is ignored, the login ends on the account settings",
     async (value) => {
       storePath(value);
 
-      expect(await completeSteamLogin()).toBe(PLAYER_CARD);
+      expect(await completeSteamLogin()).toBe(ACCOUNT_SETTINGS);
       expect(window.sessionStorage.getItem(RETURN_PATH_STORAGE_KEY)).toBeNull();
     },
   );
 
-  test("without a stored path the login ends on the player card", async () => {
-    expect(await completeSteamLogin()).toBe(PLAYER_CARD);
+  test("without a stored path the login ends on the account settings", async () => {
+    expect(await completeSteamLogin()).toBe(ACCOUNT_SETTINGS);
   });
 
   test("an already logged-in User is sent to the stored path", async () => {
@@ -108,11 +108,11 @@ describe("/login return path", () => {
     expect(mockRouter.replace).toHaveBeenCalledTimes(1);
   });
 
-  test("an already logged-in User without a stored path goes to the player card", async () => {
+  test("an already logged-in User without a stored path goes to the account settings", async () => {
     setSession(makeValidAccessToken());
 
     renderWithProviders(<LoginPage />);
 
-    await waitFor(() => expect(mockRouter.replace).toHaveBeenCalledWith(PLAYER_CARD));
+    await waitFor(() => expect(mockRouter.replace).toHaveBeenCalledWith(ACCOUNT_SETTINGS));
   });
 });

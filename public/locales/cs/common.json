@@ -42,7 +42,9 @@
       "playerExport": "API pro export hráčů"
     },
     "about": "O nás",
-    "supportUs": "Podpořte nás"
+    "supportUs": "Podpořte nás",
+    "signIn": "Přihlásit se",
+    "accountSettings": "Nastavení účtu"
   },
   "header": {
     "playerInGames": "Hráči ve hře",

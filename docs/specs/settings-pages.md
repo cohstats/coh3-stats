@@ -68,7 +68,7 @@ are lost. Logging out from the Account section does not trigger the guard (it go
   travel in the OpenID `return_to` (the backend only checks its origin; `/login` reads the Steam
   params from it).
 - `/login` reads and removes it after a successful login and in its "already logged in" branch.
-  Valid → go there; otherwise → the player card (unchanged behaviour).
+  Valid → go there; otherwise → `/settings/account`.
 - Valid: starts with exactly one `/`, not `//`, no `\`, no scheme, no control characters.
 
 ### Backend contract
@@ -109,7 +109,7 @@ interface PlayerSettingsUpdate {
 - Explicit Save per section, disabled while the form equals the loaded settings (and, for Social
   links, while a field is invalid). The PATCH body contains only changed fields.
 - Success shows a Mantine notification; a note says changes reach the public player card within
-  5 minutes.
+  15 minutes.
 - Unsaved changes: `window.confirm` on in-app link clicks, the browser dialog on tab close.
 
 ### Privacy
@@ -164,7 +164,7 @@ never the active tab.
 
 ## Out of scope
 
-Header avatar / user menu; showing Social Links and honouring Privacy Settings on the player card
+A user menu behind the header avatar (it links straight to `/settings/account`); showing Social Links and honouring Privacy Settings on the player card
 (player card follow-up); log out of all Sessions, Session list, account deletion; cache purging
 after a save; translations other than English; syncing login state between tabs; backend changes.
 Browser back/forward with unsaved changes is not asked about.
@@ -173,8 +173,10 @@ Browser back/forward with unsaved changes is not asked about.
 
 - Privacy Settings hide data for every viewer including the owner, so public player data stays
   cacheable.
-- The "within 5 minutes" text depends on the backend lowering the player stats cache from "until
-  7 AM UTC" to 5 minutes. Ship together or adjust the text.
+- The "within 15 minutes" text depends on the backend lowering the player stats cache from "until
+  7 AM UTC" to at most 13 minutes 30 seconds (13 minutes leaves a margin): the player page adds its
+  own shared cache on top (`s-maxage=30, stale-while-revalidate=60`, up to ~90 seconds). Ship
+  together and check the backend limit before deploying, or adjust the text.
 - The cache proxy must forward `Authorization`, answer CORS preflights and honour `no-store` for
   the settings endpoints (same open item as the Steam login).
 - Optional backend improvement: include the alias in the settings response, so the menu header
