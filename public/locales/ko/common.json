@@ -42,7 +42,9 @@
       "playerExport": "플레이어 내보내기 API"
     },
     "about": "소개",
-    "supportUs": "후원하기"
+    "supportUs": "후원하기",
+    "signIn": "로그인",
+    "accountSettings": "계정 설정"
   },
   "header": {
     "playerInGames": "게임 중인 플레이어",

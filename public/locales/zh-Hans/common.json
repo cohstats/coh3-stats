@@ -42,7 +42,9 @@
       "playerExport": "玩家导出 API"
     },
     "about": "关于我们",
-    "supportUs": "支持我们"
+    "supportUs": "支持我们",
+    "signIn": "登录",
+    "accountSettings": "账户设置"
   },
   "header": {
     "playerInGames": "游戏中玩家",
