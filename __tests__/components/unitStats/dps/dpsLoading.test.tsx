@@ -310,11 +310,14 @@ it.each([0, 1])(
   async (slot) => {
     await renderTool(<DpsPageComponent {...dataset()} />);
     const patches = patchInputs();
+    expect(patches[slot]).not.toHaveAccessibleDescription();
     await choose(getByTestId(`dps-unit-search-${slot + 1}`), `attacker ${config.latestPatch}`);
 
     fetchData.mockResolvedValueOnce(dataset(olderPatch));
     await choose(patches[slot], olderPatch);
     expect(patches[slot]).toHaveValue(olderPatch);
+    expect(patches[slot]).toHaveAccessibleDescription("Older patch data may be incomplete.");
+    expect(patches[1 - slot]).not.toHaveAccessibleDescription();
     expect(getByTestId(`loaded-unit-${slot}`)).toHaveTextContent(
       `${olderPatch}:attacker ${olderPatch}`,
     );

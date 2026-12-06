@@ -1,6 +1,7 @@
 import { Alert, Button, Select, Stack, Tooltip } from "@mantine/core";
 import { useTranslation } from "next-i18next/pages";
 import { useState } from "react";
+import config from "../../../../config";
 
 interface PatchSelectorProps {
   patchList: string[];
@@ -26,6 +27,8 @@ export const PatchSelector = ({
   const [failure, setFailure] = useState<"failed" | "unitUnavailable">();
   const [loading, setLoading] = useState(false);
   const selected = inheritedPatch ? INHERIT_PATCH : patchVersion;
+  const isHistoricalPatch = patchVersion !== config.latestPatch;
+  const inputWidth = label ? 220 : 90;
 
   const selectPatch = async (patch: string) => {
     setFailure(undefined);
@@ -50,8 +53,12 @@ export const PatchSelector = ({
     <Stack gap="xs" align="flex-end">
       <Tooltip label={t("dpsCompareUi.patch.label")}>
         <Select
-          w={label ? 220 : 90}
+          w={isHistoricalPatch && !label ? 115 : inputWidth}
+          styles={{ wrapper: { maxWidth: inputWidth, marginInlineStart: "auto" } }}
           aria-label={t("dpsCompareUi.patch.label")}
+          description={isHistoricalPatch ? t("dpsCompareUi.patch.incompleteData") : undefined}
+          descriptionProps={{ ta: "right" }}
+          inputWrapperOrder={["label", "input", "description", "error"]}
           label={label}
           placeholder="Patch"
           onChange={(value) => {

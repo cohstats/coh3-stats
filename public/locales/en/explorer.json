@@ -337,6 +337,7 @@
     "patch": {
       "label": "Patch version",
       "inherit": "Use comparison patch",
+      "incompleteData": "Older patch data may be incomplete.",
       "unitUnavailable": "This unit is unavailable in {{requested}}. Showing {{loaded}}.",
       "failed": "Couldn’t load {{requested}}. Showing {{loaded}}.",
       "retry": "Retry"
