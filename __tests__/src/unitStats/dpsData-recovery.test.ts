@@ -110,6 +110,7 @@ it("retries English numeric metadata instead of caching an incomplete DPS respon
   fetchJson.mockImplementation(async (url) => {
     if (url === config.getPatchDataLocaleUrl("en", patch) && !available)
       throw new Error("Temporary English metadata failure");
+    if (url === config.getPatchDataUrl("veterancy.json", patch)) return {};
     return loadNormally(url);
   });
   await expect(getDpsData(patch)).rejects.toThrow("Temporary English metadata failure");
@@ -124,8 +125,10 @@ it("retries English numeric metadata instead of caching an incomplete DPS respon
 it("also retries a temporary failure of the optional latest-patch veterancy file", async () => {
   let available = false;
   fetchJson.mockImplementation(async (url) => {
-    if (url.endsWith("/veterancy.json") && !available)
-      throw new Error("Temporary veterancy failure");
+    if (url.endsWith("/veterancy.json")) {
+      if (!available) throw new Error("Temporary veterancy failure");
+      return {};
+    }
     return loadNormally(url);
   });
   await expect(getDpsData()).rejects.toThrow("Temporary veterancy failure");
@@ -150,9 +153,10 @@ it("uses the same patch's legacy English file and retries it if the download was
   await expect(getDpsData(patch)).rejects.toThrow("Interrupted legacy download");
   available = true;
   const recovered = await getDpsData(patch);
-  expect(recovered.sbpsData[0].veterancyInfo.one.modifiers).toEqual([
-    { id: "WEAPON_MAIN_GUN_ACCURACY_MODIFIER", value: 1.15 },
-  ]);
+  expect(recovered.sbpsData[0].veterancyInfo.one).toMatchObject({
+    screenName: english.accuracy,
+    modifiers: [],
+  });
   expect(fetchJson.mock.calls.filter(([url]) => url === legacy)).toHaveLength(2);
 });
 

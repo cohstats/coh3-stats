@@ -3,6 +3,7 @@ import { fetchJsonWithLogging } from "../../../src/unitStats/fetch-mappings-with
 import { setLocstring } from "../../../src/unitStats/locstring";
 import { getSbpsStats } from "../../../src/unitStats/mappingSbps";
 import { extractSpecialVeterancyModifiers } from "../../../src/unitStats/specialVeterancy";
+import { getMaxDpsVeterancyLevel } from "../../../src/unitStats/dpsVeterancy";
 
 jest.mock("../../../src/unitStats/fetch-mappings-withLogs", () => ({
   fetchJsonWithLogging: jest.fn(),
@@ -224,4 +225,23 @@ it("does not cache incomplete squads after an English metadata failure", async (
     recovered.find(({ id }) => id === "archived_fixture")!.veterancyInfo.one.modifiers,
   ).toEqual([{ id: "RECEIVED_ACCURACY_MODIFIER", value: 0.9 }]);
   expect(await getSbpsStats(patch)).toBe(recovered);
+});
+
+it("keeps historical vet descriptions without enabling DPS vet when veterancy.json is missing", async () => {
+  const patch = "2.5.6";
+  const fetchJson = jest.mocked(fetchJsonWithLogging);
+  fetchJson.mockImplementation(async (url) => {
+    if (url === config.getPatchDataUrl("sbps.json", patch)) return root;
+    if (url === config.getPatchDataLocaleUrl("en", patch)) return english;
+    if (url === config.getPatchDataUrl("veterancy.json", patch)) {
+      throw new Error("Missing file", { cause: { response: { status: 404 } } });
+    }
+    throw new Error(`Unexpected request: ${url}`);
+  });
+  setLocstring(english, "en");
+
+  const squads = await getSbpsStats(patch, "en", { requireCompleteMetadata: true });
+  const sbps = squads.find(({ id }) => id === "vehicle_fixture")!;
+  expect(sbps.veterancyInfo.one).toMatchObject({ screenName: english.vehicle, modifiers: [] });
+  expect(getMaxDpsVeterancyLevel({ sbps })).toBe(0);
 });

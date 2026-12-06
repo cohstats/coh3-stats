@@ -17,7 +17,7 @@ import {
 } from "../unitStats";
 import { getSbpsWeapons, getUpgradeWeaponLoadouts } from "../unitStats/dpsCommon";
 import { getMappings } from "../unitStats/mappings";
-import { getDpsData } from "../unitStats/dpsData.server";
+import { getDpsMappings } from "../unitStats/dpsData.server";
 import { getFormationData } from "../unitStats/mappingFormations";
 import {
   getSquadFormationPreview,
@@ -382,7 +382,7 @@ export const getUnitDetailProps = async (
   unitId: string,
   patch = config.latestPatch,
 ) => {
-  const historical = patch === config.latestPatch ? undefined : await getDpsData(patch);
+  const historical = patch === config.latestPatch ? undefined : await getDpsMappings(patch);
   const { abilitiesData, ebpsData, sbpsData, upgradesData, weaponData } =
     historical ?? (await getMappings(locale));
 
@@ -391,11 +391,7 @@ export const getUnitDetailProps = async (
   let formationPreview: SquadFormationPreview | null = null;
   if (squad?.formation) {
     try {
-      formationPreview = getSquadFormationPreview(
-        squad,
-        ebpsData,
-        historical?.formationData ?? (await getFormationData()),
-      );
+      formationPreview = getSquadFormationPreview(squad, ebpsData, await getFormationData(patch));
     } catch (error) {
       // The formation card is optional, don't fail the whole unit page because of it.
       console.warn(`Formation data unavailable for unit ${unitId}`, error);

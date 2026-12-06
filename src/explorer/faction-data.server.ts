@@ -18,11 +18,14 @@ import {
   omitSquadFormation,
 } from "../unitStats";
 import { getMappings } from "../unitStats/mappings";
-import { getDpsData } from "../unitStats/dpsData.server";
+import { getDpsMappings } from "../unitStats/dpsData.server";
+import { getSbpsStats } from "../unitStats/mappingSbps";
+import { fetchEnglishMetadataLocstring, setLocstring } from "../unitStats/locstring";
 import { getBattlegroupStats } from "../unitStats/mappingBattlegroups";
 import { isMissingMappingFile } from "../unitStats/mappingFileErrors";
 import { getUnitStatsCOH3Descriptions } from "../unitStats/descriptions";
 import { historicalDisplayLocale } from "./explorerPatch";
+import { getLocstringForPatch, resolvePatchLocstringLocale } from "./patch-locstring";
 
 // New interface for pre-calculated building data
 export interface PreCalculatedBuilding {
@@ -170,7 +173,7 @@ export const getFactionDetailProps = async (
   patch = config.latestPatch,
 ) => {
   const current = patch === config.latestPatch ? await getMappings(locale) : undefined;
-  const mappings = current ?? (await getDpsData(patch));
+  const mappings = current ?? (await getDpsMappings(patch));
   const { ebpsData, upgradesData, abilitiesData } = mappings;
   const battlegroupData = current
     ? current.battlegroupData
@@ -219,8 +222,22 @@ export const getFactionUnitsProps = async (
   raceToFetch: raceType,
   patch = config.latestPatch,
 ) => {
-  const { sbpsData } =
-    patch === config.latestPatch ? await getMappings(locale) : await getDpsData(patch);
+  let sbpsData: SbpsType[];
+  if (patch === config.latestPatch) {
+    ({ sbpsData } = await getMappings(locale));
+  } else {
+    const dataLocale = resolvePatchLocstringLocale(locale);
+    const displayLocale = historicalDisplayLocale(patch, dataLocale);
+    const strings =
+      dataLocale === "en"
+        ? await fetchEnglishMetadataLocstring(patch)
+        : await getLocstringForPatch(patch, dataLocale).catch((error) => {
+            if (isMissingMappingFile(error)) return fetchEnglishMetadataLocstring(patch);
+            throw error;
+          });
+    setLocstring(strings, displayLocale);
+    sbpsData = await getSbpsStats(patch, displayLocale);
+  }
 
   const factionMap: Partial<Record<raceType, string>> = {
     dak: "afrika_korps",

@@ -42,43 +42,48 @@ export const buildDpsUnitOptions = (data: Omit<DpsData, "unitOptions">): DpsUnit
     };
   });
 
+type DpsMappings = Omit<DpsData, "formationData" | "unitOptions">;
+const mappingRequests = new Map<string, Promise<DpsMappings>>();
 const requests = new Map<string, Promise<DpsData>>();
 // An uncached old patch can be large. Avoid mapping several such patches concurrently.
 let pending: Promise<unknown> = Promise.resolve();
 
-export const getDpsData = (patch = "latest"): Promise<DpsData> => {
+export const getDpsMappings = (patch = "latest"): Promise<DpsMappings> => {
   const key = normalizeDpsPatch(patch);
-  let request = requests.get(key);
+  let request = mappingRequests.get(key);
   if (!request) {
     request = pending.then(async () => {
       const current = key === config.latestPatch;
       const locale = current ? "en" : historicalDisplayLocale(key);
       if (current) await fetchLocstring(locale);
       else setLocstring(await fetchEnglishMetadataLocstring(key), locale);
-      const [weaponData, ebpsData, sbpsData, upgradesData, abilitiesData, formationData] =
-        await Promise.all([
-          getWeaponStats(key, locale),
-          getEbpsStats(key, locale),
-          getSbpsStats(key, locale, { requireCompleteMetadata: true }),
-          getDpsUpgrades(key, locale),
-          getAbilitiesStats(key, locale).catch((error) => {
-            if (!current && isMissingMappingFile(error)) return [];
-            throw error;
-          }),
-          getFormationData(key),
-        ]);
-      const data = {
-        patch: key,
-        weaponData,
-        ebpsData,
-        sbpsData,
-        upgradesData,
-        abilitiesData,
-        formationData,
-      };
-      return { ...data, unitOptions: buildDpsUnitOptions(data) };
+      const [weaponData, ebpsData, sbpsData, upgradesData, abilitiesData] = await Promise.all([
+        getWeaponStats(key, locale),
+        getEbpsStats(key, locale),
+        getSbpsStats(key, locale, { requireCompleteMetadata: true }),
+        getDpsUpgrades(key, locale),
+        getAbilitiesStats(key, locale).catch((error) => {
+          if (!current && isMissingMappingFile(error)) return [];
+          throw error;
+        }),
+      ]);
+      return { patch: key, weaponData, ebpsData, sbpsData, upgradesData, abilitiesData };
     });
     pending = request.catch(() => undefined);
+    mappingRequests.set(key, request);
+    request.catch(() => mappingRequests.delete(key));
+  }
+  return request;
+};
+
+export const getDpsData = (patch = "latest"): Promise<DpsData> => {
+  const key = normalizeDpsPatch(patch);
+  let request = requests.get(key);
+  if (!request) {
+    request = getDpsMappings(key).then(async (mappings) => {
+      const data = { ...mappings, formationData: await getFormationData(key) };
+      return { ...data, unitOptions: buildDpsUnitOptions(data) };
+    });
     requests.set(key, request);
     request.catch(() => requests.delete(key));
   }

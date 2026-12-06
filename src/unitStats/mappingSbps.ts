@@ -265,23 +265,23 @@ const mapVeterancyRank = (
     "";
   const squadEntityActionTree =
     rank?.state_tree_references?.squad_entity_action_tree?.ActionTree_OpeningBranch ?? "";
-  const englishDescription = englishMetadata
-    ? resolveTextFormatterLocstring(rank?.brief_text_formatter, "en", englishMetadata) ||
-      resolveLocstring(rank?.brief_text, "en", englishMetadata) ||
-      ""
-    : "";
+  // Description-derived effects supplement the patch's structured veterancy data.
+  const supplementalModifiers =
+    veterancyRoot && englishMetadata
+      ? extractSpecialVeterancyModifiers(
+          squadEntityActionTree,
+          resolveTextFormatterLocstring(rank?.brief_text_formatter, "en", englishMetadata) ||
+            resolveLocstring(rank?.brief_text, "en", englishMetadata) ||
+            "",
+        )
+      : [];
 
   return {
     exp: rank?.veterancy_value || 0,
     screenName,
     requirementIds: getVeterancyRequirementIds(rank?.requirements),
     squadEntityActionTree,
-    modifiers: [
-      ...getVeterancyRankModifiers(rank, veterancyRoot),
-      ...(englishMetadata
-        ? extractSpecialVeterancyModifiers(squadEntityActionTree, englishDescription)
-        : []),
-    ],
+    modifiers: [...getVeterancyRankModifiers(rank, veterancyRoot), ...supplementalModifiers],
   };
 };
 

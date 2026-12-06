@@ -5,4 +5,5 @@ export const getExplorerPatchRoute = (path: string, patch: string) =>
     ? path
     : path.replace(/^\/explorer\//, `/explorer/patch/${patch}/`);
 
-export const historicalDisplayLocale = (patch: string) => `historical-en-${patch}`;
+export const historicalDisplayLocale = (patch: string, locale = "en") =>
+  `historical-${locale}-${patch}`;

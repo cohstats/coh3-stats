@@ -13,6 +13,7 @@ import { EMPTY_DPS_DATA, fetchDpsData } from "../../../../src/unitStats/dpsData"
 import type { DpsData } from "../../../../src/unitStats/dpsData";
 import type { SbpsType } from "../../../../src/unitStats/mappingSbps";
 import type { CustomizableUnit } from "../../../../src/unitStats/dpsCommon";
+import { getDPSCalculatorRoute } from "../../../../src/routes";
 import {
   snapshotDpsUnit,
   encodeSharedDpsSetup,
@@ -99,6 +100,12 @@ jest.mock("../../../../components/unitStats/dps/components/UnitCustomizationPane
 }));
 jest.mock("../../../../components/unitStats/dps/dpsUnitCustomizing", () => ({
   DpsUnitCustomizing: ({ patchSelector }: { patchSelector?: React.ReactNode }) => patchSelector,
+}));
+jest.mock("../../../../components/unitStats/dps/components/CompareSettingsPanel", () => ({
+  ...jest.requireActual("../../../../components/unitStats/dps/components/CompareSettingsPanel"),
+  CompareSettingsPanel: ({ onResetUnits }: { onResetUnits: () => void }) => (
+    <button onClick={onResetUnits}>Reset All Units</button>
+  ),
 }));
 
 const fetchData = jest.mocked(fetchDpsData);
@@ -468,6 +475,45 @@ it("keeps explicit unit patches when the comparison patch changes and saves them
   expect(getByTestId("dps-attacker-0")).toHaveTextContent(`attacker ${olderPatch}`);
   expect(getByTestId("dps-attacker-1")).toHaveTextContent(`attacker ${failedPatch}`);
   expect(getByTestId("loaded-unit-0")).toHaveTextContent(`${olderPatch}:panzergrenadier_ak`);
+});
+
+it("ignores an in-flight defender patch after resetting to a defender with the same ID", async () => {
+  await renderTool(<DpsComparePageComponent {...dataset()} />);
+  const pending = deferred<DpsData>();
+  fetchData.mockReturnValueOnce(pending.promise);
+  await choose(patchInputs().at(-1)!, olderPatch);
+  expect(fetchData).toHaveBeenLastCalledWith(olderPatch);
+  await click(
+    Array.from(container.querySelectorAll("button")).find(
+      (button) => button.textContent === "Reset All Units",
+    )!,
+  );
+  await act(async () => pending.resolve(dataset(olderPatch)));
+  expect(getByTestId("loaded-unit-0")).toHaveTextContent(
+    `${config.latestPatch}:panzergrenadier_ak ${config.latestPatch}`,
+  );
+  expect(patchInputs().at(-1)).toHaveValue("Use comparison patch");
+});
+
+it("retries a historical Explorer link before selecting its unit", async () => {
+  const href = getDPSCalculatorRoute("attacker", undefined, olderPatch);
+  mockRouter.asPath = href;
+  mockRouter.query = Object.fromEntries(new URLSearchParams(href.split("?")[1]));
+  mockRouter.isReady = true;
+  fetchData
+    .mockRejectedValueOnce(new Error("Offline"))
+    .mockResolvedValueOnce(dataset(olderPatch));
+  await renderTool(<DpsPageComponent {...dataset()} />);
+  expect(fetchData).toHaveBeenLastCalledWith(olderPatch);
+  expect(alert()).toBeVisible();
+  const shareWrites = mockRouter.replace.mock.calls.length;
+  await click(retryButton()!);
+  await settleSharedSetup();
+  expect(patchInputs()[0]).toHaveValue(olderPatch);
+  expect(patchInputs()[1]).toHaveValue(config.latestPatch);
+  expect(getByTestId("loaded-unit-0")).toHaveTextContent(`${olderPatch}:attacker ${olderPatch}`);
+  await flushShare(shareWrites);
+  expect(mockRouter.replace.mock.calls.at(-1)![0].query).toEqual({});
 });
 
 it("restores shared Final Stand units and exposes their selection without rewriting the URL", async () => {

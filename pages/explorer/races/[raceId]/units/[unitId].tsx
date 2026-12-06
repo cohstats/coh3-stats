@@ -538,9 +538,6 @@ const UnitDetail: NextPage<UnitDetailProps> = ({
         image={unitIcon}
       />
       <Container fluid pl={0} pr={0} pt={"md"} data-testid="unit-detail-container">
-        <Group justify="flex-end" mb="sm">
-          <ExplorerPatchSelector path={path} patch={patch} />
-        </Group>
         <Grid columns={3} grow>
           <Grid.Col span={3}>
             <Group align="stretch" gap="xl">
@@ -592,23 +589,30 @@ const UnitDetail: NextPage<UnitDetailProps> = ({
             />
           }
           rightSection={
-            // The DPS tool lists only units with weapons, and hides Final Stand units by default.
-            squadWeapons.length > 0 && !isFinalStand ? (
-              <Button
-                component="a"
-                href={getDPSCalculatorRoute(resolvedSquad.id)}
-                target="_blank"
-                rel="noopener"
-                variant="default"
-                size="compact-md"
-                radius="md"
-                rightSection={<IconExternalLink size={16} />}
-                visibleFrom="sm"
-                data-testid="unit-open-dps"
-              >
-                {t("unitPage.openInDpsTool")}
-              </Button>
-            ) : undefined
+            <Group gap="xs" wrap="nowrap">
+              <ExplorerPatchSelector path={path} patch={patch} />
+              {/* The DPS tool lists armed units and hides Final Stand units by default. */}
+              {squadWeapons.length > 0 && !isFinalStand && (
+                <Button
+                  component="a"
+                  href={getDPSCalculatorRoute(
+                    resolvedSquad.id,
+                    undefined,
+                    patch === config.latestPatch ? undefined : patch,
+                  )}
+                  target="_blank"
+                  rel="noopener"
+                  variant="default"
+                  size="compact-md"
+                  radius="md"
+                  rightSection={<IconExternalLink size={16} />}
+                  visibleFrom="sm"
+                  data-testid="unit-open-dps"
+                >
+                  {t("unitPage.openInDpsTool")}
+                </Button>
+              )}
+            </Group>
           }
         />
         {/* The side column is 30% wide on desktop, on phones it goes above the stats. */}

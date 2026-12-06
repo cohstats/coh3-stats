@@ -31,9 +31,10 @@ export const useSharedDpsUrl = (ready: boolean, setup: SharedDpsSetup) => {
       void (async () => {
         let settledHash: string | undefined;
         const query = { ...router.query };
-        // Legacy unit-only links still load, but the full setup already holds these IDs.
+        // The encoded setup already holds the initial unit IDs and patch.
         delete query.unit1;
         delete query.unit2;
+        delete query.patch1;
         try {
           const completed = await router.replace(
             { pathname: router.pathname, query, hash: targetHash },

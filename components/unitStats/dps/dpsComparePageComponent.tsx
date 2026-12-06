@@ -180,6 +180,7 @@ export const DpsComparePageComponent: React.FC<DpsData> = (props) => {
   );
   const patchVersion = catalog.data.patch;
   const patchRequest = useRef(0);
+  const unitPatchRequests = useRef(new Map<number, symbol>());
   const { ebpsData: cachedEbps } = catalog.data;
   const targetCatalog = patchOverrides[0] ?? catalog;
   const targetPatch = targetCatalog.data.patch;
@@ -327,38 +328,50 @@ export const DpsComparePageComponent: React.FC<DpsData> = (props) => {
   };
 
   const changeUnitPatch = async (slot: number, unitId: string, value: string) => {
-    const followsComparison = value === INHERIT_PATCH;
-    const selectedCatalog = latestSelections.current.catalog;
-    const override = followsComparison
-      ? undefined
-      : value === selectedCatalog.data.patch
-        ? selectedCatalog
-        : createDpsUnitCatalog(value === props.patch ? props : await fetchDpsData(value));
-    const current = latestSelections.current;
-    const index = current.attackerPreviewIds.indexOf(slot);
-    const previous = slot === 0 ? current.targetUnit : current.attackingUnits[index];
-    if (!previous || previous.id !== unitId) return;
+    const request = Symbol();
+    unitPatchRequests.current.set(slot, request);
+    try {
+      const selectedCatalog = latestSelections.current.catalog;
+      const override =
+        value === INHERIT_PATCH
+          ? undefined
+          : value === selectedCatalog.data.patch
+            ? selectedCatalog
+            : createDpsUnitCatalog(value === props.patch ? props : await fetchDpsData(value));
+      if (unitPatchRequests.current.get(slot) !== request) return;
+      const current = latestSelections.current;
+      const index = current.attackerPreviewIds.indexOf(slot);
+      const previous = slot === 0 ? current.targetUnit : current.attackingUnits[index];
+      if (!previous || previous.id !== unitId) return;
 
-    const nextCatalog = override ?? current.catalog;
-    const previousCatalog = current.patchOverrides[slot] ?? current.catalog;
-    if (previousCatalog.data.patch !== nextCatalog.data.patch) {
-      const next = nextCatalog.createUnit(unitId);
-      if (!next || (slot === 0 && isInfantryTarget(next) !== (current.targetType === "infantry")))
-        return false as const;
-      // Rebuild weapons for the selected patch and keep the unit's combat settings.
-      next.cover = previous.cover;
-      next.is_moving = previous.is_moving;
-      next.custom_modifiers = previous.custom_modifiers;
-      next.heavyBarrelsEnabled = Boolean(next.heavyBarrels && previous.heavyBarrelsEnabled);
-      next.dakCoaxUpgradeEnabled = previous.dakCoaxUpgradeEnabled;
-      setUnitVeterancyLevel(
-        next,
-        Math.min(previous.veterancyLevel ?? 0, getMaxDpsVeterancyLevel(next)),
-      );
-      if (slot === 0) setTargetUnit(next);
-      else setAttackingUnits((units) => units.map((unit) => (unit === previous ? next : unit)));
+      const nextCatalog = override ?? current.catalog;
+      const previousCatalog = current.patchOverrides[slot] ?? current.catalog;
+      if (previousCatalog.data.patch !== nextCatalog.data.patch) {
+        const next = nextCatalog.createUnit(unitId);
+        if (
+          !next ||
+          (slot === 0 && isInfantryTarget(next) !== (current.targetType === "infantry"))
+        )
+          return false as const;
+        // Rebuild weapons for the selected patch and keep the unit's combat settings.
+        next.cover = previous.cover;
+        next.is_moving = previous.is_moving;
+        next.custom_modifiers = previous.custom_modifiers;
+        next.heavyBarrelsEnabled = Boolean(next.heavyBarrels && previous.heavyBarrelsEnabled);
+        next.dakCoaxUpgradeEnabled = previous.dakCoaxUpgradeEnabled;
+        setUnitVeterancyLevel(
+          next,
+          Math.min(previous.veterancyLevel ?? 0, getMaxDpsVeterancyLevel(next)),
+        );
+        if (slot === 0) setTargetUnit(next);
+        else setAttackingUnits((units) => units.map((unit) => (unit === previous ? next : unit)));
+      }
+      setPatchOverrides((previous) => ({ ...previous, [slot]: override }));
+    } catch (error) {
+      if (unitPatchRequests.current.get(slot) === request) throw error;
+    } finally {
+      if (unitPatchRequests.current.get(slot) === request) unitPatchRequests.current.delete(slot);
     }
-    setPatchOverrides((previous) => ({ ...previous, [slot]: override }));
   };
 
   const unitPatchSelector = (slot: number, unitId: string) => {
@@ -376,6 +389,7 @@ export const DpsComparePageComponent: React.FC<DpsData> = (props) => {
   };
 
   const restoreDefaultTarget = (type: CompareTargetType, from = targetCatalog) => {
+    unitPatchRequests.current.delete(0);
     const fallback = getDefaultTarget(from, type);
     // Clearing an already selected default must also restore the Select's search text.
     setTargetResetVersion((version) => version + 1);
@@ -415,6 +429,7 @@ export const DpsComparePageComponent: React.FC<DpsData> = (props) => {
       : undefined;
     // Search and selection use the same strict category filter.
     if (unitBp && isInfantryTarget(unitBp) === (targetType === "infantry")) {
+      unitPatchRequests.current.delete(0);
       AnalyticsDPSExplorerSquadSelection(selection);
       setTargetUnit(unitBp);
     }
@@ -439,6 +454,7 @@ export const DpsComparePageComponent: React.FC<DpsData> = (props) => {
   // Remove an attacker unit
   const handleRemoveAttacker = (index: number) => {
     const slot = attackerPreviewIds[index];
+    unitPatchRequests.current.delete(slot);
     const newAttackers = attackingUnits.filter((_, i) => i !== index);
     setAttackingUnits(newAttackers);
     setAttackerPreviewIds((previous) => previous.filter((_, i) => i !== index));
@@ -452,6 +468,7 @@ export const DpsComparePageComponent: React.FC<DpsData> = (props) => {
 
   // Reset all units
   const handleResetUnits = () => {
+    unitPatchRequests.current.clear();
     restoreDefaultTarget(targetType, catalog);
     setPatchOverrides({});
     setAttackingUnits([]);
