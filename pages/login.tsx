@@ -3,12 +3,13 @@ import Head from "next/head";
 import { useRouter } from "next/router";
 import { generateNextSeo } from "next-seo/pages";
 import { serverSideTranslations } from "next-i18next/pages/serverSideTranslations";
-import { Alert, Container, Loader, Stack, Text, Title } from "@mantine/core";
+import Link from "next/link";
+import { Alert, Anchor, Container, Loader, Stack, Text, Title } from "@mantine/core";
 import * as Sentry from "@sentry/nextjs";
 import { useAuth } from "../src/auth/useAuth";
 import { getAuthState, loginWithOpenId } from "../src/auth/auth-store";
 import { LOGIN_PAGE_PATH, pickOpenIdParams } from "../src/auth/steam-openid";
-import { getSettingsRoute } from "../src/routes";
+import { getPrivacyPolicyRoute, getSettingsRoute, getTermsOfUseRoute } from "../src/routes";
 import SteamSignInButton from "../components/steam-sign-in-button";
 import { consumeReturnPath } from "../src/auth/return-path";
 
@@ -21,6 +22,21 @@ type LoginError = { kind: "profile-not-found"; message: string } | { kind: "fail
 
 const PROFILE_NOT_FOUND_FALLBACK =
   "We could not find a Company of Heroes 3 profile for this Steam account. Play at least one match and try again.";
+
+/** Shown under every sign-in button on this page */
+const LegalNotice = () => (
+  <Text size="xs" c="dimmed" ta="center">
+    By signing in you agree to the{" "}
+    <Anchor component={Link} href={getTermsOfUseRoute()} inherit>
+      Terms of Use
+    </Anchor>{" "}
+    and acknowledge the{" "}
+    <Anchor component={Link} href={getPrivacyPolicyRoute()} inherit>
+      Privacy Policy
+    </Anchor>
+    .
+  </Text>
+);
 
 class LoginServerError extends Error {
   constructor(status: number, code?: string) {
@@ -127,6 +143,7 @@ const LoginPage = () => {
         <SteamSignInButton size="md" onClick={login}>
           Try again
         </SteamSignInButton>
+        <LegalNotice />
       </>
     );
   } else if (showLoader) {
@@ -138,6 +155,7 @@ const LoginPage = () => {
         <SteamSignInButton size="md" onClick={login}>
           Sign in through Steam
         </SteamSignInButton>
+        <LegalNotice />
       </>
     );
   }

@@ -1,6 +1,6 @@
 import React from "react";
 import "@testing-library/jest-dom";
-import { waitFor } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import { resetAuthStore, setSession, setUnauthenticated } from "../../src/auth/auth-store";
 import { RETURN_PATH_STORAGE_KEY } from "../../src/auth/return-path";
 import LoginPage from "../../pages/login";
@@ -114,5 +114,23 @@ describe("/login return path", () => {
     renderWithProviders(<LoginPage />);
 
     await waitFor(() => expect(mockRouter.replace).toHaveBeenCalledWith(ACCOUNT_SETTINGS));
+  });
+});
+
+describe("/login legal notice", () => {
+  test("the sign-in button comes with links to the Terms of Use and the Privacy Policy", async () => {
+    setUnauthenticated();
+
+    renderWithProviders(<LoginPage />);
+
+    expect(await screen.findByRole("button", { name: /Sign in through Steam/ })).toBeVisible();
+    expect(screen.getByRole("link", { name: "Terms of Use" })).toHaveAttribute(
+      "href",
+      "/legal/terms",
+    );
+    expect(screen.getByRole("link", { name: "Privacy Policy" })).toHaveAttribute(
+      "href",
+      "/legal/privacy",
+    );
   });
 });

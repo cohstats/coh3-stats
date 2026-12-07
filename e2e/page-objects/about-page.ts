@@ -127,6 +127,13 @@ export class AboutPage extends BasePage {
   }
 
   /**
+   * Get Terms of Use link
+   */
+  get termsOfUseLink(): Locator {
+    return this.page.locator('a[href*="/legal/terms"]');
+  }
+
+  /**
    * Check if external links are present and valid
    */
   async checkExternalLinksPresent(): Promise<void> {
