@@ -6,6 +6,7 @@
 
 import config from "../../config";
 import { fetchJsonWithLogging } from "./fetch-mappings-withLogs";
+import { isMissingMappingFile } from "./mappingFileErrors";
 
 export type LocstringTable = Record<string, string | null>;
 
@@ -106,10 +107,19 @@ const fetchEnglishMetadataLocstring = (patch = "latest"): Promise<LocstringTable
     request = fetchJsonWithLogging(
       config.getPatchDataLocaleUrl("en", key),
       `English metadata for patch ${key}`,
-    ).catch((error) => {
-      englishMetadataCache.delete(key);
-      throw error;
-    });
+    )
+      .catch((error) => {
+        // Early archives published their English table at the root of data/.
+        if (key === "latest" || !isMissingMappingFile(error)) throw error;
+        return fetchJsonWithLogging(
+          config.getPatchDataUrl("locstring.json", key),
+          `legacy English metadata for patch ${key}`,
+        );
+      })
+      .catch((error) => {
+        englishMetadataCache.delete(key);
+        throw error;
+      });
     englishMetadataCache.set(key, request);
   }
   return request;

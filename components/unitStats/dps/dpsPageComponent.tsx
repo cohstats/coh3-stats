@@ -213,6 +213,15 @@ export const DpsPageComponent = (props: IDPSProps) => {
   const [urlUnitsApplied, setUrlUnitsApplied] = useState(false);
   const [restoreError, setRestoreError] = useState(false);
   const [restoreAttempt, setRestoreAttempt] = useState(0);
+  const { unit1, unit2, patch1 } = router.query;
+  const historicalPatch =
+    typeof unit1 === "string" &&
+    typeof patch1 === "string" &&
+    patch1 !== props.patch &&
+    Object.hasOwn(config.patches, patch1)
+      ? patch1
+      : undefined;
+  const isRestoring = !urlUnitsApplied && (hasSharedDpsSetup(router.asPath) || !!historicalPatch);
   const selectedUnit1 = activeData[0]?.id;
   const selectedUnit2 = activeData[1]?.id;
 
@@ -249,8 +258,12 @@ export const DpsPageComponent = (props: IDPSProps) => {
         setUrlUnitsApplied(true);
         return;
       }
-      const { unit1, unit2 } = router.query;
-      if (typeof unit1 === "string") onSelectionChange(unit1, 0, true);
+      const firstCatalog = historicalPatch
+        ? createDpsUnitCatalog(await fetchDpsData(historicalPatch))
+        : catalog1;
+      if (!active) return;
+      if (historicalPatch) setCatalogs([firstCatalog, catalog2]);
+      if (typeof unit1 === "string") onSelectionChange(unit1, 0, true, firstCatalog);
       if (typeof unit2 === "string") onSelectionChange(unit2, 1, true);
       setUrlUnitsApplied(true);
     })().catch((error) => {
@@ -307,6 +320,7 @@ export const DpsPageComponent = (props: IDPSProps) => {
     selection: string | null,
     index: number,
     restoringFromUrl = false,
+    catalog = catalogs[index],
   ) => {
     if (!selection) {
       // @ts-ignore Because we can not pass an empty object, otherwise we would
@@ -322,7 +336,6 @@ export const DpsPageComponent = (props: IDPSProps) => {
     if (activeData[index]?.id == selection) return;
 
     // get blueprint
-    const catalog = catalogs[index];
     const options = restoringFromUrl
       ? filterDpsUnitOptions(catalog.unitOptions, [], true)
       : index === 0
@@ -360,8 +373,6 @@ export const DpsPageComponent = (props: IDPSProps) => {
         if (unit) activeData[slot] = unit;
         else delete activeData[slot];
       }
-    } catch (error) {
-      console.error("Failed to load DPS patch:", error);
     } finally {
       if (request === patchRequests.current[slot])
         setLoadingPatches((previous) =>
@@ -435,8 +446,7 @@ export const DpsPageComponent = (props: IDPSProps) => {
 
   if (restoreError)
     return <DpsDataError onRetry={() => setRestoreAttempt((attempt) => attempt + 1)} />;
-  if (!urlUnitsApplied && hasSharedDpsSetup(router.asPath))
-    return <Container role="status">Loading shared setup…</Container>;
+  if (isRestoring) return <Container role="status">Loading shared setup…</Container>;
 
   return (
     <>
@@ -489,11 +499,7 @@ export const DpsPageComponent = (props: IDPSProps) => {
                 patchList={patchList}
                 patchVersion={patchUnit1}
                 position={1}
-                disabled={
-                  props.isLoading ||
-                  loadingPatches[0] ||
-                  (!urlUnitsApplied && hasSharedDpsSetup(router.asPath))
-                }
+                disabled={props.isLoading || loadingPatches[0]}
                 selectedUnitId={selectedUnit1}
                 onFilterToggle={toggleFilter}
                 onPatchChange={onPatchUnitChange}
@@ -520,11 +526,7 @@ export const DpsPageComponent = (props: IDPSProps) => {
                 patchList={patchList}
                 patchVersion={patchUnit2}
                 position={2}
-                disabled={
-                  props.isLoading ||
-                  loadingPatches[1] ||
-                  (!urlUnitsApplied && hasSharedDpsSetup(router.asPath))
-                }
+                disabled={props.isLoading || loadingPatches[1]}
                 selectedUnitId={selectedUnit2}
                 onFilterToggle={toggleFilter}
                 onPatchChange={onPatchUnitChange}

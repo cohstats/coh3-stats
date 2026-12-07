@@ -106,12 +106,37 @@ export const applyCustomModifier = (
 };
 
 // The front-facing veterancy bonus is added to the customized armor value.
-const getFrontArmor = (target: CustomizableUnit | undefined, frontArmorAddition: number) => {
+export const getFrontArmor = (
+  target: CustomizableUnit | undefined,
+  frontArmorAddition: number,
+) => {
   const armor = applyCustomModifier(target?.armor ?? 1, target?.custom_modifiers?.armor, {
     min: 0,
   });
   return Math.max(0, armor + frontArmorAddition);
 };
+
+export const applyReceivedAccuracy = (
+  accuracy: number,
+  target: CustomizableUnit | undefined,
+  receivedAccuracyMultiplier: number,
+): number =>
+  applyCustomModifier(
+    accuracy * receivedAccuracyMultiplier,
+    target?.custom_modifiers?.receivedAccuracy,
+    { percentMode: "inverse", min: 0 },
+  );
+
+export const applyReceivedDamage = (
+  damage: number,
+  target: CustomizableUnit | undefined,
+  receivedDamageMultiplier: number,
+): number =>
+  applyCustomModifier(
+    damage * receivedDamageMultiplier * (target?.passiveReceivedDamageMultiplier ?? 1),
+    target?.custom_modifiers?.receivedDamage,
+    { percentMode: "inverse", min: 0 },
+  );
 
 /** Shared by the scatter solver and preview; positive accuracy reduces scatter. */
 export const getWeaponScatterMultiplier = (unit?: CustomizableUnit): number =>
@@ -663,14 +688,11 @@ const getSingleWeaponDPS = (
 
   // Apply received-damage mitigation after manual damage customization,
   // including absolute damage overrides.
-  finalDamage *=
-    cover.damage_multiplier *
-    targetVeterancy.receivedDamageMultiplier *
-    (target_unit?.passiveReceivedDamageMultiplier ?? 1);
-  finalDamage = applyCustomModifier(finalDamage, target_unit?.custom_modifiers?.receivedDamage, {
-    percentMode: "inverse",
-    min: 0,
-  });
+  finalDamage = applyReceivedDamage(
+    finalDamage * cover.damage_multiplier,
+    target_unit,
+    targetVeterancy.receivedDamageMultiplier,
+  );
 
   // Recalculate hit chance with modified values
   // If no penetration modifier was applied, recalculate with modified armor
@@ -690,10 +712,10 @@ const getSingleWeaponDPS = (
   // received-accuracy modifier, then cap hit chance.
   finalAccuracy = Math.min(
     Math.max(
-      applyCustomModifier(
-        finalAccuracy * targetVeterancy.receivedAccuracyMultiplier,
-        target_unit?.custom_modifiers?.receivedAccuracy,
-        { percentMode: "inverse", min: 0 },
+      applyReceivedAccuracy(
+        finalAccuracy,
+        target_unit,
+        targetVeterancy.receivedAccuracyMultiplier,
       ),
       0,
     ),
@@ -859,11 +881,7 @@ export const getSingleWeaponScatterShotInputs = (
   accuracy *= getIncrementalAccuracyMultiplier(bag, distance, range, scatter);
   // Match standard DPS: even an absolute attacker accuracy override must still
   // respect the defender's received-accuracy modifier.
-  accuracy *= targetVet.receivedAccuracyMultiplier;
-  accuracy = applyCustomModifier(accuracy, target_unit?.custom_modifiers?.receivedAccuracy, {
-    percentMode: "inverse",
-    min: 0,
-  });
+  accuracy = applyReceivedAccuracy(accuracy, target_unit, targetVet.receivedAccuracyMultiplier);
   // An artillery projectile scatters even when its nominal accuracy is high.
   if (bag.projectile_is_artillery || scatter.targetModelId === null) accuracy = 0;
   accuracy = Math.min(1, Math.max(0, accuracy));
@@ -877,17 +895,12 @@ export const getSingleWeaponScatterShotInputs = (
     attacking_unit?.custom_modifiers?.damage,
     typeMods,
   );
-  const calculateDamage = (coverDamage: number) => {
-    const damage =
-      weaponDamage *
-      coverDamage *
-      targetVet.receivedDamageMultiplier *
-      (target_unit?.passiveReceivedDamageMultiplier ?? 1);
-    return applyCustomModifier(damage, target_unit?.custom_modifiers?.receivedDamage, {
-      percentMode: "inverse",
-      min: 0,
-    });
-  };
+  const calculateDamage = (coverDamage: number) =>
+    applyReceivedDamage(
+      weaponDamage * coverDamage,
+      target_unit,
+      targetVet.receivedDamageMultiplier,
+    );
   const damage = calculateDamage(cover.damage_multiplier);
   const impactBasedCover = isLightOrHeavyCover(coverType) && usesProjectileImpactCover(bag);
 

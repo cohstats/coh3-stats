@@ -23,8 +23,7 @@ import {
   getLocalizedUrl,
 } from "../../../../../src/seo-utils";
 import { localizedNames } from "../../../../../src/coh3/coh3-data";
-import { getMappings } from "../../../../../src/unitStats/mappings";
-import { isFinalStandUnit, omitSquadFormation, SbpsType } from "../../../../../src/unitStats";
+import { isFinalStandUnit, SbpsType } from "../../../../../src/unitStats";
 import FactionIcon from "../../../../../components/faction-icon";
 import { UnitDescriptionCard } from "../../../../../components/unit-cards/unit-description-card";
 import LinkWithOutPrefetch from "../../../../../components/LinkWithOutPrefetch";
@@ -42,19 +41,28 @@ import { getUnitListLinks } from "../../../../../src/structured-data";
 import PageJsonLd from "../../../../../components/page-json-ld";
 import { useEffect, useState } from "react";
 import { AnalyticsExplorerFactionUnitsView } from "../../../../../src/firebase/analytics";
-import { getUnitStatsCOH3Descriptions } from "../../../../../src/unitStats/descriptions";
-import { serverSideTranslations } from "next-i18next/pages/serverSideTranslations";
 import nextI18NextConfig from "../../../../../next-i18next.config";
 import config from "../../../../../config";
 import { useTranslation } from "next-i18next/pages";
 
+import { ExplorerPatchSelector } from "../../../../../components/explorer-patch-selector";
+import { getExplorerPatchRoute } from "../../../../../src/explorer/explorerPatch";
+
+import { getFactionUnitsProps } from "../../../../../src/explorer/faction-data.server";
+
 interface UnitDetailProps {
+  patch: string;
   units: SbpsType[];
   raceToFetch: raceType;
   descriptions: Record<string, Record<string, string | null>>;
 }
 
-const ExplorerUnits: NextPage<UnitDetailProps> = ({ units, raceToFetch, descriptions }) => {
+const ExplorerUnits: NextPage<UnitDetailProps> = ({
+  units,
+  raceToFetch,
+  descriptions,
+  patch,
+}) => {
   const { locale = "en" } = useRouter();
   const { t } = useTranslation("explorer");
   const { t: tCommon } = useTranslation("common");
@@ -113,7 +121,7 @@ const ExplorerUnits: NextPage<UnitDetailProps> = ({ units, raceToFetch, descript
                       },
                     }}
                     component={LinkWithOutPrefetch}
-                    href={getExplorerUnitRoute(raceToFetch, id)}
+                    href={getExplorerPatchRoute(getExplorerUnitRoute(raceToFetch, id), patch)}
                   >
                     <Card
                       p={{ base: "xs", sm: "md" }}
@@ -181,7 +189,10 @@ const ExplorerUnits: NextPage<UnitDetailProps> = ({ units, raceToFetch, descript
         breadcrumbName={tCommon("mainMenu.explMenu.units")}
         trail={[
           { name: t("common:mainMenu.explorer"), path: getExplorerRoute() },
-          { name: localizedRace, path: getExplorerFactionRoute(raceToFetch) },
+          {
+            name: localizedRace,
+            path: getExplorerPatchRoute(getExplorerFactionRoute(raceToFetch), patch),
+          },
         ]}
         image={factionIcon}
         // What the page lists without a search, the Final Stand units have their own page.
@@ -206,7 +217,7 @@ const ExplorerUnits: NextPage<UnitDetailProps> = ({ units, raceToFetch, descript
           <FactionSwitch
             races={raceTypeArray}
             activeRace={raceToFetch}
-            getHref={getExplorerFactionUnitsRoute}
+            getHref={(race) => getExplorerPatchRoute(getExplorerFactionUnitsRoute(race), patch)}
           />
         </Flex>
 
@@ -221,9 +232,10 @@ const ExplorerUnits: NextPage<UnitDetailProps> = ({ units, raceToFetch, descript
           >
             <Title order={2}>{tCommon("finalStand.multiplayerUnits")}</Title>
             <Group gap="lg" wrap="wrap">
+              <ExplorerPatchSelector path={path} patch={patch} />
               <FinalStandUnitsSwitch
                 checked={false}
-                standardHref={getExplorerFactionUnitsRoute(raceToFetch)}
+                standardHref={getExplorerPatchRoute(path, patch)}
                 finalStandHref={getExplorerFsUnitsRoute(raceToFetch)}
               />
               <TextInput
@@ -252,37 +264,10 @@ const ExplorerUnits: NextPage<UnitDetailProps> = ({ units, raceToFetch, descript
   );
 };
 
-export const getStaticProps: GetStaticProps = async (context) => {
-  const locale = context.locale || "en";
-  const params = await context.params;
-
-  const { sbpsData } = await getMappings(locale);
-
-  const raceId = params?.raceId as string;
-
-  const raceToFetch = (raceId as raceType) || "american";
-
-  const factionMap: Partial<Record<raceType, string>> = {
-    dak: "afrika_korps",
-    british: "british_africa",
-  };
-
-  const faction = factionMap[raceToFetch] ?? raceToFetch;
-
-  const units = sbpsData
-    .filter((squad: SbpsType) => squad.faction.includes(faction))
-    .map(omitSquadFormation);
-
-  return {
-    props: {
-      raceToFetch,
-      units,
-      descriptions: getUnitStatsCOH3Descriptions(context.locale),
-      ...(await serverSideTranslations(locale, ["common", "explorer"])),
-    },
-    revalidate: false,
-  };
-};
+export const getStaticProps: GetStaticProps = async ({ locale = "en", params }) => ({
+  props: await getFactionUnitsProps(locale, (params?.raceId as raceType) || "american"),
+  revalidate: false,
+});
 
 export const getStaticPaths: GetStaticPaths<{ raceId: string }> = async () => {
   if (!config.FULL_BUILD) {

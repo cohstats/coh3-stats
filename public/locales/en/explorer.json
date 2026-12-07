@@ -329,7 +329,19 @@
       "common": { "units": "{{raceId}} units", "army": "{{raceId}} army" }
     }
   },
+  "historicalPatch": {
+    "unitUnavailable": "This unit is unavailable in patch {{patch}}.",
+    "failed": "Couldn’t load patch {{patch}}."
+  },
   "dpsCompareUi": {
+    "patch": {
+      "label": "Patch version",
+      "inherit": "Use comparison patch",
+      "incompleteData": "Older patch data may be incomplete.",
+      "unitUnavailable": "This unit is unavailable in {{requested}}. Showing {{loaded}}.",
+      "failed": "Couldn’t load {{requested}}. Showing {{loaded}}.",
+      "retry": "Retry"
+    },
     "rangerPassive": "Ranger passive: +20% accuracy · Fire on the move",
     "compare": {
       "title": "CoH3 DPS Calculator",

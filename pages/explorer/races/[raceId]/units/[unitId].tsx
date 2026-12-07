@@ -21,18 +21,11 @@ import {
 import {
   AbilitiesType,
   EbpsType,
-  getResolvedAbilities,
-  getResolvedConstruction,
-  getResolvedUpgrades,
   isFinalStandUnit,
   isFinalStandEnemyUnit,
-  getSquadTotalCost,
-  getSquadTotalUpkeepCost,
-  omitSquadFormation,
   ResourceValues,
   SbpsType,
   UpgradesType,
-  WeaponType,
 } from "../../../../../src/unitStats";
 import {
   UnitDescriptionCard,
@@ -67,21 +60,10 @@ import {
   getLocalizedUrl,
 } from "../../../../../src/seo-utils";
 import { getMappings } from "../../../../../src/unitStats/mappings";
-import { getFormationData } from "../../../../../src/unitStats/mappingFormations";
-import {
-  getSquadFormationPreview,
-  type SquadFormationPreview,
-} from "../../../../../src/unitStats/formationPreview";
-import {
-  getSbpsWeapons,
-  getUpgradeWeaponLoadouts,
-  UpgradeWeaponLoadout,
-  WeaponMember,
-} from "../../../../../src/unitStats/dpsCommon";
+import type { SquadFormationPreview } from "../../../../../src/unitStats/formationPreview";
+import type { UpgradeWeaponLoadout, WeaponMember } from "../../../../../src/unitStats/dpsCommon";
 import { useEffect } from "react";
 import { AnalyticsExplorerUnitDetailsView } from "../../../../../src/firebase/analytics";
-import { getUnitStatsCOH3Descriptions } from "../../../../../src/unitStats/descriptions";
-import { serverSideTranslations } from "next-i18next/pages/serverSideTranslations";
 import { useTranslation } from "next-i18next/pages";
 import config from "../../../../../config";
 import {
@@ -95,52 +77,46 @@ import {
 } from "../../../../../src/routes";
 import PageJsonLd from "../../../../../components/page-json-ld";
 import Link from "next/link";
+import { ExplorerPatchSelector } from "../../../../../components/explorer-patch-selector";
+import { getExplorerPatchRoute } from "../../../../../src/explorer/explorerPatch";
 import ImageWithFallback, { symbolPlaceholder } from "../../../../../components/placeholders";
 import IngameTipCard, { IngameTipCardTip } from "../../../../../components/ingame-tip-card";
-import { getIngameTips } from "../../../../../src/explorer/ingame-tips/ingame-tips";
-import { getWikiTipHref } from "../../../../../src/wiki/tips/wiki-tips";
+
 import {
-  filterIngameTipsForUnit,
-  isEngineerUnit,
-} from "../../../../../src/explorer/ingame-tips/ingame-tips-units";
-
-type AbilityWeaponLoadout = {
-  ability: AbilitiesType;
-  weapons: AbilityWeaponMember[];
-  numShots: number | null;
-};
-
-type AbilityWeaponMember = {
-  weapon_id: string;
-  weapon: WeaponType;
-  num: number;
-};
+  getUnitDetailProps,
+  type AbilityWeaponLoadout,
+} from "../../../../../src/explorer/unit-detail-data.server";
 
 interface UnitDetailProps {
-  calculatedData: {
-    resolvedSquad: SbpsType;
-    totalCost: ResourceValues;
-    totalUpkeepCost: ResourceValues;
-    squadWeapons: WeaponMember[];
-    upgradeWeaponLoadouts: UpgradeWeaponLoadout[];
-    abilityWeaponLoadouts: AbilityWeaponLoadout[];
-    resolvedEntities: EbpsType[];
-    upgrades: Array<
-      UpgradesType & {
-        resolvedDisplayRequirements: Array<UnitUpgradeDisplayRequirement & { rank?: number }>;
+  patch: string;
+  raceId: raceType;
+  unitId: string;
+  calculatedData:
+    | {
+        resolvedSquad: SbpsType;
+        totalCost: ResourceValues;
+        totalUpkeepCost: ResourceValues;
+        squadWeapons: WeaponMember[];
+        upgradeWeaponLoadouts: UpgradeWeaponLoadout[];
+        abilityWeaponLoadouts: AbilityWeaponLoadout[];
+        resolvedEntities: EbpsType[];
+        upgrades: Array<
+          UpgradesType & {
+            resolvedDisplayRequirements: Array<UnitUpgradeDisplayRequirement & { rank?: number }>;
+          }
+        >;
+        abilities: Array<
+          AbilitiesType & {
+            resolvedDisplayRequirements: Array<UnitUpgradeDisplayRequirement & { rank?: number }>;
+          }
+        >;
+        buildables: EbpsType[];
+        veterancyFourRequirement: {
+          label: string;
+          icon?: string;
+        } | null;
       }
-    >;
-    abilities: Array<
-      AbilitiesType & {
-        resolvedDisplayRequirements: Array<UnitUpgradeDisplayRequirement & { rank?: number }>;
-      }
-    >;
-    buildables: EbpsType[];
-    veterancyFourRequirement: {
-      label: string;
-      icon?: string;
-    } | null;
-  };
+    | { error: string };
   descriptions: Record<string, Record<string, string | null>>;
   /** Null when the unit has no formation data. */
   formationPreview: SquadFormationPreview | null;
@@ -180,31 +156,43 @@ const UnitCostGroup = ({
 };
 
 const UnitDetail: NextPage<UnitDetailProps> = ({
+  patch,
+  raceId,
+  unitId,
   calculatedData,
   descriptions,
   formationPreview,
   ingameTips,
   ingameTipSeed,
 }) => {
-  const { query, locale = "en" } = useRouter();
+  const { locale = "en" } = useRouter();
   const { t } = useTranslation(["explorer"]);
-
-  const unitId = query.unitId as string;
-  const raceId = query.raceId as raceType;
 
   useEffect(() => {
     AnalyticsExplorerUnitDetailsView(unitId);
   }, []);
 
-  const { resolvedSquad, resolvedEntities } = calculatedData;
+  const { resolvedSquad, resolvedEntities } =
+    "resolvedSquad" in calculatedData
+      ? calculatedData
+      : { resolvedSquad: null, resolvedEntities: [] };
 
   // The resolved entity does not matter at all, as we can obtain such from the squad loadout.
   // console.log("🚀 ~ file: [unitId].tsx:35 ~ resolvedSquad:", resolvedSquad);
   // console.log("🚀 ~ file: [unitId].tsx:35 ~ resolvedEntities:", resolvedEntities);
 
-  if (!resolvedSquad || !resolvedEntities?.length) {
+  if ("error" in calculatedData || !resolvedSquad || !resolvedEntities?.length) {
     // How to redirect back?
-    return <Error statusCode={404} title="Unit Not Found" />;
+    if (patch === config.latestPatch) return <Error statusCode={404} title="Unit Not Found" />;
+    return (
+      <Stack align="flex-start">
+        <ExplorerPatchSelector path={getExplorerUnitRoute(raceId, unitId)} patch={patch} />
+        <Text>{t("historicalPatch.unitUnavailable", { patch })}</Text>
+        <Link href={getExplorerPatchRoute(getExplorerFactionUnitsRoute(raceId), patch)}>
+          {t("common:finalStand.multiplayerUnits")}
+        </Link>
+      </Stack>
+    );
   }
 
   // Helper function to translate veterancy requirements on client-side
@@ -481,10 +469,13 @@ const UnitDetail: NextPage<UnitDetailProps> = ({
           },
         ]
       : [
-          { name: localizedRace, path: getExplorerFactionRoute(raceId) },
+          {
+            name: localizedRace,
+            path: getExplorerPatchRoute(getExplorerFactionRoute(raceId), patch),
+          },
           {
             name: t("common:mainMenu.explMenu.units"),
-            path: getExplorerFactionUnitsRoute(raceId),
+            path: getExplorerPatchRoute(getExplorerFactionUnitsRoute(raceId), patch),
           },
         ]),
   ];
@@ -572,7 +563,10 @@ const UnitDetail: NextPage<UnitDetailProps> = ({
                 />
               </Card>
               <Box style={{ display: "flex", alignItems: "stretch" }} visibleFrom="sm">
-                <Link href={getExplorerFactionRoute(raceId)} data-testid="faction-link">
+                <Link
+                  href={getExplorerPatchRoute(getExplorerFactionRoute(raceId), patch)}
+                  data-testid="faction-link"
+                >
                   <FactionIcon
                     name={raceId}
                     width={150}
@@ -595,23 +589,30 @@ const UnitDetail: NextPage<UnitDetailProps> = ({
             />
           }
           rightSection={
-            // The DPS tool lists only units with weapons, and hides Final Stand units by default.
-            squadWeapons.length > 0 && !isFinalStand ? (
-              <Button
-                component="a"
-                href={getDPSCalculatorRoute(resolvedSquad.id)}
-                target="_blank"
-                rel="noopener"
-                variant="default"
-                size="compact-md"
-                radius="md"
-                rightSection={<IconExternalLink size={16} />}
-                visibleFrom="sm"
-                data-testid="unit-open-dps"
-              >
-                {t("unitPage.openInDpsTool")}
-              </Button>
-            ) : undefined
+            <Group gap="xs" wrap="nowrap">
+              <ExplorerPatchSelector path={path} patch={patch} />
+              {/* The DPS tool lists armed units and hides Final Stand units by default. */}
+              {squadWeapons.length > 0 && !isFinalStand && (
+                <Button
+                  component="a"
+                  href={getDPSCalculatorRoute(
+                    resolvedSquad.id,
+                    undefined,
+                    patch === config.latestPatch ? undefined : patch,
+                  )}
+                  target="_blank"
+                  rel="noopener"
+                  variant="default"
+                  size="compact-md"
+                  radius="md"
+                  rightSection={<IconExternalLink size={16} />}
+                  visibleFrom="sm"
+                  data-testid="unit-open-dps"
+                >
+                  {t("unitPage.openInDpsTool")}
+                </Button>
+              )}
+            </Group>
           }
         />
         {/* The side column is 30% wide on desktop, on phones it goes above the stats. */}
@@ -684,8 +685,10 @@ const UnitDetail: NextPage<UnitDetailProps> = ({
               </Card>
               {formationPreview && (
                 <Card p="md" radius="md" withBorder data-testid="formation-card">
-                  {/* Keyed by the unit, so the squad size / situation reset on unit navigation */}
-                  <FormationCard key={`${raceId}-${unitId}`} preview={formationPreview} />
+                  <FormationCard
+                    key={`${raceId}-${unitId}-${patch}`}
+                    preview={formationPreview}
+                  />
                 </Card>
               )}
               {/* Desktop only - on phones this column is above the stats, too prominent for a tip */}
@@ -1152,132 +1155,6 @@ const AbilityInfoRow = ({
   );
 };
 
-const getIdFromReference = (reference: unknown) => {
-  if (!reference || typeof reference !== "object") return "";
-
-  const obj = reference as Record<string, unknown>;
-  const rawReference =
-    typeof obj.ebp === "string"
-      ? obj.ebp
-      : typeof obj.pbg === "string"
-        ? obj.pbg
-        : typeof obj.instance_reference === "string"
-          ? obj.instance_reference
-          : "";
-
-  return rawReference.replace(/\\/g, "/").split("/").filter(Boolean).slice(-1)[0] || "";
-};
-
-const mapAbilityWeaponMember = (weapon: WeaponType, num = 1): AbilityWeaponMember => ({
-  weapon_id: weapon.id,
-  weapon,
-  num,
-});
-
-const isDamageDealingWeapon = (weapon: WeaponType) => {
-  const weaponBag = weapon.weapon_bag;
-
-  return weaponBag.damage_min > 0 || weaponBag.damage_max > 0 || weaponBag.suppression_amount > 0;
-};
-
-const getWeaponMembersFromAbilityWeaponReference = (
-  weaponReferenceId: string,
-  ebpsData: EbpsType[],
-  weaponData: WeaponType[],
-): AbilityWeaponMember[] => {
-  const weaponEbps = ebpsData.find((ebps) => ebps.id === weaponReferenceId);
-
-  if (!weaponEbps) {
-    const directWeapon = weaponData.find((gun) => gun.id === weaponReferenceId);
-
-    if (directWeapon) {
-      return [mapAbilityWeaponMember(directWeapon, 1)];
-    }
-
-    return [];
-  }
-
-  const weaponMembers: AbilityWeaponMember[] = [];
-
-  // Most ability WEAPON_PBG_* values point directly to a weapon EBPS.
-  // That EBPS then points to the final weapon stats through weaponId.
-  if (weaponEbps.weaponId) {
-    const weapon = weaponData.find((gun) => gun.id === weaponEbps.weaponId);
-
-    if (weapon) {
-      weaponMembers.push(mapAbilityWeaponMember(weapon, 1));
-    }
-  }
-
-  // Fallback: some EBPS entries may point to one or more weapon EBPS entries
-  // through weaponRef, like normal unit loadouts do.
-  for (const weaponRef of weaponEbps.weaponRef || []) {
-    const referencedWeaponEbpsId = getIdFromReference(weaponRef);
-    if (!referencedWeaponEbpsId) continue;
-
-    const referencedWeaponEbps = ebpsData.find((ebps) => ebps.id === referencedWeaponEbpsId);
-    if (!referencedWeaponEbps?.weaponId) continue;
-
-    const weapon = weaponData.find((gun) => gun.id === referencedWeaponEbps.weaponId);
-    if (!weapon) continue;
-
-    weaponMembers.push(mapAbilityWeaponMember(weapon, 1));
-  }
-
-  return weaponMembers;
-};
-
-const getAbilityWeaponLoadouts = (
-  abilities: AbilitiesType[],
-  ebpsData: EbpsType[],
-  weaponData: WeaponType[],
-): AbilityWeaponLoadout[] => {
-  return abilities
-    .map((ability) => {
-      const weapons = (ability.abilityWeaponIds || [])
-        .flatMap((weaponEbpsId) =>
-          getWeaponMembersFromAbilityWeaponReference(weaponEbpsId, ebpsData, weaponData),
-        )
-        .filter(({ weapon }) => isDamageDealingWeapon(weapon));
-
-      return {
-        ability,
-        weapons,
-        numShots: ability.numShots ?? null,
-      };
-    })
-    .filter(({ weapons }) => weapons.length > 0);
-};
-
-const getDisplayRequirementDeduplicationKey = (
-  requirement: AbilitiesType["displayRequirements"][number],
-) => {
-  if (requirement.type === "veterancy") {
-    return `veterancy:${requirement.rank}`;
-  }
-
-  return `${requirement.type}:${requirement.upgradeId}`;
-};
-
-const getAbilityDisplayRequirementsDeduplicationKey = (ability: AbilitiesType) => {
-  return (ability.displayRequirements ?? []).map(getDisplayRequirementDeduplicationKey).sort();
-};
-
-const getAbilityDeduplicationKey = (ability: AbilitiesType) =>
-  JSON.stringify({
-    ui: ability.ui,
-    activation: ability.activation,
-    abilityWeaponIds: ability.abilityWeaponIds || [],
-    numShots: ability.numShots ?? null,
-    range: ability.range ?? null,
-    minRange: ability.minRange ?? null,
-    rechargeTime: ability.rechargeTime ?? 0,
-    toggledRechargeTimeOn: ability.toggledRechargeTimeOn ?? null,
-    toggledRechargeTimeOff: ability.toggledRechargeTimeOff ?? null,
-    duration: ability.duration ?? null,
-    displayRequirements: getAbilityDisplayRequirementsDeduplicationKey(ability),
-  });
-
 const UnitAbilityWeaponSection = (
   abilityWeaponLoadouts: AbilityWeaponLoadout[],
   title = "Ability weapons",
@@ -1360,269 +1237,10 @@ const UnitAbilityWeaponSection = (
   );
 };
 
-// Helper function to process icon paths
-const getIconPath = (iconName?: string): string | undefined => {
-  const normalized = iconName?.trim();
-  if (!normalized) return undefined;
-  if (normalized.startsWith("/")) return normalized;
-  return normalized.endsWith(".png") ? `/icons/${normalized}` : `/icons/${normalized}.png`;
-};
-
-// Server-side function to resolve display requirements for upgrades/abilities
-const resolveDisplayRequirementsServer = (
-  requirements: AbilitiesType["displayRequirements"] | UpgradesType["displayRequirements"],
-  upgradesData: UpgradesType[],
-): Array<UnitUpgradeDisplayRequirement & { rank?: number }> => {
-  const resolvedRequirements: Array<UnitUpgradeDisplayRequirement & { rank?: number }> = [];
-
-  for (const requirement of requirements ?? []) {
-    if (requirement.type === "veterancy") {
-      // Keep veterancy as-is, client will translate
-      resolvedRequirements.push({
-        type: "veterancy",
-        label: "", // Will be translated client-side
-        rank: requirement.rank,
-      });
-      continue;
-    }
-
-    // Handle playerUpgrade and squadUpgrade
-    const upgrade = upgradesData.find((upg) => upg.id === requirement.upgradeId);
-    const iconPath = getIconPath(upgrade?.ui.iconName);
-    const baseRequirement: UnitUpgradeDisplayRequirement = {
-      type: "upgrade",
-      label: upgrade?.ui.screenName || requirement.upgradeId.replaceAll("_", " "),
-    };
-
-    // Only include icon if it's defined (avoid undefined in JSON serialization)
-    if (iconPath !== undefined) {
-      baseRequirement.icon = iconPath;
-    }
-
-    resolvedRequirements.push(baseRequirement);
-  }
-
-  return resolvedRequirements;
-};
-
-// Server-side function to get upgrade requirement display (for veterancy rank 4)
-const getUpgradeRequirementDisplayServer = (
-  requirementIds: string[],
-  upgradesData: UpgradesType[],
-): {
-  label: string;
-  icon?: string;
-} | null => {
-  if (!requirementIds?.length) return null;
-
-  const requirements = requirementIds.map((requirementId) => {
-    const upgrade = upgradesData.find((upgrade) => upgrade.id === requirementId);
-    const iconPath = getIconPath(upgrade?.ui.iconName);
-
-    const requirement: { label: string; icon?: string } = {
-      label: upgrade?.ui.screenName || requirementId.replaceAll("_", " "),
-    };
-
-    // Only include icon if it's defined (avoid undefined in JSON serialization)
-    if (iconPath !== undefined) {
-      requirement.icon = iconPath;
-    }
-
-    return requirement;
-  });
-
-  const result: { label: string; icon?: string } = {
-    label: requirements.map((requirement) => requirement.label).join(", "),
-  };
-
-  const firstIcon = requirements[0]?.icon;
-  if (firstIcon !== undefined) {
-    result.icon = firstIcon;
-  }
-
-  return result;
-};
-
-const createdCalculateValuesForUnits = (
-  data: {
-    abilitiesData: AbilitiesType[];
-    sbpsData: SbpsType[];
-    ebpsData: EbpsType[];
-    weaponData: WeaponType[];
-    upgradesData: UpgradesType[];
-  },
-  unitId: string,
-) => {
-  const { abilitiesData, sbpsData, ebpsData, weaponData, upgradesData } = data;
-  const foundSquad = sbpsData.find((x) => x.id === unitId);
-
-  if (!foundSquad) {
-    return {
-      error: "Squad not found",
-    };
-  }
-
-  // The squad is copied into the props several times (weapons, loadouts). The formation card gets
-  // its own trimmed preview, so don't send the raw formation tables.
-  const resolvedSquad = omitSquadFormation(foundSquad);
-
-  // Obtain the total cost of the squad by looking at the loadout.
-  const totalCost = getSquadTotalCost(resolvedSquad, ebpsData);
-
-  // Obtain the total upkeep cost of the squad.
-  const totalUpkeepCost = getSquadTotalUpkeepCost(resolvedSquad, ebpsData);
-
-  const upgrades = Object.values(getResolvedUpgrades(resolvedSquad.upgrades, upgradesData)).map(
-    (upgrade) => ({
-      ...upgrade,
-      resolvedDisplayRequirements: resolveDisplayRequirementsServer(
-        upgrade.displayRequirements,
-        upgradesData,
-      ),
-    }),
-  );
-
-  // Spawn upgrades are baked into the base loadout.
-  const squadWeapons = getSbpsWeapons(resolvedSquad, ebpsData, weaponData, upgradesData);
-
-  // Purchasable upgrades are shown separately.
-  const upgradeWeaponLoadouts = getUpgradeWeaponLoadouts(
-    resolvedSquad,
-    upgrades,
-    ebpsData,
-    weaponData,
-  );
-
-  const buildables = Object.values(getResolvedConstruction(resolvedSquad.construction, ebpsData));
-
-  const resolvedEntities: EbpsType[] = [];
-
-  for (const loadout of resolvedSquad.loadout || []) {
-    const id = loadout.type.split("/").slice(-1)[0];
-    const foundEntity = ebpsData.find((x) => x.id === id);
-    if (foundEntity) {
-      resolvedEntities.push(foundEntity);
-    }
-  }
-
-  // SBPS and EBPS abilities have the same in-game presentation, so resolve them together.
-  // A squad can have multiple entity types in its loadout, and an ability may occur in both places.
-  const abilityIds = [
-    ...resolvedSquad.abilities,
-    ...resolvedEntities.flatMap((entity) => entity.abilities ?? []),
-  ];
-  const rawAbilities = Object.values(
-    getResolvedAbilities([...new Set(abilityIds)], abilitiesData),
-  );
-
-  // Some abilities are duplicated, they have different IDs but the name and description is the same.
-  // IF the UI is completely the same, we can remove the duplicates.
-  // This might lead to some bugs in case other parts would be different.
-  const abilitiesWithResolvedRequirements: Array<
-    AbilitiesType & {
-      resolvedDisplayRequirements: Array<UnitUpgradeDisplayRequirement & { rank?: number }>;
-    }
-  > = [];
-  const seenAbilities = new Set<string>();
-  for (const ability of rawAbilities) {
-    // If we are missing the name of the ability --> it's most likely broken // remove it here so we save the data
-    if (ability.ui.screenName) {
-      const deduplicationKey = getAbilityDeduplicationKey(ability);
-      if (!seenAbilities.has(deduplicationKey)) {
-        seenAbilities.add(deduplicationKey);
-        abilitiesWithResolvedRequirements.push({
-          ...ability,
-          resolvedDisplayRequirements: resolveDisplayRequirementsServer(
-            ability.displayRequirements,
-            upgradesData,
-          ),
-        });
-      }
-    }
-  }
-
-  const abilityWeaponLoadouts = getAbilityWeaponLoadouts(
-    abilitiesWithResolvedRequirements,
-    ebpsData,
-    weaponData,
-  );
-
-  // Process veterancy rank 4 requirements
-  const veterancyFourRequirement = resolvedSquad.veterancyInfo?.four?.requirementIds
-    ? getUpgradeRequirementDisplayServer(
-        resolvedSquad.veterancyInfo.four.requirementIds,
-        upgradesData,
-      )
-    : null;
-
-  return {
-    resolvedSquad,
-    totalCost,
-    totalUpkeepCost,
-    squadWeapons,
-    upgradeWeaponLoadouts,
-    abilityWeaponLoadouts,
-    resolvedEntities,
-    upgrades,
-    abilities: abilitiesWithResolvedRequirements,
-    buildables,
-    veterancyFourRequirement,
-  };
-};
-
-export const getStaticProps: GetStaticProps = async (context) => {
-  const locale = context.locale || "en";
-  const params = await context.params;
-
-  const { abilitiesData, ebpsData, sbpsData, upgradesData, weaponData } =
-    await getMappings(locale);
-
-  // const raceId = params?.raceId as string;
-  const unitId = params?.unitId as string;
-
-  const squad = sbpsData.find((x) => x.id === unitId);
-  // Only the precomputed positions go to the client.
-  let formationPreview: SquadFormationPreview | null = null;
-  if (squad?.formation) {
-    try {
-      formationPreview = getSquadFormationPreview(squad, ebpsData, await getFormationData());
-    } catch (error) {
-      // The formation card is optional, don't fail the whole unit page because of it.
-      console.warn(`Formation data unavailable for unit ${unitId}`, error);
-    }
-  }
-
-  const calculatedData = createdCalculateValuesForUnits(
-    { abilitiesData, sbpsData, ebpsData, weaponData, upgradesData },
-    unitId,
-  );
-
-  // Only the tips for this kind of unit (infantry, vehicles, ...), and only their id + text.
-  // getIngameTips never throws - null when the data tag has no tips file.
-  const ingameTips =
-    "resolvedSquad" in calculatedData && calculatedData.resolvedSquad
-      ? filterIngameTipsForUnit((await getIngameTips({ locale }))?.tips ?? [], {
-          unitType: calculatedData.resolvedSquad.unitType,
-          isEngineer: isEngineerUnit(
-            calculatedData.resolvedSquad.unitType,
-            calculatedData.abilities.map((ability) => ability.id),
-          ),
-        }).map((tip) => ({ id: tip.id, text: tip.text, href: getWikiTipHref(tip) }))
-      : [];
-
-  return {
-    props: {
-      ...(await serverSideTranslations(locale, ["common", "explorer"])),
-      calculatedData,
-      ingameTips,
-      // The page is never revalidated, so the tip is picked once per build.
-      ingameTipSeed: Math.floor(Math.random() * 1_000_000),
-      descriptions: getUnitStatsCOH3Descriptions(locale),
-      formationPreview,
-    },
-    revalidate: false,
-  };
-};
+export const getStaticProps: GetStaticProps = async ({ locale = "en", params }) => ({
+  props: await getUnitDetailProps(locale, params?.raceId as raceType, params?.unitId as string),
+  revalidate: false,
+});
 
 export const getStaticPaths: GetStaticPaths<{ unitId: string }> = async () => {
   // If FULL_BUILD is not enabled, return empty paths to minimize build time
