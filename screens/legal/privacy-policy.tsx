@@ -174,7 +174,10 @@ const PrivacyPolicy: NextPage = () => {
           </List.Item>
           <List.Item>
             <Text fw={500}>Your public Steam avatar:</Text> used to show your picture while you
-            are logged in.
+            are logged in. We keep only a reference to it (an image hash in your login token), not
+            the image. Your browser loads the picture directly from Steam's image server
+            (avatars.steamstatic.com), so Steam receives your IP address and browser request
+            details for that request.
           </List.Item>
           <List.Item>
             <Text fw={500}>Your settings:</Text> the privacy settings you choose (which parts of
@@ -248,8 +251,13 @@ const PrivacyPolicy: NextPage = () => {
             — privacy-focused web analytics, caching and protection for the Website.
           </List.Item>
           <List.Item>
-            <Text fw={500}>Vercel</Text> — hosting of the Website, including the login endpoints
-            that set the login cookies.
+            <Text fw={500}>Virtual private server provider</Text> — hosting of the production
+            Website, which we run ourselves on a rented server, including the login endpoints that
+            set the login cookies.
+          </List.Item>
+          <List.Item>
+            <Text fw={500}>Vercel</Text> — hosting of test and preview versions of the Website
+            only.
           </List.Item>
           <List.Item>
             <Text fw={500}>Sentry</Text> — error tracking for Website and App.
@@ -279,10 +287,10 @@ const PrivacyPolicy: NextPage = () => {
           <List.Item>
             <Text fw={500}>Login cookies (only if you log in):</Text> a session cookie holding
             your session token, which scripts on the page cannot read, and a second cookie that
-            only says "this browser is logged in". Both last up to 90 days and are removed when
-            you log out. They are strictly necessary for the Account to work, so they do not need
-            consent. While you log in, the page you came from is kept in your browser's session
-            storage so we can take you back to it.
+            only says "this browser is logged in". Both last up to 90 days and are removed from
+            your browser when you log out. They are strictly necessary for the Account to work, so
+            they do not need consent. While you log in, the page you came from is kept in your
+            browser's session storage so we can take you back to it.
           </List.Item>
           <List.Item>
             <Text fw={500}>App (Windows):</Text> uses embedded SDKs (Firebase/Crashlytics, Sentry,
@@ -306,8 +314,11 @@ const PrivacyPolicy: NextPage = () => {
             your Account.
           </List.Item>
           <List.Item>
-            <Text fw={500}>Login sessions:</Text> deleted when you log out; otherwise they expire
-            after 90 days and expired sessions are removed.
+            <Text fw={500}>Login sessions:</Text> when you log out, the login cookies are always
+            removed from your browser and we ask our backend to delete the session. If that
+            request fails (for example, a network error), the session can no longer be used from
+            your browser and is removed when it expires. Sessions expire after 90 days and expired
+            sessions are removed.
           </List.Item>
           <List.Item>
             <Text fw={500}>Crash logs (Firebase Crashlytics):</Text> retained for 90 days.
@@ -398,7 +409,10 @@ const PrivacyPolicy: NextPage = () => {
           <List.Item>
             <Text fw={500}>Browser/Device controls:</Text> Block or delete cookies; enable
             tracking protection; reset analytics/advertising IDs; use content blockers. Blocking
-            or deleting the login cookies logs you out.
+            or deleting the login cookies means you are no longer logged in after you reload the
+            page; a page that is already open stays logged in until it is reloaded or the
+            short-lived access token expires. To end the session right away, use Log out on the
+            Account settings page.
           </List.Item>
           <List.Item>
             <Text fw={500}>Consent & signals:</Text> Where supported, we honor cookie consent
