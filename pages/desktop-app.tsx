@@ -30,7 +30,9 @@ const getReleaseData = (): Promise<DesktopAppReleaseData> => {
 };
 
 const fetchReleaseData = async (): Promise<DesktopAppReleaseData> => {
-  const octokit = new Octokit();
+  // No retries and no waiting out rate limits: the page must not be held past Next's 180 s
+  // static build limit, the fallback values below are used instead
+  const octokit = new Octokit({ retry: { enabled: false }, throttle: { enabled: false } });
 
   let downloadURL = "https://github.com/cohstats/coh3-stats-desktop-app/releases/latest"; // fallback in case request fails
   let downloadCount = 0;
@@ -38,18 +40,25 @@ const fetchReleaseData = async (): Promise<DesktopAppReleaseData> => {
   let totalDownloadCount = 0;
 
   try {
-    // Fetch last 20 releases - this includes the latest release
-    const response = await octokit.request("GET /repos/{owner}/{repo}/releases", {
-      owner: "cohstats",
-      repo: "coh3-stats-desktop-app",
-      per_page: 100,
-      headers: {
-        "X-GitHub-Api-Version": "2022-11-28",
-      },
-      // A hanging GitHub request must not hold the page past Next's 180 s static build limit,
-      // the fallback values below are used instead
-      request: { signal: AbortSignal.timeout(RELEASES_REQUEST_TIMEOUT_MS) },
-    });
+    const signal = AbortSignal.timeout(RELEASES_REQUEST_TIMEOUT_MS);
+    const timedOut = new Promise<never>((_, reject) =>
+      signal.addEventListener("abort", () => reject(signal.reason), { once: true }),
+    );
+    // Fetch last 100 releases - this includes the latest release
+    const response = await Promise.race([
+      octokit.request("GET /repos/{owner}/{repo}/releases", {
+        owner: "cohstats",
+        repo: "coh3-stats-desktop-app",
+        per_page: 100,
+        headers: {
+          "X-GitHub-Api-Version": "2022-11-28",
+        },
+        request: { signal },
+      }),
+      timedOut,
+    ]);
+    // Octokit can turn an aborted body read into an empty response, treat it as a failure
+    if (signal.aborted) throw signal.reason;
 
     if (response.status === 200 && response.data.length > 0) {
       // Filter out draft releases
