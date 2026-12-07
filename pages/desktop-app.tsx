@@ -16,6 +16,7 @@ type DesktopAppReleaseData = {
 // getStaticProps runs once per locale, so share a single GitHub request between them.
 // We cache the promise (not the result) so concurrent locale builds also reuse the in-flight request.
 const RELEASES_CACHE_TTL_MS = 5 * 60 * 1000;
+const RELEASES_REQUEST_TIMEOUT_MS = 20 * 1000;
 let releasesCache: { promise: Promise<DesktopAppReleaseData>; timestamp: number } | null = null;
 
 const getReleaseData = (): Promise<DesktopAppReleaseData> => {
@@ -45,6 +46,9 @@ const fetchReleaseData = async (): Promise<DesktopAppReleaseData> => {
       headers: {
         "X-GitHub-Api-Version": "2022-11-28",
       },
+      // A hanging GitHub request must not hold the page past Next's 180 s static build limit,
+      // the fallback values below are used instead
+      request: { signal: AbortSignal.timeout(RELEASES_REQUEST_TIMEOUT_MS) },
     });
 
     if (response.status === 200 && response.data.length > 0) {
