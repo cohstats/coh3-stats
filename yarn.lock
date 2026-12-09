@@ -1939,15 +1939,15 @@
     "@lezer/highlight" "^1.0.0"
     "@lezer/lr" "^1.4.0"
 
-"@mantine/carousel@9.8.0":
-  version "9.8.0"
-  resolved "https://registry.yarnpkg.com/@mantine/carousel/-/carousel-9.8.0.tgz#36626415efddfeee29845e902b58b79d0776fe23"
-  integrity sha512-MnEmwms5EZ3W6ClIjc+Ya8MntUNLxnAOk2XEyYyk8DBzyFcE+ijr+IaMcbiPnf/e75Zij2FT+lFf43X23oIRvg==
+"@mantine/carousel@9.9.0":
+  version "9.9.0"
+  resolved "https://registry.yarnpkg.com/@mantine/carousel/-/carousel-9.9.0.tgz#1fe3b94c8de136133199f436422df1a307891d1e"
+  integrity sha512-dquhCODxpAS5jSIRTZWyNJXvgK1Ptxt+3zeG2qHKLlCz6iNif0vzZ4dzyNiZJTahvtRV3o6HS4i0esxB4kFFHg==
 
-"@mantine/core@9.8.0":
-  version "9.8.0"
-  resolved "https://registry.yarnpkg.com/@mantine/core/-/core-9.8.0.tgz#105e96e328245368dbde33a1da7fff46ff221f0c"
-  integrity sha512-+2Y+GBM6WvBJgBBb7hrfEvHbyljuRsOqC1GjxNpmX6NcD2SwmDXf9ZVFfquyXvi8fFerMrTpAwYdfb6k2PGAlQ==
+"@mantine/core@9.9.0":
+  version "9.9.0"
+  resolved "https://registry.yarnpkg.com/@mantine/core/-/core-9.9.0.tgz#6921bd7b72082aabeca08c823bb4cb27df60b21b"
+  integrity sha512-QRuoRhZRNeR60hzvaIKSz09b6+Js0YpXqt8kWP0jkPqLpDTWjoV1BHjZ83Ve5MvuDu6xDarogp+tzO1UQWPjtw==
   dependencies:
     "@floating-ui/react" "^0.27.20"
     clsx "^2.1.1"
@@ -1955,37 +1955,37 @@
     react-remove-scroll "^2.7.2"
     type-fest "^5.10.0"
 
-"@mantine/dates@9.8.0":
-  version "9.8.0"
-  resolved "https://registry.yarnpkg.com/@mantine/dates/-/dates-9.8.0.tgz#99f9ea37af3230d94dcbe9202a9bcf2ecb9a9210"
-  integrity sha512-mHmr0uNJI888M0gU7Ga0ec6CtUurQDPst4WauEEqjgkb7uGxAHknL2XdmFshjqQ4UyTLKrsjVeK5DIhzofz/gg==
+"@mantine/dates@9.9.0":
+  version "9.9.0"
+  resolved "https://registry.yarnpkg.com/@mantine/dates/-/dates-9.9.0.tgz#8dcadeab106bfc0c02533b369fccdd467c26148b"
+  integrity sha512-ycf5FY/J+f8KIhNFjFXIIQqeaYnFaAEnRuj/c1aE9QqA9QFdFH4NIb6qgqqxxNbTaBLU4TIK9ld25CF5owfgxw==
   dependencies:
     clsx "^2.1.1"
 
-"@mantine/hooks@9.8.0":
-  version "9.8.0"
-  resolved "https://registry.yarnpkg.com/@mantine/hooks/-/hooks-9.8.0.tgz#a73143a749048e4e6056dee37a8e3837f09d225e"
-  integrity sha512-fUA3PS8Ys2kih6VEuozgdEO0UyiGhryTJqx+Bf2lxee1XpXQ0XFXsQY7lNB4f+eBDzYCczYykQjIIuUzyJft7A==
+"@mantine/hooks@9.9.0":
+  version "9.9.0"
+  resolved "https://registry.yarnpkg.com/@mantine/hooks/-/hooks-9.9.0.tgz#60c26a623a98b1637f135af2feb7a9536daedc08"
+  integrity sha512-GQ5muAl/8SWRuh1muuV7r2Nb90m1BKs+41Q/7ggRZTu+/x5+YR/sJYb4EyfShZwCpcVtNENA0qTyRED/d2lG4w==
 
-"@mantine/notifications@9.8.0":
-  version "9.8.0"
-  resolved "https://registry.yarnpkg.com/@mantine/notifications/-/notifications-9.8.0.tgz#2075cb75c97d2f8ac2a83e48625bc8edf8adf92f"
-  integrity sha512-5+f1hQUa41UqC7z05kSYOU1uOrL6hpm/s7WzPmeHsfxbcb8xFefFi0I/9RZZ5KNgkCdt0LpfO4N4KNfiTmi0OQ==
+"@mantine/notifications@9.9.0":
+  version "9.9.0"
+  resolved "https://registry.yarnpkg.com/@mantine/notifications/-/notifications-9.9.0.tgz#20e451453ef407a72d5d9502eaaaefa55772c5fe"
+  integrity sha512-EthsOpylqz8wK5RthOONI76vzVMaWN/WY8hUqQ7ddTKY9v4oNuhfcMR2As//CqAV8gC5jYQWa7L99F2jyImnOQ==
   dependencies:
-    "@mantine/store" "9.8.0"
+    "@mantine/store" "9.9.0"
     react-transition-group "4.4.5"
 
-"@mantine/spotlight@9.8.0":
-  version "9.8.0"
-  resolved "https://registry.yarnpkg.com/@mantine/spotlight/-/spotlight-9.8.0.tgz#bc3d601bbf1b30dfc02938a849deef6323b8d32b"
-  integrity sha512-MsJKv6h0ARTJGgATOZYDh/0liA9ffJQZ7L2TMs1D/0brGFb5l1a4kiUrp1p1GRtZpAEZoiQK1n9Rg8Zo6qqtRA==
+"@mantine/spotlight@9.9.0":
+  version "9.9.0"
+  resolved "https://registry.yarnpkg.com/@mantine/spotlight/-/spotlight-9.9.0.tgz#e042dd22a5826d83d1727c7df66727d7007165f4"
+  integrity sha512-uYuqZ20yJgoIFx81/+VpYBGxps94djMbtAbMPZxVqsZoS0n+mqzfixmRGkRqB2eG+hRBZNVBep2EAS7iW3+8gg==
   dependencies:
-    "@mantine/store" "9.8.0"
+    "@mantine/store" "9.9.0"
 
-"@mantine/store@9.8.0":
-  version "9.8.0"
-  resolved "https://registry.yarnpkg.com/@mantine/store/-/store-9.8.0.tgz#49fea1be963ae004ec874a076463ce61c32a29c2"
-  integrity sha512-1lXf+ULBFLnMTN+cN4rCNxaBIRAUEPGm2uplLtNk0WHpvL+UwSuXZc26S5tdjYUW5HYsLLeY6C3u/N5qLv1r1Q==
+"@mantine/store@9.9.0":
+  version "9.9.0"
+  resolved "https://registry.yarnpkg.com/@mantine/store/-/store-9.9.0.tgz#1d838650b7e48aacfd4caf1530b5bce6e523a690"
+  integrity sha512-6EWJK7GHNoRkIM7kffplJDIsLpu0gPpmv9KqnqUltCRmBHBXgdBsc3yHxWY8vkWoL71TdZdRtCYYEbBNSbD78w==
 
 "@mantine/utils@6.0.22":
   version "6.0.22"
