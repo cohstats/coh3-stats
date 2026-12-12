@@ -71,3 +71,44 @@ test("a failed request keeps the public profile", async () => {
   await waitFor(() => expect(mockedFetch).toHaveBeenCalled());
   expect(result.current).toBe(publicProfile);
 });
+
+describe("new page props", () => {
+  const renderOwnCard = (initial: ProcessedPlayerProfile) =>
+    renderHook(
+      ({ profile }: { profile: ProcessedPlayerProfile }) => useOwnPlayerProfile("1234", profile),
+      { wrapper: loggedInAs("1234"), initialProps: { profile: initial } },
+    );
+
+  test("load the own profile again", async () => {
+    mockedFetch.mockResolvedValue(ownResponse);
+    const { result, rerender } = renderOwnCard(publicProfile);
+    await waitFor(() => expect(result.current?.settings.socials).toEqual({ twitch: "fresh" }));
+
+    const newer = { settings: { socials: { twitch: "newer-public" } } } as any;
+    mockedFetch.mockResolvedValue({
+      ...ownResponse,
+      playerSettings: { ...ownResponse.playerSettings, socials: { twitch: "newer-own" } },
+    });
+    rerender({ profile: newer });
+
+    // The public one from the new props while the new request loads
+    expect(result.current).toBe(newer);
+    await waitFor(() =>
+      expect(result.current?.settings.socials).toEqual({ twitch: "newer-own" }),
+    );
+    expect(mockedFetch).toHaveBeenCalledTimes(2);
+  });
+
+  test("keep the new public profile when the new request fails", async () => {
+    mockedFetch.mockResolvedValue(ownResponse);
+    const { result, rerender } = renderOwnCard(publicProfile);
+    await waitFor(() => expect(result.current?.settings.socials).toEqual({ twitch: "fresh" }));
+
+    const newer = { settings: { socials: { twitch: "newer-public" } } } as any;
+    mockedFetch.mockResolvedValue(null);
+    rerender({ profile: newer });
+
+    await waitFor(() => expect(mockedFetch).toHaveBeenCalledTimes(2));
+    expect(result.current).toBe(newer);
+  });
+});

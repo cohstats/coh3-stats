@@ -9,6 +9,11 @@ import { processPlayerProfile } from "./player-stats";
  * uncached `/players/me/profile`, so what they just saved in the settings shows right away.
  * Everyone else (and the Player until it loads, or when it fails) gets the public, cached one
  * from the page props.
+ *
+ * Each own profile belongs to the request that loaded it, and a request belongs to one public
+ * profile from the page props. New props (navigating back to the card, or a reload of the
+ * page data) start a new request and drop the old own profile: the public one shows until the
+ * new request succeeds, and stays when it fails.
  */
 export const useOwnPlayerProfile = (
   playerID: string,
@@ -19,24 +24,32 @@ export const useOwnPlayerProfile = (
   const isOwnCard =
     auth?.status === "authenticated" && !!auth.user && auth.user.profileID === String(playerID);
 
-  const [own, setOwn] = useState<{ playerID: string; profile: ProcessedPlayerProfile } | null>(
-    null,
-  );
+  const [own, setOwn] = useState<{
+    playerID: string;
+    forPublic: ProcessedPlayerProfile | null;
+    profile: ProcessedPlayerProfile;
+  } | null>(null);
 
   useEffect(() => {
     if (!isOwnCard) return;
     let cancelled = false;
     fetchOwnPlayerProfile().then((data) => {
       if (!cancelled && data) {
-        setOwn({ playerID: String(playerID), profile: processPlayerProfile(data) });
+        setOwn({
+          playerID: String(playerID),
+          forPublic: publicProfile,
+          profile: processPlayerProfile(data),
+        });
       }
     });
     return () => {
       cancelled = true;
     };
-  }, [isOwnCard, playerID]);
+  }, [isOwnCard, playerID, publicProfile]);
 
-  return isOwnCard && own?.playerID === String(playerID) ? own.profile : publicProfile;
+  return isOwnCard && own?.playerID === String(playerID) && own.forPublic === publicProfile
+    ? own.profile
+    : publicProfile;
 };
 
 export default useOwnPlayerProfile;
