@@ -40,6 +40,7 @@ import PlayerIdIcon from "./tabs/components/player-id-icon";
 import PlayerSummary from "./tabs/components/player-summary";
 import PlayerSocialLinks from "./tabs/components/player-social-links";
 import PlayerCardBackground from "./tabs/components/player-card-background";
+import { useOwnPlayerProfile } from "../../src/players/use-own-player-profile";
 import { toBackgroundSetting } from "../../src/players/player-backgrounds";
 import DetailedStatsTab from "./tabs/detailed-stats-tab/detailed-stats-tab";
 import PlayerRecentMatchesTab from "./tabs/recent-matches-tab/player-recent-matches-tab";
@@ -162,7 +163,7 @@ const PlayerCard = ({
   playerID,
   playerDataAPI,
   error,
-  playerProfile,
+  playerProfile: publicPlayerProfile,
   initialTabsData,
   tournamentData,
 }: {
@@ -181,6 +182,8 @@ const PlayerCard = ({
   const { t } = useTranslation("players");
 
   const playerData = playerDataAPI;
+  // The logged-in Player sees their own card uncached, with what they just saved
+  const playerProfile = useOwnPlayerProfile(playerID, publicPlayerProfile);
   // Default to steam
   const platform = playerData?.platform || "steam";
 
