@@ -40,10 +40,7 @@ import PlayerIdIcon from "./tabs/components/player-id-icon";
 import PlayerSummary from "./tabs/components/player-summary";
 import PlayerSocialLinks from "./tabs/components/player-social-links";
 import PlayerCardBackground from "./tabs/components/player-card-background";
-import {
-  resolvePlayerCardBackground,
-  toBackgroundSetting,
-} from "../../src/players/player-backgrounds";
+import { toBackgroundSetting } from "../../src/players/player-backgrounds";
 import DetailedStatsTab from "./tabs/detailed-stats-tab/detailed-stats-tab";
 import PlayerRecentMatchesTab from "./tabs/recent-matches-tab/player-recent-matches-tab";
 import PlayerStandingsTab from "./tabs/standings-tab/player-standings-tab";
@@ -286,11 +283,8 @@ const PlayerCard = ({
   };
 
   const playerSummary = calculatePlayerSummary(playerData.standings);
-  // Missing profile (failed to load) or an old backend without the field = off
-  const cardBackground = resolvePlayerCardBackground(
-    toBackgroundSetting(playerProfile?.settings.background),
-    playerData.standings,
-  );
+  // Only what the Player picked; a missing profile or an old backend without the field = off
+  const cardBackground = toBackgroundSetting(playerProfile?.settings.background);
 
   // Create SEO props for player page
   const seoProps = createPlayerSEO(t, playerData, playerSummary, platform, locale);

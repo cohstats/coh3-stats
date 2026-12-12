@@ -700,10 +700,9 @@ describe("background section", () => {
     expect(saveButton()).toBeDisabled();
   });
 
-  test("selects Automatic", async () => {
-    getSettings = () => jsonResponse(200, makeSettings({ background: "automatic" }));
+  test("has no automatic choice", async () => {
     await openBackground();
-    expect(radio(/^Automatic/)).toBeChecked();
+    expect(screen.queryByRole("radio", { name: /Automatic/ })).not.toBeInTheDocument();
   });
 
   test("selects the stored Preset, one card per Preset grouped by faction", async () => {
@@ -711,7 +710,7 @@ describe("background section", () => {
     await openBackground();
 
     expect(radio("Wehrmacht: Luftwaffe and Siege Breaker")).toBeChecked();
-    expect(screen.getAllByRole("radio")).toHaveLength(2 + BACKGROUND_PRESETS.length);
+    expect(screen.getAllByRole("radio")).toHaveLength(1 + BACKGROUND_PRESETS.length);
     const british = screen.getByTestId("background-faction-british");
     expect(within(british).getAllByRole("radio")).toHaveLength(4);
     expect(screen.queryByTestId("background-option-custom")).not.toBeInTheDocument();
@@ -748,7 +747,7 @@ describe("background section", () => {
   });
 
   test("turning it off sends null", async () => {
-    getSettings = () => jsonResponse(200, makeSettings({ background: "automatic" }));
+    getSettings = () => jsonResponse(200, makeSettings({ background: pairOf(german2) }));
     patchSettings.mockImplementation(() => jsonResponse(200, makeSettings({ background: null })));
     await openBackground();
 
@@ -767,7 +766,7 @@ describe("background section", () => {
     );
     await openBackground();
 
-    fireEvent.click(radio(/^Automatic/));
+    fireEvent.click(radio("Wehrmacht: Luftwaffe and Siege Breaker"));
     fireEvent.click(saveButton());
 
     const formErrors = await screen.findByTestId("settings-form-errors");

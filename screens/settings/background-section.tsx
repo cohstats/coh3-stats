@@ -28,7 +28,6 @@ import { useSettingsSave } from "./use-settings-save";
 import { useUnsavedChangesGuard } from "./use-unsaved-changes";
 import classes from "./background-section.module.css";
 
-const AUTOMATIC = "automatic";
 const NONE = "none";
 const CUSTOM = "custom";
 
@@ -37,7 +36,6 @@ const FACTIONS: raceType[] = ["german", "dak", "american", "british"];
 /** Radio value of a setting: a Preset id, or one of the fixed choices */
 const toRadioValue = (setting: BackgroundSetting): string => {
   if (setting === null) return NONE;
-  if (setting === "automatic") return AUTOMATIC;
   return findBackgroundPreset(setting)?.id ?? CUSTOM;
 };
 
@@ -47,7 +45,6 @@ const fromRadioValue = (
   custom: BackgroundPair | null,
 ): BackgroundSetting => {
   if (value === NONE) return null;
-  if (value === AUTOMATIC) return "automatic";
   if (value === CUSTOM) return custom ?? loaded;
   const preset = BACKGROUND_PRESETS.find((item) => item.id === value);
   return preset ? { left: preset.left, right: preset.right } : loaded;
@@ -55,7 +52,7 @@ const fromRadioValue = (
 
 /** A stored pair that isn't one of the Presets */
 const toCustomPair = (setting: BackgroundSetting): BackgroundPair | null =>
-  setting && setting !== "automatic" && !findBackgroundPreset(setting) ? setting : null;
+  setting && !findBackgroundPreset(setting) ? setting : null;
 
 const Thumbnails = ({ pair }: { pair: BackgroundPair }) => (
   <Group gap={4} wrap="nowrap" className={classes.thumbnails} aria-hidden>
@@ -136,22 +133,16 @@ const Preview = ({ setting }: { setting: BackgroundSetting }) => {
       <Text size="sm" fw={600}>
         {t("background.preview")}
       </Text>
-      {setting === "automatic" ? (
-        <Text size="sm" c="dimmed">
-          {t("background.previewAutomatic")}
-        </Text>
-      ) : (
-        <div className={classes.preview} aria-hidden>
-          <div
-            className={`${classes.previewSide} ${classes.previewLeft}`}
-            style={{ backgroundImage: `url(${getBackgroundImageUrl(setting.left)})` }}
-          />
-          <div
-            className={`${classes.previewSide} ${classes.previewRight}`}
-            style={{ backgroundImage: `url(${getBackgroundImageUrl(setting.right)})` }}
-          />
-        </div>
-      )}
+      <div className={classes.preview} aria-hidden>
+        <div
+          className={`${classes.previewSide} ${classes.previewLeft}`}
+          style={{ backgroundImage: `url(${getBackgroundImageUrl(setting.left)})` }}
+        />
+        <div
+          className={`${classes.previewSide} ${classes.previewRight}`}
+          style={{ backgroundImage: `url(${getBackgroundImageUrl(setting.right)})` }}
+        />
+      </div>
     </Stack>
   );
 };
@@ -205,12 +196,6 @@ const BackgroundForm = ({ data }: { data: OwnPlayerSettingsResponse | null }) =>
                 value={NONE}
                 label={t("background.none.label")}
                 description={t("background.none.description")}
-                disabled={disabled}
-              />
-              <TextCard
-                value={AUTOMATIC}
-                label={t("background.automatic.label")}
-                description={t("background.automatic.description")}
                 disabled={disabled}
               />
               {customPair && (

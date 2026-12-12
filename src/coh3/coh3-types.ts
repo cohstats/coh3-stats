@@ -475,7 +475,7 @@ export interface PlayerPublicSettings {
   private: Record<PrivacyKey, boolean>;
   socials: Partial<Record<SocialPlatform, string>>;
   /** null = off. Missing from an old backend, read it with `toBackgroundSetting` */
-  background?: { left: string; right: string } | "automatic" | null;
+  background?: { left: string; right: string } | null;
 }
 
 /**

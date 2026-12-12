@@ -7,8 +7,8 @@ Related: [Settings pages](./settings-pages.md), [GLOSSARY](../../GLOSSARY.md)
 ## Problem
 
 The player card header is plain. On a wide screen the space left and right of the content is
-empty. We want each Player to have a faction-themed background there, and to let them pick it in
-their Settings, the same way they manage their Social Links.
+empty. We want to let each Player put a faction-themed background there, picked in their
+Settings the same way they manage their Social Links. It's off until they pick one.
 
 ## Solution
 
@@ -65,29 +65,28 @@ These 28 paths are the **allowed Background Images**, the only values the backen
 ### Background Presets
 
 Each Preset has a stable `id` (used by the UI only, never stored), a faction, and a left and right
-battlegroup. The first Preset of each faction is that faction's **default**.
+battlegroup.
 
-| id                     | Faction  | Left                   | Right                    |
-| ---------------------- | -------- | ---------------------- | ------------------------ |
-| `german-1` (default)   | german   | `breakthrough_ger`     | `terror_ger`             |
-| `german-2`             | german   | `luftwaffe_ger`        | `siege_breaker_ger`      |
-| `german-3`             | german   | `mechanized_ger`       | `last_stand_ger`         |
-| `german-4`             | german   | `coastal_ger`          | `breakthrough_ger`       |
-| `dak-1` (default)      | dak      | `armored_ak`           | `dak_battlefield_ak`     |
-| `dak-2`                | dak      | `elite_forces_ak`      | `kriegsmarine_ak`        |
-| `dak-3`                | dak      | `italian_infantry_ak`  | `panzerjager_kommand_ak` |
-| `dak-4`                | dak      | `combined_arms_ak`     | `armored_ak`             |
-| `american-1` (default) | american | `armored_us`           | `paratroopers_us`        |
-| `american-2`           | american | `special_weapons_us`   | `spec_ops_us`            |
-| `american-3`           | american | `advanced_infantry_us` | `italian_partisan_us`    |
-| `american-4`           | american | `free_french_us`       | `armored_us`             |
-| `british-1` (default)  | british  | `armored_uk`           | `can_shock_uk`           |
-| `british-2`            | british  | `air_and_sea_uk`       | `special_services_uk`    |
-| `british-3`            | british  | `indian_artillery_uk`  | `polish_cavalry_uk`      |
-| `british-4`            | british  | `ausdefense_uk`        | `armored_uk`             |
+| id           | Faction  | Left                   | Right                    |
+| ------------ | -------- | ---------------------- | ------------------------ |
+| `german-1`   | german   | `breakthrough_ger`     | `terror_ger`             |
+| `german-2`   | german   | `luftwaffe_ger`        | `siege_breaker_ger`      |
+| `german-3`   | german   | `mechanized_ger`       | `last_stand_ger`         |
+| `german-4`   | german   | `coastal_ger`          | `breakthrough_ger`       |
+| `dak-1`      | dak      | `armored_ak`           | `dak_battlefield_ak`     |
+| `dak-2`      | dak      | `elite_forces_ak`      | `kriegsmarine_ak`        |
+| `dak-3`      | dak      | `italian_infantry_ak`  | `panzerjager_kommand_ak` |
+| `dak-4`      | dak      | `combined_arms_ak`     | `armored_ak`             |
+| `american-1` | american | `armored_us`           | `paratroopers_us`        |
+| `american-2` | american | `special_weapons_us`   | `spec_ops_us`            |
+| `american-3` | american | `advanced_infantry_us` | `italian_partisan_us`    |
+| `american-4` | american | `free_french_us`       | `armored_us`             |
+| `british-1`  | british  | `armored_uk`           | `can_shock_uk`           |
+| `british-2`  | british  | `air_and_sea_uk`       | `special_services_uk`    |
+| `british-3`  | british  | `indian_artillery_uk`  | `polish_cavalry_uk`      |
+| `british-4`  | british  | `ausdefense_uk`        | `armored_uk`             |
 
-The defaults were checked in the prototype. The other pairs have not been checked on the card
-yet; check them while building the Settings page and swap images where a pair looks wrong.
+All 16 pairs were checked on the card.
 
 ## Part 1: Backend (coh3-stats-be)
 
@@ -108,16 +107,17 @@ interface PlayerSettings {
   version?: number;
   private?: PlayerPrivacySettings;
   socials?: PlayerSocialSettings;
-  background?: PlayerBackgroundSettings | "automatic"; // new
+  background?: PlayerBackgroundSettings; // new
   updatedAt?: Timestamp;
 }
 ```
 
-| Stored value      | Meaning                                                           |
-| ----------------- | ----------------------------------------------------------------- |
-| missing           | **Off** (the default): no Background                              |
-| `{ left, right }` | The chosen Background                                             |
-| `"automatic"`     | Automatic: the default Preset of the Player's most played faction |
+| Stored value      | Meaning                              |
+| ----------------- | ------------------------------------ |
+| missing           | **Off** (the default): no Background |
+| `{ left, right }` | The Background the Player picked     |
+
+Nothing is ever picked for a Player: no art unless they choose a pair.
 
 Missing == default, as with the other settings: never write the default into the document.
 
@@ -133,9 +133,8 @@ Accept a new top-level key `background`:
 
 - `{ left, right }`: both strings, both in `BACKGROUND_IMAGES`, and the pair must equal one of
   `BACKGROUND_PRESETS`. Otherwise reject with `background is not an allowed Background`.
-- `"automatic"`: the default Preset of the most played faction.
 - `null`: removes the field, the Background is off.
-- Anything else: `background has to be an object, "automatic" or null`.
+- Anything else: `background has to be an object or null`.
 
 Put the pair check in its own function, `_isAllowedBackgroundPair(left, right)`. When the premium
 feature comes, this is the one place that changes (any two allowed images for a premium Player).
@@ -148,7 +147,7 @@ for `null`.
 Add `background` to `ResolvedPlayerSettings`:
 
 ```ts
-background: { left: string; right: string } | "automatic" | null; // null = off
+background: { left: string; right: string } | null; // null = off
 ```
 
 A stored value that is malformed or not in `BACKGROUND_IMAGES` resolves to `null` (off),
@@ -165,11 +164,11 @@ calls `playerStatsCache.invalidate(profileID)`.
 
 In `functions/src/tests/libs/players/player-settings.spec.ts`:
 
-- validate: each Preset pair accepted; `"automatic"` and `null` accepted; a non-Preset pair, an
+- validate: each Preset pair accepted; `null` accepted; a non-Preset pair, an
   unknown path, a full URL (`https://cdn.coh3stats.com/...`), a non-string and extra keys
   rejected;
-- the Firestore update for set, `"automatic"` and `null` (delete);
-- resolve: missing → `null`, `"automatic"` → `"automatic"`, a stored non-Preset pair of allowed images
+- the Firestore update for set and `null` (delete);
+- resolve: missing → `null`, a stored non-Preset pair of allowed images
   kept, an unknown path → `null`.
 
 ## Part 2: Settings page (coh3-stats)
@@ -183,20 +182,19 @@ The frontend copy of the catalog, used by the Settings page and the player card,
 `social-platforms.ts`:
 
 - `BACKGROUND_PRESETS`: `{ id, faction: raceType, left, right }[]` in the order of the table above;
-- `getDefaultBackgroundPreset(faction)`;
 - `getBackgroundImageUrl(path)`: `config.CDN_ASSETS_HOSTING + path`;
 - `getBackgroundThumbnailUrl(path)`: the same with `_large.webp` → `_medium.webp`;
 - `findBackgroundPreset(left, right)`: the Preset for a stored pair, or `undefined`;
 - `ALLOW_CUSTOM_BACKGROUND_PAIR = false`: the premium switch, see below.
 
 Unit tests in `__tests__/src/players/player-backgrounds.test.ts`: every Preset path follows the
-pattern, ids are unique, each faction has exactly one default, the thumbnail URL mapping.
+pattern, ids are unique, 4 Presets per faction, the thumbnail URL mapping.
 
 ### Types (`src/players/player-settings.ts`, `src/coh3/coh3-types.ts`)
 
 - `OwnPlayerSettingsResponse.settings.background` and `PlayerPublicSettings.background`:
-  `{ left: string; right: string } | "automatic" | null`;
-- `PlayerSettingsUpdate.background?: { left: string; right: string } | "automatic" | null`;
+  `{ left: string; right: string } | null`;
+- `PlayerSettingsUpdate.background?: { left: string; right: string } | null`;
 - `mapSettingsErrors`: map `background …` errors to the form (single field `background`).
 
 ### Route and menu
@@ -213,11 +211,10 @@ pattern, ids are unique, each faction has exactly one default, the thumbnail URL
   screens."
 - A radio card group (Mantine `Radio.Card` or `Chip` styled cards):
   - **None**: "No background" (value: `null`, the default);
-  - **Automatic**: "Art from your most played faction" (value: `"automatic"`);
   - one card per Preset, grouped by faction under a faction heading with the faction icon
     (`FactionIcon`). The card shows the two `_medium` thumbnails side by side (left, right), no
     text needed beyond an accessible label such as "Wehrmacht: Breakthrough and Terror".
-- The selected card is the loaded value: None for `null`, Automatic for `"automatic"`, the matching
+- The selected card is the loaded value: None for `null`, the matching
   Preset for a pair. A stored pair that matches no Preset (later: a premium custom pair) shows as
   "Custom" and stays selected until the Player picks something else.
 - Save button, disabled while the selection equals the loaded value. The PATCH body is just
@@ -233,7 +230,7 @@ Texts go into the `settings` namespace (English only, like the other sections).
 ### Tests
 
 React Testing Library in `__tests__/screens/settings`, like the Social Links tests: loads and
-selects the stored value (None, Automatic, a Preset, an unknown pair as Custom), Save sends only
+selects the stored value (None, a Preset, an unknown pair as Custom), Save sends only
 `background`, `400` shows the form error, `canEdit: false` disables the cards.
 
 ## Part 3: Player card (coh3-stats)
@@ -242,15 +239,11 @@ selects the stored value (None, Automatic, a Preset, an unknown pair as Custom),
 
 In `screens/players/index.tsx`, from `playerProfile?.settings.background`:
 
-| Value             | Shown                                                                                                       |
-| ----------------- | ----------------------------------------------------------------------------------------------------------- |
-| `{ left, right }` | that pair                                                                                                   |
-| `null`            | nothing (the default)                                                                                       |
-| `"automatic"`     | the default Preset of the most played faction (most wins + losses over all modes in `playerData.standings`) |
-| profile missing   | same as `null` (the profile failed to load)                                                                 |
-| no games at all   | nothing                                                                                                     |
-
-`getMostPlayedRace(standings)` already exists in the prototype.
+| Value             | Shown                                |
+| ----------------- | ------------------------------------ |
+| `{ left, right }` | that pair                            |
+| `null`            | nothing (the default)                |
+| profile missing   | nothing (the profile failed to load) |
 
 ### Rendering
 
@@ -317,8 +310,7 @@ CSS (from the prototype, with the overlap cut to 30%):
 
 ### Tests
 
-- Unit: `getMostPlayedRace`, and the value → shown pair logic from the table above (pure function,
-  e.g. `resolvePlayerCardBackground(settingsBackground, standings)`).
+- Unit: `toBackgroundSetting` (a missing or malformed value is off).
 - Playwright (`e2e/regression`): at 1920px wide the player card has `player-card-background` with
   two images; at 1280px it is not visible; no horizontal scroll at either width.
 

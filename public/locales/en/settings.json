@@ -96,10 +96,6 @@
   "background": {
     "intro": "Shown on the sides of your player card on wide screens.",
     "label": "Choose a background",
-    "automatic": {
-      "label": "Automatic",
-      "description": "Art from your most played faction"
-    },
     "none": {
       "label": "None",
       "description": "No background"
@@ -108,7 +104,6 @@
       "label": "Custom",
       "description": "Your own pair of images"
     },
-    "preview": "Preview",
-    "previewAutomatic": "Automatic picks the art of the faction you play the most."
+    "preview": "Preview"
   }
 }

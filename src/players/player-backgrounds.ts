@@ -8,7 +8,7 @@
  */
 import config from "../../config";
 import { localizedNames } from "../coh3/coh3-data";
-import { InternalStandings, raceType } from "../coh3/coh3-types";
+import { raceType } from "../coh3/coh3-types";
 
 /** A stored Background: two CDN paths without the host */
 export interface BackgroundPair {
@@ -16,8 +16,8 @@ export interface BackgroundPair {
   right: string;
 }
 
-/** `null` = off (the default), `"automatic"` = the default Preset of the most played faction */
-export type BackgroundSetting = BackgroundPair | "automatic" | null;
+/** `null` = off (the default). Only ever what the Player picked, nothing is chosen for them */
+export type BackgroundSetting = BackgroundPair | null;
 
 export interface BackgroundPreset extends BackgroundPair {
   /** Stable, used by the UI only, never stored */
@@ -53,7 +53,7 @@ const preset = (
   right: battlegroupImage(faction, right),
 });
 
-/** In display order; the first Preset of each faction is its default */
+/** In display order */
 export const BACKGROUND_PRESETS: BackgroundPreset[] = [
   preset("german-1", "german", "breakthrough_ger", "terror_ger"),
   preset("german-2", "german", "luftwaffe_ger", "siege_breaker_ger"),
@@ -72,9 +72,6 @@ export const BACKGROUND_PRESETS: BackgroundPreset[] = [
   preset("british-3", "british", "indian_artillery_uk", "polish_cavalry_uk"),
   preset("british-4", "british", "ausdefense_uk", "armored_uk"),
 ];
-
-export const getDefaultBackgroundPreset = (faction: raceType): BackgroundPreset =>
-  BACKGROUND_PRESETS.find((item) => item.faction === faction) as BackgroundPreset;
 
 export const getBackgroundImageUrl = (path: string) => `${config.CDN_ASSETS_HOSTING}${path}`;
 
@@ -107,7 +104,6 @@ export const getBackgroundPresetLabel = (item: BackgroundPreset) =>
 
 /** The API value, tolerating an old backend / cached response without the field */
 export const toBackgroundSetting = (value: unknown): BackgroundSetting => {
-  if (value === "automatic") return "automatic";
   if (
     value &&
     typeof value === "object" &&
@@ -120,43 +116,6 @@ export const toBackgroundSetting = (value: unknown): BackgroundSetting => {
 };
 
 export const isSameBackgroundSetting = (a: BackgroundSetting, b: BackgroundSetting) => {
-  if (a === null || b === null || a === "automatic" || b === "automatic") return a === b;
+  if (a === null || b === null) return a === b;
   return a.left === b.left && a.right === b.right;
-};
-
-/** The faction with the most games (wins + losses) over all the modes, `null` without games */
-export const getMostPlayedRace = (standings: InternalStandings | undefined): raceType | null => {
-  let best: raceType | null = null;
-  let bestGames = 0;
-  for (const [race, leaderboards] of Object.entries(standings || {}) as Array<
-    [raceType, InternalStandings[raceType]]
-  >) {
-    const games = Object.values(leaderboards || {}).reduce(
-      (acc, stat) => acc + (stat?.wins || 0) + (stat?.losses || 0),
-      0,
-    );
-    if (games > bestGames) {
-      best = race;
-      bestGames = games;
-    }
-  }
-  return best;
-};
-
-/**
- * The pair shown on the player card, `null` = nothing. Off by default (also when the profile
- * failed to load). Automatic is the default Preset of the most played faction, nothing for a
- * Player without games.
- */
-export const resolvePlayerCardBackground = (
-  setting: BackgroundSetting | undefined,
-  standings: InternalStandings | undefined,
-): BackgroundPair | null => {
-  if (!setting) return null;
-  if (setting !== "automatic") return { left: setting.left, right: setting.right };
-
-  const faction = getMostPlayedRace(standings);
-  if (!faction) return null;
-  const { left, right } = getDefaultBackgroundPreset(faction);
-  return { left, right };
 };
