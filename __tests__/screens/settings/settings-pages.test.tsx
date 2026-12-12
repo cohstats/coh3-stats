@@ -731,6 +731,74 @@ describe("background section", () => {
     expect(saveButton()).toBeDisabled();
   });
 
+  describe("a save that finishes after leaving and coming back", () => {
+    const custom = { left: BACKGROUND_PRESETS[0].right, right: BACKGROUND_PRESETS[12].left };
+    const deferSave = () => {
+      const answer: { save: (response: Response) => void } = { save: () => undefined };
+      patchSettings.mockImplementation(
+        () =>
+          new Promise<Response>((resolve) => {
+            answer.save = resolve;
+          }),
+      );
+      return answer;
+    };
+    const saveThenLeaveAndComeBack = async (pick: () => HTMLInputElement) => {
+      getSettings = () => jsonResponse(200, makeSettings({ background: custom }));
+      jest.spyOn(window, "confirm").mockReturnValue(true);
+      login();
+      goTo("/settings/background");
+      const view = renderPage(BackgroundSettingsPage);
+      await screen.findByTestId("background-form");
+
+      fireEvent.click(pick());
+      fireEvent.click(saveButton());
+      await waitFor(() => expect(patchSettings).toHaveBeenCalled());
+
+      goTo("/settings/socials");
+      view.rerender(pageTree(SocialsSettingsPage));
+      goTo("/settings/background");
+      view.rerender(pageTree(BackgroundSettingsPage));
+      await screen.findByTestId("background-form");
+    };
+
+    test("an unedited selection follows the saved value", async () => {
+      const answer = deferSave();
+      await saveThenLeaveAndComeBack(() => radio("Wehrmacht: Luftwaffe and Siege Breaker"));
+      // Still the old value until the save finishes
+      expect(radio(/^Custom/)).toBeChecked();
+
+      await act(async () => {
+        answer.save(jsonResponse(200, makeSettings({ background: pairOf(german2) })));
+      });
+
+      expect(await screen.findByText("Settings saved")).toBeInTheDocument();
+      expect(radio("Wehrmacht: Luftwaffe and Siege Breaker")).toBeChecked();
+      expect(saveButton()).toBeDisabled();
+    });
+
+    test("an explicit Custom pick keeps its card and pair when the save clears it", async () => {
+      const answer = deferSave();
+      await saveThenLeaveAndComeBack(() => radio(/^None/));
+      fireEvent.click(radio(/^Custom/));
+
+      await act(async () => {
+        answer.save(jsonResponse(200, makeSettings({ background: null })));
+      });
+
+      expect(await screen.findByText("Settings saved")).toBeInTheDocument();
+      expect(radio(/^Custom/)).toBeChecked();
+      expect(saveButton()).toBeEnabled();
+
+      patchSettings.mockImplementation(() =>
+        jsonResponse(200, makeSettings({ background: custom })),
+      );
+      fireEvent.click(saveButton());
+      await waitFor(() => expect(patchBodies()).toHaveLength(2));
+      expect(patchBodies()[1]).toEqual({ background: custom });
+    });
+  });
+
   test("Save sends only the background", async () => {
     patchSettings.mockImplementation((body) =>
       jsonResponse(200, makeSettings({ background: body.background })),
