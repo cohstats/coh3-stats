@@ -79,14 +79,20 @@ test.describe("Player Page - background", () => {
     const playerPage = new PlayerPage(page);
     await playerPage.navigate();
     // The art is off by default, only a player who picked it has it
-    const setting = await page.evaluate(() => {
+    const profile = await page.evaluate(() => {
       type NextData = {
         props?: { pageProps?: { playerProfile?: { settings?: { background?: unknown } } } };
       };
       const data = (window as unknown as { __NEXT_DATA__?: NextData }).__NEXT_DATA__;
-      return data?.props?.pageProps?.playerProfile?.settings?.background;
+      return data?.props?.pageProps?.playerProfile ?? null;
     });
-    test.skip(!setting, "The pinned player has no background (off by default)");
+    // A missing profile is a failure, not "no background"
+    expect(profile, "the player profile should load").not.toBeNull();
+    const setting = profile?.settings?.background;
+    test.skip(
+      setting === null || setting === undefined,
+      "The pinned player has no background (off by default)",
+    );
 
     const background = playerPage.playerCard.getByTestId("player-card-background");
     await expect(background).toBeVisible();
