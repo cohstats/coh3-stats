@@ -193,7 +193,7 @@ export const getPlayerCardRoute = (playerId: string | number) => {
   return encodeURI(`/players/${playerId}`);
 };
 
-export type SettingsSection = "account" | "privacy" | "socials";
+export type SettingsSection = "account" | "privacy" | "socials" | "background";
 
 /** /settings or /settings/<section>, always the logged-in User's own settings */
 export const getSettingsRoute = (section?: SettingsSection) => {

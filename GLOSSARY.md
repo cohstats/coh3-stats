@@ -41,3 +41,6 @@ A switch that hides one part of a player card (activity, nemesis, detailed stats
 
 **Social Link**
 A handle on another platform (Twitch, YouTube, X, Reddit, Discord, TikTok, Instagram, Bluesky) linked to a Player's card. Stored as the handle only, never as a URL.
+
+**Background**
+The pair of battlegroup art images shown on the sides of a Player's card on wide screens, `{ left, right }`, picked at `/settings/background` from predefined pairs (Background Presets). Not set means Automatic: the default Preset of the Player's most played faction. Can be turned off ("none").

@@ -1,0 +1,66 @@
+.card {
+  padding: var(--mantine-spacing-sm);
+  border-radius: var(--mantine-radius-md);
+  height: 100%;
+}
+
+.card[data-checked] {
+  border-color: var(--mantine-primary-color-filled);
+}
+
+.card:disabled,
+.card[data-disabled] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.thumbnails {
+  flex: 1;
+  min-width: 0;
+}
+
+.thumbnail {
+  flex: 1;
+  aspect-ratio: 1;
+  max-width: 96px;
+  border-radius: var(--mantine-radius-sm);
+  background-size: cover;
+  background-position: center;
+}
+
+/* A small version of the player card sides, see `player-card-background.module.css` */
+.preview {
+  position: relative;
+  height: 160px;
+  border-radius: var(--mantine-radius-md);
+  border: 1px solid var(--mantine-color-default-border);
+  overflow: hidden;
+}
+
+.previewSide {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 30%;
+  background-size: cover;
+  background-repeat: no-repeat;
+  opacity: 0.7;
+}
+
+.previewLeft {
+  left: 0;
+  background-position: right top;
+  mask-image:
+    linear-gradient(to right, black 55%, transparent 100%),
+    linear-gradient(to bottom, black 45%, transparent 100%);
+  mask-composite: intersect;
+}
+
+.previewRight {
+  right: 0;
+  background-position: left top;
+  mask-image:
+    linear-gradient(to left, black 55%, transparent 100%),
+    linear-gradient(to bottom, black 45%, transparent 100%);
+  mask-composite: intersect;
+}

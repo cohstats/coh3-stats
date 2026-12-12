@@ -39,6 +39,11 @@ import CountryFlag from "../../components/country-flag";
 import PlayerIdIcon from "./tabs/components/player-id-icon";
 import PlayerSummary from "./tabs/components/player-summary";
 import PlayerSocialLinks from "./tabs/components/player-social-links";
+import PlayerCardBackground from "./tabs/components/player-card-background";
+import {
+  resolvePlayerCardBackground,
+  toBackgroundSetting,
+} from "../../src/players/player-backgrounds";
 import DetailedStatsTab from "./tabs/detailed-stats-tab/detailed-stats-tab";
 import PlayerRecentMatchesTab from "./tabs/recent-matches-tab/player-recent-matches-tab";
 import PlayerStandingsTab from "./tabs/standings-tab/player-standings-tab";
@@ -281,6 +286,11 @@ const PlayerCard = ({
   };
 
   const playerSummary = calculatePlayerSummary(playerData.standings);
+  // Missing profile (failed to load) or an old backend without the field = Automatic
+  const cardBackground = resolvePlayerCardBackground(
+    toBackgroundSetting(playerProfile?.settings.background),
+    playerData.standings,
+  );
 
   // Create SEO props for player page
   const seoProps = createPlayerSEO(t, playerData, playerSummary, platform, locale);
@@ -320,9 +330,13 @@ const PlayerCard = ({
           steamProfileUrl,
         })}
       />
-      <Container fluid p={0} data-testid="player-card">
+      <Container fluid p={0} pos="relative" data-testid="player-card">
+        {cardBackground && (
+          <PlayerCardBackground left={cardBackground.left} right={cardBackground.right} />
+        )}
         <Container
           fluid
+          pos="relative"
           pl={{ base: 1, xs: "md" }}
           pr={{ base: 1, xs: "md" }}
           pb={{ base: "xs", md: 0 }}
@@ -377,6 +391,7 @@ const PlayerCard = ({
           </Group>
         </Container>
         <Tabs
+          pos="relative"
           variant={"outline"}
           keepMounted={false}
           value={activeTab}
