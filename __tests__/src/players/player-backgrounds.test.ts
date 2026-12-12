@@ -89,14 +89,14 @@ describe("findBackgroundPreset", () => {
 });
 
 describe("toBackgroundSetting", () => {
-  test("missing or malformed is Automatic", () => {
-    for (const value of [undefined, null, "auto", 1, { left: "a" }]) {
+  test("missing or malformed is off", () => {
+    for (const value of [undefined, null, "auto", "none", 1, { left: "a" }]) {
       expect(toBackgroundSetting(value)).toBeNull();
     }
   });
 
-  test("keeps none and a pair, without extra keys", () => {
-    expect(toBackgroundSetting("none")).toBe("none");
+  test("keeps automatic and a pair, without extra keys", () => {
+    expect(toBackgroundSetting("automatic")).toBe("automatic");
     expect(toBackgroundSetting({ left: "a", right: "b", extra: 1 })).toEqual({
       left: "a",
       right: "b",
@@ -107,8 +107,8 @@ describe("toBackgroundSetting", () => {
 describe("isSameBackgroundSetting", () => {
   test("compares pairs by value", () => {
     expect(isSameBackgroundSetting(null, null)).toBe(true);
-    expect(isSameBackgroundSetting("none", "none")).toBe(true);
-    expect(isSameBackgroundSetting(null, "none")).toBe(false);
+    expect(isSameBackgroundSetting("automatic", "automatic")).toBe(true);
+    expect(isSameBackgroundSetting(null, "automatic")).toBe(false);
     expect(isSameBackgroundSetting({ left: "a", right: "b" }, { left: "a", right: "b" })).toBe(
       true,
     );
@@ -141,17 +141,19 @@ describe("resolvePlayerCardBackground", () => {
     expect(resolvePlayerCardBackground(pair, standings)).toEqual(pair);
   });
 
-  test("none shows nothing", () => {
-    expect(resolvePlayerCardBackground("none", standings)).toBeNull();
+  test("off (the default) or a missing profile shows nothing", () => {
+    expect(resolvePlayerCardBackground(null, standings)).toBeNull();
+    expect(resolvePlayerCardBackground(undefined, standings)).toBeNull();
   });
 
-  test("Automatic or a missing profile shows the default of the most played faction", () => {
-    const expected = { left: dakDefault.left, right: dakDefault.right };
-    expect(resolvePlayerCardBackground(null, standings)).toEqual(expected);
-    expect(resolvePlayerCardBackground(undefined, standings)).toEqual(expected);
+  test("Automatic shows the default of the most played faction", () => {
+    expect(resolvePlayerCardBackground("automatic", standings)).toEqual({
+      left: dakDefault.left,
+      right: dakDefault.right,
+    });
   });
 
   test("Automatic without any games shows nothing", () => {
-    expect(resolvePlayerCardBackground(null, standingsWith({}))).toBeNull();
+    expect(resolvePlayerCardBackground("automatic", standingsWith({}))).toBeNull();
   });
 });

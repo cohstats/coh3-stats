@@ -32,7 +32,7 @@ export interface OwnPlayerSettingsResponse {
     private: Record<PrivacyKey, boolean>;
     /** handles only, never URLs */
     socials: Partial<Record<SocialPlatform, string>>;
-    /** null = Automatic. Missing from an old backend, read it with `toBackgroundSetting` */
+    /** null = off. Missing from an old backend, read it with `toBackgroundSetting` */
     background?: BackgroundSetting;
   };
   /** ms */
@@ -44,7 +44,7 @@ export interface PlayerSettingsUpdate {
   private?: Partial<Record<PrivacyKey, boolean>>;
   /** null or "" removes */
   socials?: Partial<Record<SocialPlatform, string | null>>;
-  /** null = back to Automatic */
+  /** null = off */
   background?: BackgroundSetting;
 }
 

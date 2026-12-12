@@ -694,16 +694,16 @@ describe("background section", () => {
     ).toBe("/settings/background");
   });
 
-  test("a missing background (old backend) and null select Automatic", async () => {
+  test("a missing background (old backend) and null select None, the default", async () => {
     await openBackground();
-    expect(radio(/^Automatic/)).toBeChecked();
+    expect(radio(/^None/)).toBeChecked();
     expect(saveButton()).toBeDisabled();
   });
 
-  test("selects None", async () => {
-    getSettings = () => jsonResponse(200, makeSettings({ background: "none" }));
+  test("selects Automatic", async () => {
+    getSettings = () => jsonResponse(200, makeSettings({ background: "automatic" }));
     await openBackground();
-    expect(radio(/^None/)).toBeChecked();
+    expect(radio(/^Automatic/)).toBeChecked();
   });
 
   test("selects the stored Preset, one card per Preset grouped by faction", async () => {
@@ -747,12 +747,12 @@ describe("background section", () => {
     expect(saveButton()).toBeDisabled();
   });
 
-  test("going back to Automatic sends null", async () => {
-    getSettings = () => jsonResponse(200, makeSettings({ background: "none" }));
+  test("turning it off sends null", async () => {
+    getSettings = () => jsonResponse(200, makeSettings({ background: "automatic" }));
     patchSettings.mockImplementation(() => jsonResponse(200, makeSettings({ background: null })));
     await openBackground();
 
-    fireEvent.click(radio(/^Automatic/));
+    fireEvent.click(radio(/^None/));
     fireEvent.click(saveButton());
     await screen.findByText("Settings saved");
     expect(patchBodies()).toEqual([{ background: null }]);
@@ -767,7 +767,7 @@ describe("background section", () => {
     );
     await openBackground();
 
-    fireEvent.click(radio(/^None/));
+    fireEvent.click(radio(/^Automatic/));
     fireEvent.click(saveButton());
 
     const formErrors = await screen.findByTestId("settings-form-errors");

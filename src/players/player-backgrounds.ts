@@ -16,8 +16,8 @@ export interface BackgroundPair {
   right: string;
 }
 
-/** `null` = Automatic (the default Preset of the most played faction), `"none"` = off */
-export type BackgroundSetting = BackgroundPair | "none" | null;
+/** `null` = off (the default), `"automatic"` = the default Preset of the most played faction */
+export type BackgroundSetting = BackgroundPair | "automatic" | null;
 
 export interface BackgroundPreset extends BackgroundPair {
   /** Stable, used by the UI only, never stored */
@@ -107,7 +107,7 @@ export const getBackgroundPresetLabel = (item: BackgroundPreset) =>
 
 /** The API value, tolerating an old backend / cached response without the field */
 export const toBackgroundSetting = (value: unknown): BackgroundSetting => {
-  if (value === "none") return "none";
+  if (value === "automatic") return "automatic";
   if (
     value &&
     typeof value === "object" &&
@@ -120,7 +120,7 @@ export const toBackgroundSetting = (value: unknown): BackgroundSetting => {
 };
 
 export const isSameBackgroundSetting = (a: BackgroundSetting, b: BackgroundSetting) => {
-  if (a === null || b === null || a === "none" || b === "none") return a === b;
+  if (a === null || b === null || a === "automatic" || b === "automatic") return a === b;
   return a.left === b.left && a.right === b.right;
 };
 
@@ -144,15 +144,16 @@ export const getMostPlayedRace = (standings: InternalStandings | undefined): rac
 };
 
 /**
- * The pair shown on the player card, `null` = nothing. Automatic (also when the profile failed
- * to load) is the default Preset of the most played faction, nothing for a Player without games.
+ * The pair shown on the player card, `null` = nothing. Off by default (also when the profile
+ * failed to load). Automatic is the default Preset of the most played faction, nothing for a
+ * Player without games.
  */
 export const resolvePlayerCardBackground = (
   setting: BackgroundSetting | undefined,
   standings: InternalStandings | undefined,
 ): BackgroundPair | null => {
-  if (setting === "none") return null;
-  if (setting) return { left: setting.left, right: setting.right };
+  if (!setting) return null;
+  if (setting !== "automatic") return { left: setting.left, right: setting.right };
 
   const faction = getMostPlayedRace(standings);
   if (!faction) return null;

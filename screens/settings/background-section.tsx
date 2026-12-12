@@ -36,8 +36,8 @@ const FACTIONS: raceType[] = ["german", "dak", "american", "british"];
 
 /** Radio value of a setting: a Preset id, or one of the fixed choices */
 const toRadioValue = (setting: BackgroundSetting): string => {
-  if (setting === null) return AUTOMATIC;
-  if (setting === "none") return NONE;
+  if (setting === null) return NONE;
+  if (setting === "automatic") return AUTOMATIC;
   return findBackgroundPreset(setting)?.id ?? CUSTOM;
 };
 
@@ -46,8 +46,8 @@ const fromRadioValue = (
   loaded: BackgroundSetting,
   custom: BackgroundPair | null,
 ): BackgroundSetting => {
-  if (value === AUTOMATIC) return null;
-  if (value === NONE) return "none";
+  if (value === NONE) return null;
+  if (value === AUTOMATIC) return "automatic";
   if (value === CUSTOM) return custom ?? loaded;
   const preset = BACKGROUND_PRESETS.find((item) => item.id === value);
   return preset ? { left: preset.left, right: preset.right } : loaded;
@@ -55,7 +55,7 @@ const fromRadioValue = (
 
 /** A stored pair that isn't one of the Presets */
 const toCustomPair = (setting: BackgroundSetting): BackgroundPair | null =>
-  setting && setting !== "none" && !findBackgroundPreset(setting) ? setting : null;
+  setting && setting !== "automatic" && !findBackgroundPreset(setting) ? setting : null;
 
 const Thumbnails = ({ pair }: { pair: BackgroundPair }) => (
   <Group gap={4} wrap="nowrap" className={classes.thumbnails} aria-hidden>
@@ -129,14 +129,14 @@ const PairCard = ({
 /** The chosen pair with the same fades as on the player card */
 const Preview = ({ setting }: { setting: BackgroundSetting }) => {
   const { t } = useTranslation("settings");
-  if (setting === "none") return null;
+  if (setting === null) return null;
 
   return (
     <Stack gap={4} mt="lg" data-testid="background-preview">
       <Text size="sm" fw={600}>
         {t("background.preview")}
       </Text>
-      {setting === null ? (
+      {setting === "automatic" ? (
         <Text size="sm" c="dimmed">
           {t("background.previewAutomatic")}
         </Text>
@@ -202,15 +202,15 @@ const BackgroundForm = ({ data }: { data: OwnPlayerSettingsResponse | null }) =>
           <Stack gap="lg" mt="xs">
             <SimpleGrid cols={{ base: 1, xs: 2, md: 3 }} spacing="sm">
               <TextCard
-                value={AUTOMATIC}
-                label={t("background.automatic.label")}
-                description={t("background.automatic.description")}
-                disabled={disabled}
-              />
-              <TextCard
                 value={NONE}
                 label={t("background.none.label")}
                 description={t("background.none.description")}
+                disabled={disabled}
+              />
+              <TextCard
+                value={AUTOMATIC}
+                label={t("background.automatic.label")}
+                description={t("background.automatic.description")}
                 disabled={disabled}
               />
               {customPair && (

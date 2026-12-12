@@ -286,7 +286,7 @@ const PlayerCard = ({
   };
 
   const playerSummary = calculatePlayerSummary(playerData.standings);
-  // Missing profile (failed to load) or an old backend without the field = Automatic
+  // Missing profile (failed to load) or an old backend without the field = off
   const cardBackground = resolvePlayerCardBackground(
     toBackgroundSetting(playerProfile?.settings.background),
     playerData.standings,

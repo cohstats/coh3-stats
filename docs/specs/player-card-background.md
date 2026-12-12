@@ -108,16 +108,16 @@ interface PlayerSettings {
   version?: number;
   private?: PlayerPrivacySettings;
   socials?: PlayerSocialSettings;
-  background?: PlayerBackgroundSettings | "none"; // new
+  background?: PlayerBackgroundSettings | "automatic"; // new
   updatedAt?: Timestamp;
 }
 ```
 
-| Stored value      | Meaning                                                               |
-| ----------------- | --------------------------------------------------------------------- |
-| missing           | **Automatic**: the default Preset of the Player's most played faction |
-| `{ left, right }` | The chosen Background                                                 |
-| `"none"`          | The Player turned the Background off                                  |
+| Stored value      | Meaning                                                           |
+| ----------------- | ----------------------------------------------------------------- |
+| missing           | **Off** (the default): no Background                              |
+| `{ left, right }` | The chosen Background                                             |
+| `"automatic"`     | Automatic: the default Preset of the Player's most played faction |
 
 Missing == default, as with the other settings: never write the default into the document.
 
@@ -133,9 +133,9 @@ Accept a new top-level key `background`:
 
 - `{ left, right }`: both strings, both in `BACKGROUND_IMAGES`, and the pair must equal one of
   `BACKGROUND_PRESETS`. Otherwise reject with `background is not an allowed Background`.
-- `"none"`: turns the Background off.
-- `null`: removes the field, back to Automatic.
-- Anything else: `background has to be an object, "none" or null`.
+- `"automatic"`: the default Preset of the most played faction.
+- `null`: removes the field, the Background is off.
+- Anything else: `background has to be an object, "automatic" or null`.
 
 Put the pair check in its own function, `_isAllowedBackgroundPair(left, right)`. When the premium
 feature comes, this is the one place that changes (any two allowed images for a premium Player).
@@ -148,10 +148,10 @@ for `null`.
 Add `background` to `ResolvedPlayerSettings`:
 
 ```ts
-background: { left: string; right: string } | "none" | null; // null = Automatic
+background: { left: string; right: string } | "automatic" | null; // null = off
 ```
 
-A stored value that is malformed or not in `BACKGROUND_IMAGES` resolves to `null` (Automatic),
+A stored value that is malformed or not in `BACKGROUND_IMAGES` resolves to `null` (off),
 the same way a bad Social handle is dropped. Do **not** apply the Preset pair check when
 resolving: once a premium Player saves a custom pair, it must keep showing. Only the image
 allowlist applies.
@@ -165,11 +165,11 @@ calls `playerStatsCache.invalidate(profileID)`.
 
 In `functions/src/tests/libs/players/player-settings.spec.ts`:
 
-- validate: each Preset pair accepted; `"none"` and `null` accepted; a non-Preset pair, an
+- validate: each Preset pair accepted; `"automatic"` and `null` accepted; a non-Preset pair, an
   unknown path, a full URL (`https://cdn.coh3stats.com/...`), a non-string and extra keys
   rejected;
-- the Firestore update for set, `"none"` and `null` (delete);
-- resolve: missing → `null`, `"none"` → `"none"`, a stored non-Preset pair of allowed images
+- the Firestore update for set, `"automatic"` and `null` (delete);
+- resolve: missing → `null`, `"automatic"` → `"automatic"`, a stored non-Preset pair of allowed images
   kept, an unknown path → `null`.
 
 ## Part 2: Settings page (coh3-stats)
@@ -195,8 +195,8 @@ pattern, ids are unique, each faction has exactly one default, the thumbnail URL
 ### Types (`src/players/player-settings.ts`, `src/coh3/coh3-types.ts`)
 
 - `OwnPlayerSettingsResponse.settings.background` and `PlayerPublicSettings.background`:
-  `{ left: string; right: string } | "none" | null`;
-- `PlayerSettingsUpdate.background?: { left: string; right: string } | "none" | null`;
+  `{ left: string; right: string } | "automatic" | null`;
+- `PlayerSettingsUpdate.background?: { left: string; right: string } | "automatic" | null`;
 - `mapSettingsErrors`: map `background …` errors to the form (single field `background`).
 
 ### Route and menu
@@ -212,12 +212,12 @@ pattern, ids are unique, each faction has exactly one default, the thumbnail URL
 - Title "Profile background", one line of help: "Shown on the sides of your player card on wide
   screens."
 - A radio card group (Mantine `Radio.Card` or `Chip` styled cards):
-  - **Automatic**: "Art from your most played faction" (value: `null`);
-  - **None**: "No background" (value: `"none"`);
+  - **None**: "No background" (value: `null`, the default);
+  - **Automatic**: "Art from your most played faction" (value: `"automatic"`);
   - one card per Preset, grouped by faction under a faction heading with the faction icon
     (`FactionIcon`). The card shows the two `_medium` thumbnails side by side (left, right), no
     text needed beyond an accessible label such as "Wehrmacht: Breakthrough and Terror".
-- The selected card is the loaded value: Automatic for `null`, None for `"none"`, the matching
+- The selected card is the loaded value: None for `null`, Automatic for `"automatic"`, the matching
   Preset for a pair. A stored pair that matches no Preset (later: a premium custom pair) shows as
   "Custom" and stays selected until the Player picks something else.
 - Save button, disabled while the selection equals the loaded value. The PATCH body is just
@@ -233,7 +233,7 @@ Texts go into the `settings` namespace (English only, like the other sections).
 ### Tests
 
 React Testing Library in `__tests__/screens/settings`, like the Social Links tests: loads and
-selects the stored value (Automatic, None, a Preset, an unknown pair as Custom), Save sends only
+selects the stored value (None, Automatic, a Preset, an unknown pair as Custom), Save sends only
 `background`, `400` shows the form error, `canEdit: false` disables the cards.
 
 ## Part 3: Player card (coh3-stats)
@@ -245,9 +245,9 @@ In `screens/players/index.tsx`, from `playerProfile?.settings.background`:
 | Value             | Shown                                                                                                       |
 | ----------------- | ----------------------------------------------------------------------------------------------------------- |
 | `{ left, right }` | that pair                                                                                                   |
-| `"none"`          | nothing                                                                                                     |
-| `null`            | the default Preset of the most played faction (most wins + losses over all modes in `playerData.standings`) |
-| profile missing   | same as `null` (the profile failed to load; the standings are still there)                                  |
+| `null`            | nothing (the default)                                                                                       |
+| `"automatic"`     | the default Preset of the most played faction (most wins + losses over all modes in `playerData.standings`) |
+| profile missing   | same as `null` (the profile failed to load)                                                                 |
 | no games at all   | nothing                                                                                                     |
 
 `getMostPlayedRace(standings)` already exists in the prototype.

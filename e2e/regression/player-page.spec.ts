@@ -78,7 +78,7 @@ test.describe("Player Page - background", () => {
     await page.setViewportSize({ width: 1920, height: 1080 });
     const playerPage = new PlayerPage(page);
     await playerPage.navigate();
-    // A player can turn the art off; that's a valid live state, not a regression
+    // The art is off by default, only a player who picked it has it
     const setting = await page.evaluate(() => {
       type NextData = {
         props?: { pageProps?: { playerProfile?: { settings?: { background?: unknown } } } };
@@ -86,7 +86,7 @@ test.describe("Player Page - background", () => {
       const data = (window as unknown as { __NEXT_DATA__?: NextData }).__NEXT_DATA__;
       return data?.props?.pageProps?.playerProfile?.settings?.background;
     });
-    test.skip(setting === "none", "The pinned player turned the background off");
+    test.skip(!setting, "The pinned player has no background (off by default)");
 
     const background = playerPage.playerCard.getByTestId("player-card-background");
     await expect(background).toBeVisible();
