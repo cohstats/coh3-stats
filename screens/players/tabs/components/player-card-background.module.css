@@ -1,0 +1,56 @@
+/* The layer is as wide as the viewport, it shouldn't add a horizontal scroll (100vw includes the scrollbar) */
+:global(body):has(.sides) {
+  overflow-x: clip;
+}
+
+/* Battlegroup art in the empty space next to the content */
+.sides {
+  /* config.mainContainerSize */
+  --content-width: min(100vw, 1310px);
+  /* How far the art goes under the content */
+  --overlap: 48px;
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  /* Up to the site header, the content container has xs padding */
+  top: calc(-1 * var(--mantine-spacing-xs));
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  height: 900px;
+}
+
+/* Narrower screens have no real gutter. A display: none element's background is not fetched. */
+@media (max-width: 1439.98px) {
+  .sides {
+    display: none;
+  }
+}
+
+.side {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: calc((100vw - var(--content-width)) / 2 + var(--overlap));
+  background-size: cover;
+  background-repeat: no-repeat;
+  opacity: 0.7;
+}
+
+.sideLeft {
+  left: 0;
+  background-position: right top;
+  mask-image:
+    linear-gradient(to right, black 55%, transparent 100%),
+    linear-gradient(to bottom, black 45%, transparent 100%);
+  mask-composite: intersect;
+}
+
+.sideRight {
+  right: 0;
+  background-position: left top;
+  mask-image:
+    linear-gradient(to left, black 55%, transparent 100%),
+    linear-gradient(to bottom, black 45%, transparent 100%);
+  mask-composite: intersect;
+}

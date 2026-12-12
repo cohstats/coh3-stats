@@ -7,7 +7,8 @@
   "sections": {
     "account": "Account",
     "privacy": "Privacy",
-    "socials": "Social links"
+    "socials": "Social links",
+    "background": "Profile background"
   },
   "menu": {
     "label": "Settings sections",
@@ -91,5 +92,23 @@
       "instagram": "1 to 30 characters: letters, numbers, dots and underscores.",
       "bluesky": "3 to 64 characters: letters, numbers, dots and dashes, e.g. name.bsky.social."
     }
+  },
+  "background": {
+    "intro": "Shown on the sides of your player card on wide screens.",
+    "label": "Choose a background",
+    "automatic": {
+      "label": "Automatic",
+      "description": "Art from your most played faction"
+    },
+    "none": {
+      "label": "None",
+      "description": "No background"
+    },
+    "custom": {
+      "label": "Custom",
+      "description": "Your own pair of images"
+    },
+    "preview": "Preview",
+    "previewAutomatic": "Automatic picks the art of the faction you play the most."
   }
 }

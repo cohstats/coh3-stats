@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, Page } from "@playwright/test";
 import { PlayerPage } from "../page-objects/player-page";
 import { MISSING, PLAYER_TABS, TEST_PLAYER } from "../fixtures/test-data";
 
@@ -66,6 +66,39 @@ test.describe("Player Page - response headers", () => {
     // user data and must not be crawled.
     const response = await page.goto(`/players/${TEST_PLAYER.profileId}`);
     expect(response?.headers()["x-robots-tag"]).toContain("nofollow");
+  });
+});
+
+test.describe("Player Page - background", () => {
+  // The battlegroup art on the sides of the card, see docs/specs/player-card-background.md.
+  // The pinned player has the Automatic background (or a chosen one), never "none".
+  const hasHorizontalScroll = (page: Page) =>
+    page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+
+  test("should show the art on both sides on a wide screen", async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    const playerPage = new PlayerPage(page);
+    await playerPage.navigate();
+
+    const background = playerPage.playerCard.getByTestId("player-card-background");
+    await expect(background).toBeVisible();
+    for (const side of ["left", "right"]) {
+      await expect(page.getByTestId(`player-card-background-${side}`)).toHaveCSS(
+        "background-image",
+        /\/export\/images\/battlegroups\/.+_large\.webp/,
+      );
+    }
+    expect(await hasHorizontalScroll(page)).toBe(false);
+  });
+
+  test("should hide the art below 1440px", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const playerPage = new PlayerPage(page);
+    await playerPage.navigate();
+    await expect(playerPage.playerCard).toBeVisible();
+
+    await expect(playerPage.playerCard.getByTestId("player-card-background")).toBeHidden();
+    expect(await hasHorizontalScroll(page)).toBe(false);
   });
 });
 

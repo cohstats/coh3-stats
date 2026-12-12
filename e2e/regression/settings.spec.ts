@@ -11,6 +11,7 @@ const SETTINGS_PATHS = [
   "/settings/account",
   "/settings/privacy",
   "/settings/socials",
+  "/settings/background",
 ];
 
 test.describe("Settings", () => {

@@ -3,6 +3,7 @@
  * backend (`GET/PATCH /players/me/settings`) and the pure helpers the settings forms use.
  */
 import { SOCIAL_PLATFORMS, SocialPlatform, isSocialPlatform } from "./social-platforms";
+import { BackgroundSetting } from "./player-backgrounds";
 
 export type PrivacyKey =
   "activity" | "nemesis" | "detailedStats" | "teamStandings" | "customMatches" | "lastMatchTime";
@@ -31,6 +32,8 @@ export interface OwnPlayerSettingsResponse {
     private: Record<PrivacyKey, boolean>;
     /** handles only, never URLs */
     socials: Partial<Record<SocialPlatform, string>>;
+    /** null = Automatic. Missing from an old backend, read it with `toBackgroundSetting` */
+    background?: BackgroundSetting;
   };
   /** ms */
   updatedAt: number | null;
@@ -41,6 +44,8 @@ export interface PlayerSettingsUpdate {
   private?: Partial<Record<PrivacyKey, boolean>>;
   /** null or "" removes */
   socials?: Partial<Record<SocialPlatform, string | null>>;
+  /** null = back to Automatic */
+  background?: BackgroundSetting;
 }
 
 /** UI value of the Privacy switches: true = shown (the backend stores true = hidden) */
@@ -100,7 +105,8 @@ export interface MappedSettingsErrors {
 
 /**
  * Maps the `details` of a PATCH `400` to fields: `socials.<platform> …` and `private.<key> …`
- * go to the matching field, anything else is a form-level error.
+ * go to the matching field, `background …` to the `background` field, anything else is a
+ * form-level error.
  */
 export const mapSettingsErrors = (
   details: unknown,
@@ -112,6 +118,13 @@ export const mapSettingsErrors = (
     : [];
 
   for (const detail of list) {
+    if (/^background\b/.test(detail)) {
+      result.fields.background = result.fields.background
+        ? `${result.fields.background}. ${detail}`
+        : detail;
+      continue;
+    }
+
     const match = detail.match(/^(socials|private)\.([A-Za-z]+)\b/);
     const key = match?.[2];
     const isField =
