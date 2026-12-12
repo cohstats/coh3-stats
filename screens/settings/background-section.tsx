@@ -41,13 +41,21 @@ const toRadioValue = (setting: BackgroundSetting): string => {
   return findBackgroundPreset(setting)?.id ?? CUSTOM;
 };
 
-const fromRadioValue = (value: string, loaded: BackgroundSetting): BackgroundSetting => {
+const fromRadioValue = (
+  value: string,
+  loaded: BackgroundSetting,
+  custom: BackgroundPair | null,
+): BackgroundSetting => {
   if (value === AUTOMATIC) return null;
   if (value === NONE) return "none";
-  if (value === CUSTOM) return loaded;
+  if (value === CUSTOM) return custom ?? loaded;
   const preset = BACKGROUND_PRESETS.find((item) => item.id === value);
   return preset ? { left: preset.left, right: preset.right } : loaded;
 };
+
+/** A stored pair that isn't one of the Presets */
+const toCustomPair = (setting: BackgroundSetting): BackgroundPair | null =>
+  setting && setting !== "none" && !findBackgroundPreset(setting) ? setting : null;
 
 const Thumbnails = ({ pair }: { pair: BackgroundPair }) => (
   <Group gap={4} wrap="nowrap" className={classes.thumbnails} aria-hidden>
@@ -152,16 +160,26 @@ const BackgroundForm = ({ data }: { data: OwnPlayerSettingsResponse | null }) =>
   const { t } = useTranslation("settings");
   const canEdit = !!data?.canEdit;
   const loaded = useMemo(() => toBackgroundSetting(data?.settings.background), [data]);
-  const [selected, setSelected] = useState<string>(() => toRadioValue(loaded));
+  // Only an explicit pick is kept; otherwise the selection follows the accepted settings,
+  // which can change under a mounted form when an earlier save finishes
+  const [edit, setEdit] = useState<string | null>(null);
+  const selected = edit ?? toRadioValue(loaded);
+  // The custom pair stays a choice after the settings move away from it
+  const loadedCustom = toCustomPair(loaded);
+  const [knownCustom, setKnownCustom] = useState<BackgroundPair | null>(loadedCustom);
+  if (loadedCustom && !isSameBackgroundSetting(loadedCustom, knownCustom)) {
+    setKnownCustom(loadedCustom);
+  }
+  const customPair = loadedCustom ?? knownCustom;
   const { save, saving, errors, setErrors } = useSettingsSave();
 
-  const current = fromRadioValue(selected, loaded);
+  const current = fromRadioValue(selected, loaded, customPair);
   const dirty = !isSameBackgroundSetting(loaded, current);
   const disabled = !canEdit || saving;
   useUnsavedChangesGuard(dirty, t("form.unsavedChanges"));
 
   const onChange = (value: string) => {
-    setSelected(value);
+    setEdit(value);
     if (errors.fields.background) setErrors({ ...errors, fields: {} });
   };
 
@@ -195,13 +213,13 @@ const BackgroundForm = ({ data }: { data: OwnPlayerSettingsResponse | null }) =>
                 description={t("background.none.description")}
                 disabled={disabled}
               />
-              {loaded && loaded !== "none" && !findBackgroundPreset(loaded) && (
+              {customPair && (
                 <PairCard
                   value={CUSTOM}
-                  pair={loaded}
+                  pair={customPair}
                   label={`${t("background.custom.label")}: ${getBattlegroupLabel(
-                    loaded.left,
-                  )} and ${getBattlegroupLabel(loaded.right)}`}
+                    customPair.left,
+                  )} and ${getBattlegroupLabel(customPair.right)}`}
                   disabled={disabled}
                 />
               )}

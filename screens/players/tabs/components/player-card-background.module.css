@@ -1,6 +1,9 @@
 /* The layer is as wide as the viewport, it shouldn't add a horizontal scroll (100vw includes the scrollbar) */
-:global(body):has(.sides) {
-  overflow-x: clip;
+/* Only where the art is shown: below that, narrow content (e.g. the nemesis cards) has to scroll */
+@media (min-width: 1440px) {
+  :global(body):has(.sides) {
+    overflow-x: clip;
+  }
 }
 
 /* Battlegroup art in the empty space next to the content */
