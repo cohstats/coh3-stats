@@ -112,3 +112,21 @@ describe("new page props", () => {
     expect(result.current).toBe(newer);
   });
 });
+
+test("coming back to the card after the own profile loaded doesn't reuse it when the new request fails", async () => {
+  // The same (missing) public profile on both visits, so only the request ties the own one
+  mockedFetch.mockResolvedValue(ownResponse);
+  const { result, rerender } = renderHook(
+    ({ playerID }: { playerID: string }) => useOwnPlayerProfile(playerID, null),
+    { wrapper: loggedInAs("1234"), initialProps: { playerID: "1234" } },
+  );
+  await waitFor(() => expect(result.current?.settings.socials).toEqual({ twitch: "fresh" }));
+
+  rerender({ playerID: "999" });
+  expect(result.current).toBeNull();
+
+  mockedFetch.mockResolvedValue(null);
+  rerender({ playerID: "1234" });
+  await waitFor(() => expect(mockedFetch).toHaveBeenCalledTimes(2));
+  expect(result.current).toBeNull();
+});

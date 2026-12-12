@@ -11,9 +11,9 @@ import { processPlayerProfile } from "./player-stats";
  * from the page props.
  *
  * Each own profile belongs to the request that loaded it, and a request belongs to one public
- * profile from the page props. New props (navigating back to the card, or a reload of the
- * page data) start a new request and drop the old own profile: the public one shows until the
- * new request succeeds, and stays when it fails.
+ * profile from the page props. When the request ends (leaving the card, new props, or
+ * logging out) its own profile is dropped. A new request shows the public one until it
+ * succeeds, and keeps it when it fails.
  */
 export const useOwnPlayerProfile = (
   playerID: string,
@@ -44,6 +44,8 @@ export const useOwnPlayerProfile = (
     });
     return () => {
       cancelled = true;
+      // The own profile ends with its request, so a later request that fails can't bring it back
+      setOwn(null);
     };
   }, [isOwnCard, playerID, publicProfile]);
 
