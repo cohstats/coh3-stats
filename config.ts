@@ -280,7 +280,7 @@ const patches: Record<string, { dataTag: string; dataTime: string; patchTimeSeco
   {
     "3.0.7": {
       dataTag: "v3.0.7-1",
-      dataTime: "03/Dec/2026",
+      dataTime: "16/Dec/2026",
     },
     "3.0.5": {
       dataTag: "v3.0.5-1",
