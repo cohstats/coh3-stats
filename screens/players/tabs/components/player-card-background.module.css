@@ -1,0 +1,70 @@
+/* The layer is as wide as the viewport, it shouldn't add a horizontal scroll (100vw includes the scrollbar) */
+/* Only where the art is shown: below that, narrow content (e.g. the nemesis cards) has to scroll */
+@media (min-width: 1440px) {
+  :global(body):has(.sides) {
+    overflow-x: clip;
+  }
+}
+
+/* Battlegroup art in the empty space next to the content */
+.sides {
+  /* config.mainContainerSize */
+  --content-width: min(100vw, 1310px);
+  /* How far the art goes under the content */
+  --overlap: 96px;
+  /* The fade toward the content starts almost at the outer edge, so it has no visible start */
+  --fade-x: 5%;
+  --fade-y: 30%;
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  /* Up to the site header, the content container has xs padding */
+  top: calc(-1 * var(--mantine-spacing-xs));
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  height: 900px;
+}
+
+/* Narrower screens have no real gutter. A display: none element's background is not fetched. */
+@media (max-width: 1439.98px) {
+  .sides {
+    display: none;
+  }
+}
+
+.side {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: calc((100vw - var(--content-width)) / 2 + var(--overlap));
+  background-size: cover;
+  background-repeat: no-repeat;
+  opacity: 0.7;
+  mask-composite: intersect;
+  /* Eased fade (no hard line where a linear ramp starts): from --fade-x toward the content, from --fade-y down */
+  --ease-x:
+    black var(--fade-x), rgba(0, 0, 0, 0.92) calc(var(--fade-x) + (100% - var(--fade-x)) * 0.15),
+    rgba(0, 0, 0, 0.75) calc(var(--fade-x) + (100% - var(--fade-x)) * 0.32),
+    rgba(0, 0, 0, 0.5) calc(var(--fade-x) + (100% - var(--fade-x)) * 0.5),
+    rgba(0, 0, 0, 0.25) calc(var(--fade-x) + (100% - var(--fade-x)) * 0.68),
+    rgba(0, 0, 0, 0.08) calc(var(--fade-x) + (100% - var(--fade-x)) * 0.85), transparent 100%;
+  --ease-y:
+    black var(--fade-y), rgba(0, 0, 0, 0.92) calc(var(--fade-y) + (100% - var(--fade-y)) * 0.15),
+    rgba(0, 0, 0, 0.75) calc(var(--fade-y) + (100% - var(--fade-y)) * 0.32),
+    rgba(0, 0, 0, 0.5) calc(var(--fade-y) + (100% - var(--fade-y)) * 0.5),
+    rgba(0, 0, 0, 0.25) calc(var(--fade-y) + (100% - var(--fade-y)) * 0.68),
+    rgba(0, 0, 0, 0.08) calc(var(--fade-y) + (100% - var(--fade-y)) * 0.85), transparent 100%;
+}
+
+.sideLeft {
+  left: 0;
+  background-position: right top;
+  mask-image: linear-gradient(to right, var(--ease-x)), linear-gradient(to bottom, var(--ease-y));
+}
+
+.sideRight {
+  right: 0;
+  background-position: left top;
+  mask-image: linear-gradient(to left, var(--ease-x)), linear-gradient(to bottom, var(--ease-y));
+}

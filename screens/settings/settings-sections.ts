@@ -1,4 +1,4 @@
-import { IconLink, IconShieldLock, IconUser, Icon } from "@tabler/icons-react";
+import { IconLink, IconPhoto, IconShieldLock, IconUser, Icon } from "@tabler/icons-react";
 import { getSettingsRoute, SettingsSection } from "../../src/routes";
 
 export interface SettingsSectionConfig {
@@ -28,6 +28,12 @@ export const SETTINGS_SECTIONS: SettingsSectionConfig[] = [
     route: getSettingsRoute("socials"),
     labelKey: "sections.socials",
     icon: IconLink,
+  },
+  {
+    key: "background",
+    route: getSettingsRoute("background"),
+    labelKey: "sections.background",
+    icon: IconPhoto,
   },
 ];
 

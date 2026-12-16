@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, Page } from "@playwright/test";
 import { PlayerPage } from "../page-objects/player-page";
 import { MISSING, PLAYER_TABS, TEST_PLAYER } from "../fixtures/test-data";
 
@@ -66,6 +66,53 @@ test.describe("Player Page - response headers", () => {
     // user data and must not be crawled.
     const response = await page.goto(`/players/${TEST_PLAYER.profileId}`);
     expect(response?.headers()["x-robots-tag"]).toContain("nofollow");
+  });
+});
+
+test.describe("Player Page - background", () => {
+  // The battlegroup art on the sides of the card, see docs/specs/player-card-background.md.
+  const hasHorizontalScroll = (page: Page) =>
+    page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+
+  test("should show the art on both sides on a wide screen", async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    const playerPage = new PlayerPage(page);
+    await playerPage.navigate();
+    // The art is off by default, only a player who picked it has it
+    const profile = await page.evaluate(() => {
+      type NextData = {
+        props?: { pageProps?: { playerProfile?: { settings?: { background?: unknown } } } };
+      };
+      const data = (window as unknown as { __NEXT_DATA__?: NextData }).__NEXT_DATA__;
+      return data?.props?.pageProps?.playerProfile ?? null;
+    });
+    // A missing profile is a failure, not "no background"
+    expect(profile, "the player profile should load").not.toBeNull();
+    const setting = profile?.settings?.background;
+    test.skip(
+      setting === null || setting === undefined,
+      "The pinned player has no background (off by default)",
+    );
+
+    const background = playerPage.playerCard.getByTestId("player-card-background");
+    await expect(background).toBeVisible();
+    for (const side of ["left", "right"]) {
+      await expect(page.getByTestId(`player-card-background-${side}`)).toHaveCSS(
+        "background-image",
+        /\/export\/images\/battlegroups\/.+_large\.webp/,
+      );
+    }
+    expect(await hasHorizontalScroll(page)).toBe(false);
+  });
+
+  test("should hide the art below 1440px", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const playerPage = new PlayerPage(page);
+    await playerPage.navigate();
+    await expect(playerPage.playerCard).toBeVisible();
+
+    await expect(playerPage.playerCard.getByTestId("player-card-background")).toBeHidden();
+    expect(await hasHorizontalScroll(page)).toBe(false);
   });
 });
 

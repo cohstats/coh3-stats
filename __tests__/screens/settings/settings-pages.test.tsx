@@ -9,6 +9,8 @@ import SettingsIndexPage from "../../../pages/settings/index";
 import AccountSettingsPage from "../../../pages/settings/account";
 import PrivacySettingsPage from "../../../pages/settings/privacy";
 import SocialsSettingsPage from "../../../pages/settings/socials";
+import BackgroundSettingsPage from "../../../pages/settings/background";
+import { BACKGROUND_PRESETS } from "../../../src/players/player-backgrounds";
 import { notifications } from "@mantine/notifications";
 import { jsonResponse, makeValidAccessToken } from "../../test-assets/auth-helpers";
 import { installBrowserMocks, pageTree, renderPage } from "../../test-assets/settings-helpers";
@@ -64,6 +66,7 @@ const makeSettings = (
   settings: {
     private: { ...ALL_SHOWN, ...(overrides.private ?? {}) },
     socials: overrides.socials ?? {},
+    ...("background" in overrides ? { background: overrides.background } : {}),
   },
   updatedAt: 1764000000000,
 });
@@ -666,5 +669,189 @@ describe("account section", () => {
     await act(async () => undefined);
     expect(mockRouter.replace).not.toHaveBeenCalledWith("/login");
     expect(window.sessionStorage.getItem(RETURN_PATH_STORAGE_KEY)).toBeNull();
+  });
+});
+
+describe("background section", () => {
+  const german2 = BACKGROUND_PRESETS.find((preset) => preset.id === "german-2")!;
+  const pairOf = (preset: { left: string; right: string }) => ({
+    left: preset.left,
+    right: preset.right,
+  });
+  const radio = (name: string | RegExp) =>
+    screen.getByRole("radio", { name }) as HTMLInputElement;
+  const openBackground = async () => {
+    login();
+    goTo("/settings/background");
+    renderPage(BackgroundSettingsPage);
+    return screen.findByTestId("background-form");
+  };
+
+  test("is in the settings menu", async () => {
+    await openBackground();
+    expect(
+      screen.getAllByRole("link", { name: /Profile background/ })[0].getAttribute("href"),
+    ).toBe("/settings/background");
+  });
+
+  test("a missing background (old backend) and null select None, the default", async () => {
+    await openBackground();
+    expect(radio(/^None/)).toBeChecked();
+    expect(saveButton()).toBeDisabled();
+  });
+
+  test("has no automatic choice", async () => {
+    await openBackground();
+    expect(screen.queryByRole("radio", { name: /Automatic/ })).not.toBeInTheDocument();
+  });
+
+  test("selects the stored Preset, one card per Preset grouped by faction", async () => {
+    getSettings = () => jsonResponse(200, makeSettings({ background: pairOf(german2) }));
+    await openBackground();
+
+    expect(radio("Wehrmacht: Luftwaffe and Siege Breaker")).toBeChecked();
+    expect(screen.getAllByRole("radio")).toHaveLength(1 + BACKGROUND_PRESETS.length);
+    const british = screen.getByTestId("background-faction-british");
+    expect(within(british).getAllByRole("radio")).toHaveLength(4);
+    expect(screen.queryByTestId("background-option-custom")).not.toBeInTheDocument();
+  });
+
+  test("a stored pair that is no Preset shows as Custom and stays selected", async () => {
+    const custom = { left: BACKGROUND_PRESETS[0].right, right: BACKGROUND_PRESETS[12].left };
+    getSettings = () => jsonResponse(200, makeSettings({ background: custom }));
+    await openBackground();
+
+    expect(radio(/^Custom/)).toBeChecked();
+    expect(saveButton()).toBeDisabled();
+
+    fireEvent.click(radio(/^None/));
+    expect(saveButton()).toBeEnabled();
+    // Back to the loaded value, nothing to save
+    fireEvent.click(radio(/^Custom/));
+    expect(saveButton()).toBeDisabled();
+  });
+
+  describe("a save that finishes after leaving and coming back", () => {
+    const custom = { left: BACKGROUND_PRESETS[0].right, right: BACKGROUND_PRESETS[12].left };
+    const deferSave = () => {
+      const answer: { save: (response: Response) => void } = { save: () => undefined };
+      patchSettings.mockImplementation(
+        () =>
+          new Promise<Response>((resolve) => {
+            answer.save = resolve;
+          }),
+      );
+      return answer;
+    };
+    const saveThenLeaveAndComeBack = async (pick: () => HTMLInputElement) => {
+      getSettings = () => jsonResponse(200, makeSettings({ background: custom }));
+      jest.spyOn(window, "confirm").mockReturnValue(true);
+      login();
+      goTo("/settings/background");
+      const view = renderPage(BackgroundSettingsPage);
+      await screen.findByTestId("background-form");
+
+      fireEvent.click(pick());
+      fireEvent.click(saveButton());
+      await waitFor(() => expect(patchSettings).toHaveBeenCalled());
+
+      goTo("/settings/socials");
+      view.rerender(pageTree(SocialsSettingsPage));
+      goTo("/settings/background");
+      view.rerender(pageTree(BackgroundSettingsPage));
+      await screen.findByTestId("background-form");
+    };
+
+    test("an unedited selection follows the saved value", async () => {
+      const answer = deferSave();
+      await saveThenLeaveAndComeBack(() => radio("Wehrmacht: Luftwaffe and Siege Breaker"));
+      // Still the old value until the save finishes
+      expect(radio(/^Custom/)).toBeChecked();
+
+      await act(async () => {
+        answer.save(jsonResponse(200, makeSettings({ background: pairOf(german2) })));
+      });
+
+      expect(await screen.findByText("Settings saved")).toBeInTheDocument();
+      expect(radio("Wehrmacht: Luftwaffe and Siege Breaker")).toBeChecked();
+      expect(saveButton()).toBeDisabled();
+    });
+
+    test("an explicit Custom pick keeps its card and pair when the save clears it", async () => {
+      const answer = deferSave();
+      await saveThenLeaveAndComeBack(() => radio(/^None/));
+      fireEvent.click(radio(/^Custom/));
+
+      await act(async () => {
+        answer.save(jsonResponse(200, makeSettings({ background: null })));
+      });
+
+      expect(await screen.findByText("Settings saved")).toBeInTheDocument();
+      expect(radio(/^Custom/)).toBeChecked();
+      expect(saveButton()).toBeEnabled();
+
+      patchSettings.mockImplementation(() =>
+        jsonResponse(200, makeSettings({ background: custom })),
+      );
+      fireEvent.click(saveButton());
+      await waitFor(() => expect(patchBodies()).toHaveLength(2));
+      expect(patchBodies()[1]).toEqual({ background: custom });
+    });
+  });
+
+  test("Save sends only the background", async () => {
+    patchSettings.mockImplementation((body) =>
+      jsonResponse(200, makeSettings({ background: body.background })),
+    );
+    await openBackground();
+
+    fireEvent.click(radio("Wehrmacht: Luftwaffe and Siege Breaker"));
+    fireEvent.click(saveButton());
+    expect(await screen.findByText("Settings saved")).toBeInTheDocument();
+
+    expect(patchBodies()).toEqual([{ background: pairOf(german2) }]);
+    expect(radio("Wehrmacht: Luftwaffe and Siege Breaker")).toBeChecked();
+    expect(saveButton()).toBeDisabled();
+  });
+
+  test("turning it off sends null", async () => {
+    getSettings = () => jsonResponse(200, makeSettings({ background: pairOf(german2) }));
+    patchSettings.mockImplementation(() => jsonResponse(200, makeSettings({ background: null })));
+    await openBackground();
+
+    fireEvent.click(radio(/^None/));
+    fireEvent.click(saveButton());
+    await screen.findByText("Settings saved");
+    expect(patchBodies()).toEqual([{ background: null }]);
+  });
+
+  test("a 400 shows the error on the form", async () => {
+    patchSettings.mockImplementation(() =>
+      jsonResponse(400, {
+        error: "Invalid settings",
+        details: ["background is not an allowed Background"],
+      }),
+    );
+    await openBackground();
+
+    fireEvent.click(radio("Wehrmacht: Luftwaffe and Siege Breaker"));
+    fireEvent.click(saveButton());
+
+    const formErrors = await screen.findByTestId("settings-form-errors");
+    expect(
+      within(formErrors).getByText("background is not an allowed Background"),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Settings saved")).not.toBeInTheDocument();
+  });
+
+  test("a Player that is not indexed yet sees a notice and disabled cards", async () => {
+    getSettings = () => jsonResponse(200, makeSettings({}, false));
+    await openBackground();
+
+    expect(screen.getByTestId("settings-not-indexed")).toBeInTheDocument();
+    for (const option of screen.getAllByRole("radio")) {
+      expect(option).toBeDisabled();
+    }
+    expect(saveButton()).toBeDisabled();
   });
 });

@@ -77,6 +77,28 @@ export const patchOwnPlayerSettings = async (
   return { kind: "failed", status: response.status };
 };
 
+export const getOwnPlayerProfileUrl = (): string =>
+  `${config.BASE_CLOUD_FUNCTIONS_PROXY_URL}/sharedAPIGen2Http/players/me/profile`;
+
+/**
+ * The logged-in User's own player card (same data as the public `/players/:id/profile`), never
+ * cached, so a change saved in the settings shows on their card right away. `null` on any
+ * failure: the card keeps the public profile it already has.
+ */
+export const fetchOwnPlayerProfile = async (): Promise<PlayerProfileResponse | null> => {
+  try {
+    const response = await authFetch(getOwnPlayerProfileUrl(), {
+      headers: { Accept: "application/json" },
+      cache: "no-store",
+    });
+    if (!response.ok) return null;
+    const data: PlayerProfileResponse | null = await readJson(response);
+    return data?.playerProfile && data?.playerSettings ? data : null;
+  } catch {
+    return null;
+  }
+};
+
 /**
  * The Player alias from the public, cached player profile endpoint (no auth). `null` when it
  * can't be loaded.
