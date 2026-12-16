@@ -602,6 +602,13 @@
     "symbol": "races/american/symbols/captain_us"
   },
   {
+    "id": "dummy_ssf_commandos_torch",
+    "icon": "races/american/infantry/ssf_commandos_us",
+    "name": "SSF Commando Squad",
+    "faction": "american",
+    "symbol": "races/american/symbols/ssf_commandos_us"
+  },
+  {
     "id": "engineer_us",
     "icon": "races/american/infantry/engineer_us",
     "name": "Engineer Squad",
