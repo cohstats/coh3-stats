@@ -251,55 +251,17 @@ In `screens/players/index.tsx`, from `playerProfile?.settings.background`:
 first child of the `player-card` container. The container, the header container and the `Tabs`
 get `pos="relative"` so they paint above it. `PlayerSummary`'s `Paper` gets `bg="transparent"`.
 
-CSS (from the prototype, with the overlap cut to 30%):
+CSS in `player-card-background.module.css`:
 
-```css
-/* The layer is as wide as the viewport, it shouldn't add a horizontal scroll */
-:global(body):has(.sides) {
-  overflow-x: clip;
-}
-
-.sides {
-  --content-width: min(100vw, 1310px); /* config.mainContainerSize */
-  --overlap: 48px; /* how far the art goes under the content */
-  position: absolute;
-  z-index: 0;
-  pointer-events: none;
-  top: calc(-1 * var(--mantine-spacing-xs)); /* up to the site header */
-  left: 50%;
-  width: 100vw;
-  transform: translateX(-50%);
-  height: 900px;
-}
-
-.side {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: calc((100vw - var(--content-width)) / 2 + var(--overlap));
-  background-size: cover;
-  background-repeat: no-repeat;
-  opacity: 0.7;
-}
-
-.sideLeft {
-  left: 0;
-  background-position: right top;
-  mask-image:
-    linear-gradient(to right, black 55%, transparent 100%),
-    linear-gradient(to bottom, black 45%, transparent 100%);
-  mask-composite: intersect;
-}
-
-.sideRight {
-  right: 0;
-  background-position: left top;
-  mask-image:
-    linear-gradient(to left, black 55%, transparent 100%),
-    linear-gradient(to bottom, black 45%, transparent 100%);
-  mask-composite: intersect;
-}
-```
+- A full-viewport-width layer (`.sides`, 900px high, from the site header down) with one image per
+  side. Each side is as wide as the gutter plus `--overlap` (96px), the part that goes under the
+  content.
+- `opacity: 0.7`, `background-size: cover`, anchored to the top corner next to the content.
+- Faded with two intersected masks: toward the content from 5% of the side's width, and down the
+  page from 30% of its height. Both are eased (several stops instead of one linear ramp), so there
+  is no visible line where the fade starts. Picked from five variants compared side by side.
+- `body` gets `overflow-x: clip` while the layer is shown, since a `100vw` layer would add a
+  horizontal scroll.
 
 - Images are CSS `background-image`, `aria-hidden`, no `next/image` (no domain config needed).
 - **Only render at `min-width: 1440px`** (CSS `display: none` below it). Narrower screens have no
