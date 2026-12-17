@@ -37,7 +37,7 @@ const localNews: LocalNewsItem[] = [
 
 [p]On January 2nd, 2027, our fellow community member and Ladder Tournament caster [b]Greyshot117[/b], together with his twin brother [b]Greyshot151[/b], will be hosting a [b]30-hour charity stream[/b] in support of [url=https://unduemedicaldebt.org/]Undue Medical Debt[/url], a nonprofit organization dedicated to helping people struggling with medical debt in the United States.[/p]
 
-[p]As part of the event, Greyshot is bringing together CoH3 content creators of all skill levels for some friendly 4v4 matches. He's also invited me to take part, and I'm looking forward to joining him and other members of the community for this great cause.[/p]
+[p]As part of the event, Greyshot is bringing together CoH3 content creators of all skill levels for some friendly 4v4 matches.[/p]
 
 [h2]Event details[/h2]
 
