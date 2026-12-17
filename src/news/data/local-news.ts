@@ -27,7 +27,7 @@ const localNews: LocalNewsItem[] = [
     category: "communityEvents",
     author: "Ladder Tournament",
     date: 1797465600, // 17 December 2026, 00:00 UTC
-    image: "/images/news/greyshot-charity-stream.webp",
+    image: "https://laddertournament.com.br/assets/banners/greyshot-charity-stream.jpg",
     imageOnly: true,
     url: "https://unduemedicaldebt.org/",
     contents: `
