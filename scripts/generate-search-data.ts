@@ -1,7 +1,7 @@
 import { getMappings } from "../src/unitStats/mappings";
 import { getMpMaps } from "../src/explorer/maps/mp-maps";
 import { getMpMapMode } from "../src/explorer/maps/mp-maps-helpers";
-import { writeFileSync } from 'fs';
+import { existsSync, writeFileSync } from 'fs';
 import { join } from 'path';
 
 const generateUnitsSearchData = async () => {
@@ -32,7 +32,10 @@ const generateUnitsSearchData = async () => {
 const generateMapsSearchData = async () => {
   const mpMapsData = await getMpMaps({ includePoints: false });
 
-  if (!mpMapsData) return [];
+  // Don't ship an empty map search because the data file was missing.
+  if (!mpMapsData || Object.keys(mpMapsData.maps).length === 0) {
+    throw new Error("No mp-maps data for the latest patch, can't generate the maps search data.");
+  }
 
   // Only the fields the search page actually renders/filters on - the full map has a lot more
   // (mapSize, resources, author, ...) that would just bloat the file we ship to the client.
@@ -45,21 +48,38 @@ const generateMapsSearchData = async () => {
   }));
 }
 
+const unitsSearchDataPath = join(__dirname, '../screens/search/units-search-data.json');
+const mapsSearchDataPath = join(__dirname, '../screens/search/maps-search-data.json');
+
 const generateSearchData = async () => {
   const [units, maps] = await Promise.all([
     generateUnitsSearchData(),
     generateMapsSearchData(),
   ]);
 
-  const unitsSearchDataPath = join(__dirname, '../screens/search/units-search-data.json');
+  if (units.length === 0) {
+    throw new Error("No units found, can't generate the units search data.");
+  }
+
   writeFileSync(unitsSearchDataPath, JSON.stringify(units, null, 2), 'utf8');
   console.log(`Search data saved to ${unitsSearchDataPath}`);
 
-  const mapsSearchDataPath = join(__dirname, '../screens/search/maps-search-data.json');
   writeFileSync(mapsSearchDataPath, JSON.stringify(maps, null, 2), 'utf8');
   console.log(`Search data saved to ${mapsSearchDataPath}`);
 }
 
-generateSearchData();
+// With --keep-existing (used by yarn dev) a failed generation is not fatal when the files
+// from an earlier run exist, so dev still starts when the data source is unreachable.
+// Builds run without it and fail, so we never ship stale or empty search data.
+const keepExisting = process.argv.includes('--keep-existing');
+
+generateSearchData().catch((error) => {
+  if (keepExisting && existsSync(unitsSearchDataPath) && existsSync(mapsSearchDataPath)) {
+    console.warn('Search data generation failed, keeping the existing files.', error);
+    return;
+  }
+  console.error('Search data generation failed.', error);
+  process.exit(1);
+});
 
 export default generateSearchData

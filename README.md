@@ -97,7 +97,11 @@ See [src/news/README.md](./src/news/README.md) for instructions on adding site n
 Both are generated during every `yarn build` and are not committed:
 
 - `yarn search-data` runs before the build (and before `yarn dev`) and writes `screens/search/*-search-data.json`.
-- `yarn sitemap` runs after the build and writes `public/sitemap.xml`, including all unit pages.
+- `yarn sitemap` runs after every build (also the slim one) and writes `public/sitemap.xml`, including all unit pages.
+
+On a fresh checkout, run `yarn search-data` (or `yarn dev` / `yarn build`) once before typechecking in your editor,
+otherwise the imports in `screens/search/index.tsx` can't be resolved. `yarn dev` keeps the existing files if the
+data source is unreachable, builds fail instead.
 
 Pages which next-sitemap doesn't pick up automatically (ISR pages with fallback, query variants) can be added
 to `customPaths` in `next-sitemap.config.js`. To check the output locally, run `yarn build` and open
