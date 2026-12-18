@@ -16,6 +16,9 @@ module.exports = {
     "/*/settings/*",
   ],
   changefreq: "weekly",
+  // Generated on every build, so a build-time lastmod would mark every URL as changed on each release.
+  // Better to send no lastmod than a misleading one.
+  autoLastmod: false,
   additionalPaths: async (config) => {
     const result = [];
 
