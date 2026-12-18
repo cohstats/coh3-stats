@@ -1,7 +1,7 @@
 import { getMappings } from "../src/unitStats/mappings";
 import { getMpMaps } from "../src/explorer/maps/mp-maps";
 import { getMpMapMode } from "../src/explorer/maps/mp-maps-helpers";
-import { existsSync, writeFileSync } from 'fs';
+import { existsSync, readFileSync, writeFileSync } from 'fs';
 import { join } from 'path';
 
 const generateUnitsSearchData = async () => {
@@ -73,8 +73,19 @@ const generateSearchData = async () => {
 // Builds run without it and fail, so we never ship stale or empty search data.
 const keepExisting = process.argv.includes('--keep-existing');
 
+// Only a non-empty JSON array from an earlier run is good enough to keep.
+const isUsableSnapshot = (path: string) => {
+  if (!existsSync(path)) return false;
+  try {
+    const data = JSON.parse(readFileSync(path, 'utf8'));
+    return Array.isArray(data) && data.length > 0;
+  } catch {
+    return false;
+  }
+};
+
 generateSearchData().catch((error) => {
-  if (keepExisting && existsSync(unitsSearchDataPath) && existsSync(mapsSearchDataPath)) {
+  if (keepExisting && isUsableSnapshot(unitsSearchDataPath) && isUsableSnapshot(mapsSearchDataPath)) {
     console.warn('Search data generation failed, keeping the existing files.', error);
     return;
   }
