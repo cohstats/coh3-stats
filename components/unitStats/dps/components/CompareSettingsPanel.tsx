@@ -153,34 +153,3 @@ export const FactionFilter: React.FC<FactionFilterProps> = ({
     </Group>
   );
 };
-
-interface PatchSelectorProps {
-  patchList: string[];
-  patchVersion: string;
-  disabled?: boolean;
-  onPatchChange: (value: string) => void;
-}
-
-export const PatchSelector: React.FC<PatchSelectorProps> = ({
-  patchList,
-  patchVersion,
-  disabled,
-  onPatchChange,
-}) => {
-  return (
-    <Tooltip label="Patch Version">
-      <Select
-        styles={{ wrapper: { width: 90 } }}
-        placeholder="Patch"
-        onChange={(value) => {
-          if (value) onPatchChange(value);
-        }}
-        data={patchList}
-        value={patchVersion}
-        disabled={disabled}
-        withCheckIcon={false}
-        allowDeselect={false}
-      />
-    </Tooltip>
-  );
-};

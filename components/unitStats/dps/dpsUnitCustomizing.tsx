@@ -35,10 +35,19 @@ import {
   CustomModifiers,
   createDefaultCustomModifiers,
   getModifiedHitpoints,
+  getUnitModifiedRangeInfo,
   getUnitModelCount,
   setUnitVeterancyLevel,
 } from "../../../src/unitStats/dpsCommon";
-import { getMaxDpsVeterancyLevel } from "../../../src/unitStats/dpsVeterancy";
+import {
+  getDpsVeterancyEffects,
+  getMaxDpsVeterancyLevel,
+} from "../../../src/unitStats/dpsVeterancy";
+import {
+  applyReceivedAccuracy,
+  applyReceivedDamage,
+  getFrontArmor,
+} from "../../../src/unitStats/weaponLib";
 import { hasScatterAoe } from "../../../src/unitStats/scatterSimulation";
 import {
   formatPercent,
@@ -50,11 +59,14 @@ import Link from "next/link";
 import { UnitSquadCard } from "../../unit-cards/unit-squad-card";
 import { UnitCostCard } from "../../unit-cards/unit-cost-card";
 import { HitpointCard } from "../../unit-cards/hitpoints-card";
+import { roundValue } from "../../unit-cards/weapon-loadout/helpers";
+import { getExplorerPatchRoute } from "../../../src/explorer/explorerPatch";
 
 const vetStarIconPath = "/icons/hud/decorators/vet_star.png";
 const vetStarEmptyIconPath = "/icons/hud/decorators/vet_star_empty.png";
 
 interface IUnitProps {
+  patchVersion: string;
   unit: CustomizableUnit;
   onChange: (...args: any[]) => void;
   index: number;
@@ -65,6 +77,7 @@ interface IUnitProps {
   modifierScope?: CustomModifierScope;
   fogOfWar?: boolean;
   onFogOfWarChange?: (checked: boolean) => void;
+  patchSelector?: React.ReactNode;
 }
 
 export const DpsUnitCustomizing = (props: IUnitProps) => {
@@ -174,6 +187,12 @@ export const DpsUnitCustomizing = (props: IUnitProps) => {
     );
   }
   const totalCost = getSquadTotalCost(props.unit.sbps, props.ebps);
+  const unit = props.unit;
+  const vet = getDpsVeterancyEffects(unit);
+  const armorLayout = unit.ebps_default.health?.armorLayout;
+  const armor = roundValue(getFrontArmor(unit, vet.frontArmorAddition));
+  const sight = unit.ebps_default.sight_ext;
+  const movement = unit.ebps_default.moving_ext;
   // These upgrades belong to individual attacker instances, not the global
   // comparison. "Allow All Weapons" also allows captured/foreign vehicles.
   const compareVehicle =
@@ -224,10 +243,10 @@ export const DpsUnitCustomizing = (props: IUnitProps) => {
                           },
                         }}
                         component={Link}
-                        href={
-                          `/explorer/races/${resolveFactionLinkid(props.unit.faction)}/units/` +
-                          props.unit.id
-                        }
+                        href={getExplorerPatchRoute(
+                          `/explorer/races/${resolveFactionLinkid(props.unit.faction)}/units/${props.unit.id}`,
+                          props.patchVersion,
+                        )}
                       >
                         <Avatar
                           src={props.unit.icon_name}
@@ -245,41 +264,63 @@ export const DpsUnitCustomizing = (props: IUnitProps) => {
                   </HoverCard.Target>
                   <HoverCard.Dropdown>
                     <Stack>
-                      <UnitSquadCard
-                        id={props.unit.id}
-                        ui={{ armorIcon: props.unit.sbps.ui.armorIcon }}
-                        health={{
-                          armor: props.unit.ebps_default.health.armorLayout.armor,
-                          frontal: props.unit.ebps_default.health.armorLayout.frontArmor,
-                          rear: props.unit.ebps_default.health.armorLayout.rearArmor,
-                          side: props.unit.ebps_default.health.armorLayout.sideArmor,
-                          targetSize: props.unit.ebps_default.health.targetSize,
-                        }}
-                        type={props.unit.unit_type}
-                        sight={{
-                          coneAngle: 1,
-                          outerRadius:
-                            props.unit.ebps_default.sight_ext.sight_package.outer_radius,
-                          tp_global:
-                            props.unit.ebps_default.sight_ext.detect_camouflage?.tp_global ?? 0,
-                        }}
-                        moving={{
-                          defaultSpeed:
-                            props.unit.ebps_default.moving_ext.speed_scaling_table.default_speed,
-                          maxSpeed:
-                            props.unit.ebps_default.moving_ext.speed_scaling_table.max_speed,
-                          acceleration: props.unit.ebps_default.moving_ext.acceleration,
-                          deceleration: props.unit.ebps_default.moving_ext.deceleration,
-                          rotation: props.unit.ebps_default.moving_ext.rotation_rate,
-                        }}
-                        range={{
-                          max: props.unit.weapon_member[0]?.weapon.weapon_bag.range.max || 0,
-                        }}
-                        capture={{
-                          cap: props.unit.sbps.capture_rate,
-                          decap: props.unit.sbps.capture_revert,
-                        }}
-                      />
+                      {armorLayout && sight && movement && (
+                        <UnitSquadCard
+                          id={props.unit.id}
+                          ui={{ armorIcon: props.unit.sbps.ui.armorIcon }}
+                          health={{
+                            armor,
+                            frontal: armor,
+                            rear: armorLayout.rearArmor,
+                            side: roundValue(armorLayout.sideArmor + vet.sideArmorAddition),
+                            targetSize: unit.target_size,
+                            receivedAccuracyMultiplier: applyReceivedAccuracy(
+                              1,
+                              unit,
+                              vet.receivedAccuracyMultiplier,
+                            ),
+                            receivedDamageMultiplier: applyReceivedDamage(
+                              1,
+                              unit,
+                              vet.receivedDamageMultiplier,
+                            ),
+                          }}
+                          type={props.unit.unit_type}
+                          sight={{
+                            coneAngle: 1,
+                            outerRadius: roundValue(
+                              sight.sight_package.outer_radius + vet.sightAddition,
+                            ),
+                            tp_global: roundValue(
+                              (sight.detect_camouflage?.tp_global ?? 0) + vet.detectionAddition,
+                            ),
+                          }}
+                          moving={{
+                            defaultSpeed: roundValue(
+                              movement.speed_scaling_table.default_speed * vet.speedMultiplier,
+                            ),
+                            maxSpeed: movement.speed_scaling_table.max_speed,
+                            acceleration: roundValue(
+                              movement.acceleration * vet.accelerationMultiplier,
+                            ),
+                            deceleration: movement.deceleration,
+                            rotation: roundValue(movement.rotation_rate * vet.rotationMultiplier),
+                          }}
+                          range={{
+                            max: roundValue(getUnitModifiedRangeInfo(unit).modifiedMaxRange),
+                          }}
+                          capture={{
+                            cap: roundValue(
+                              unit.sbps.capture_rate * vet.captureRateMultiplier +
+                                vet.captureRateAddition,
+                            ),
+                            decap: roundValue(
+                              unit.sbps.capture_revert * vet.revertRateMultiplier +
+                                vet.revertRateAddition,
+                            ),
+                          }}
+                        />
+                      )}
                       {UnitCostCard(totalCost)}
                     </Stack>
                   </HoverCard.Dropdown>
@@ -515,6 +556,7 @@ export const DpsUnitCustomizing = (props: IUnitProps) => {
         onModifiersChange={onCustomConfigChange}
         unit={props.unit}
         modifierScope={props.modifierScope}
+        patchSelector={props.patchSelector}
         unitName={
           props.unit.screen_name !== "No text found" ? props.unit.screen_name : props.unit.id
         }
