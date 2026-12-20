@@ -41,7 +41,7 @@ describe("coh3stats-api", () => {
     jest.spyOn(global, "fetch").mockImplementation(setupFetchStub(fakeData));
 
     const result = await getPlayerCardInfo(12345, "fake-ip");
-    expect(global.fetch).toBeCalledWith(
+    expect(global.fetch).toHaveBeenCalledWith(
       `${config.BASE_CLOUD_FUNCTIONS_PROXY_URL}/sharedAPIGen2Http/players/12345`,
       {
         headers: { "X-Forwarded-For": "fake-ip", "c-edge-ip": "fake-ip" },
@@ -223,7 +223,7 @@ describe("coh3stats-api", () => {
 
     const response = await getPlayerRecentMatches(12345);
 
-    expect(global.fetch).toBeCalledWith(
+    expect(global.fetch).toHaveBeenCalledWith(
       "https://cache.coh3stats.com/sharedAPIGen2Http/players/12345/matches",
       {},
     );
@@ -270,7 +270,7 @@ describe("coh3stats-api", () => {
     const response = await getTwitchStreams("fake-ip");
 
     expect(response).toEqual("fake stream data");
-    expect(global.fetch).toBeCalledWith(
+    expect(global.fetch).toHaveBeenCalledWith(
       expect.stringContaining("/sharedAPIGen2Http/utils/twitch"),
       { headers: { "X-Forwarded-For": "fake-ip", "c-edge-ip": "fake-ip" } },
     );
@@ -313,7 +313,7 @@ describe("coh3stats-api", () => {
     jest.spyOn(global, "fetch").mockImplementation(setupFetchStub(fakeStatsData));
 
     const response = await getStatsData(123, "now", "gameStats", "cache-key-4");
-    expect(global.fetch).toBeCalledWith(
+    expect(global.fetch).toHaveBeenCalledWith(
       `${config.BASE_CLOUD_FUNCTIONS_PROXY_URL}/getAnalysisStatsHttp?startDate=123&endDate=now&type=gameStats&v=${GET_ANALYSIS_STATS}&ock=cache-key-4`,
       {
         headers: undefined,

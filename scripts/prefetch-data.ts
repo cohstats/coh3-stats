@@ -17,7 +17,7 @@ import config from "../config";
 import { getCachePath } from "../src/unitStats/data-file-cache.server";
 import { resolvePatchLocstringLocale } from "../src/explorer/patch-locstring";
 import { prepareDpsDataPackage } from "../src/unitStats/dpsDataPackage.server";
-// eslint-disable-next-line @typescript-eslint/no-var-requires
+// eslint-disable-next-line @typescript-eslint/no-require-imports
 const { i18n } = require("../next-i18next.config");
 
 const DATA_FILES = [

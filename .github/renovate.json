@@ -8,7 +8,7 @@
   "packageRules": [
     {
       "matchPackageNames": ["@types/node"],
-      "allowedVersions": "22.x"
+      "allowedVersions": "24.x"
     },
     {
       "matchPackageNames": ["node"],

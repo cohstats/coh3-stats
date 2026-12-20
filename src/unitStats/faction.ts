@@ -78,6 +78,7 @@ export function getResolvedSquads(refs: string[], sbpsData: SbpsType[], ebpsData
 }
 
 /** The british is different for multiplayer within the ebps and sbps. */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- only used to derive the type below
 const buildingFactionMultiplayer = [
   "german",
   "american",

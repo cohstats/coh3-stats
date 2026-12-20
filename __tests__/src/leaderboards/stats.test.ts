@@ -42,27 +42,27 @@ describe("_fetchAllLeaderboardsData", () => {
     const result = await _fetchAllLeaderboardsData();
 
     // Now fetches 2 pages per faction/gameMode combination: 4 factions * 4 game modes * 2 pages = 32 calls
-    expect(getLeaderBoardData).toBeCalledTimes(32);
+    expect(getLeaderBoardData).toHaveBeenCalledTimes(32);
 
     // Check that page 1 calls are made (start=1)
-    expect(getLeaderBoardData).toBeCalledWith("american", "1v1", 1, 200, 1);
-    expect(getLeaderBoardData).toBeCalledWith("american", "2v2", 1, 200, 1);
-    expect(getLeaderBoardData).toBeCalledWith("american", "3v3", 1, 200, 1);
-    expect(getLeaderBoardData).toBeCalledWith("american", "4v4", 1, 200, 1);
-    expect(getLeaderBoardData).toBeCalledWith("british", "1v1", 1, 200, 1);
-    expect(getLeaderBoardData).toBeCalledWith("british", "2v2", 1, 200, 1);
-    expect(getLeaderBoardData).toBeCalledWith("british", "3v3", 1, 200, 1);
-    expect(getLeaderBoardData).toBeCalledWith("british", "4v4", 1, 200, 1);
+    expect(getLeaderBoardData).toHaveBeenCalledWith("american", "1v1", 1, 200, 1);
+    expect(getLeaderBoardData).toHaveBeenCalledWith("american", "2v2", 1, 200, 1);
+    expect(getLeaderBoardData).toHaveBeenCalledWith("american", "3v3", 1, 200, 1);
+    expect(getLeaderBoardData).toHaveBeenCalledWith("american", "4v4", 1, 200, 1);
+    expect(getLeaderBoardData).toHaveBeenCalledWith("british", "1v1", 1, 200, 1);
+    expect(getLeaderBoardData).toHaveBeenCalledWith("british", "2v2", 1, 200, 1);
+    expect(getLeaderBoardData).toHaveBeenCalledWith("british", "3v3", 1, 200, 1);
+    expect(getLeaderBoardData).toHaveBeenCalledWith("british", "4v4", 1, 200, 1);
 
     // Check that page 2 calls are made (start=201)
-    expect(getLeaderBoardData).toBeCalledWith("american", "1v1", 1, 200, 201);
-    expect(getLeaderBoardData).toBeCalledWith("american", "2v2", 1, 200, 201);
-    expect(getLeaderBoardData).toBeCalledWith("american", "3v3", 1, 200, 201);
-    expect(getLeaderBoardData).toBeCalledWith("american", "4v4", 1, 200, 201);
-    expect(getLeaderBoardData).toBeCalledWith("british", "1v1", 1, 200, 201);
-    expect(getLeaderBoardData).toBeCalledWith("british", "2v2", 1, 200, 201);
-    expect(getLeaderBoardData).toBeCalledWith("british", "3v3", 1, 200, 201);
-    expect(getLeaderBoardData).toBeCalledWith("british", "4v4", 1, 200, 201);
+    expect(getLeaderBoardData).toHaveBeenCalledWith("american", "1v1", 1, 200, 201);
+    expect(getLeaderBoardData).toHaveBeenCalledWith("american", "2v2", 1, 200, 201);
+    expect(getLeaderBoardData).toHaveBeenCalledWith("american", "3v3", 1, 200, 201);
+    expect(getLeaderBoardData).toHaveBeenCalledWith("american", "4v4", 1, 200, 201);
+    expect(getLeaderBoardData).toHaveBeenCalledWith("british", "1v1", 1, 200, 201);
+    expect(getLeaderBoardData).toHaveBeenCalledWith("british", "2v2", 1, 200, 201);
+    expect(getLeaderBoardData).toHaveBeenCalledWith("british", "3v3", 1, 200, 201);
+    expect(getLeaderBoardData).toHaveBeenCalledWith("british", "4v4", 1, 200, 201);
 
     // The result should have merged leaderboardStats and statGroups from both pages
     // Each entry should have empty arrays merged ([] + [] = [])
