@@ -50,7 +50,7 @@ const readCachedJson = (url: string): any | undefined => {
 };
 
 /**
- * Stores a downloaded data file in the disk cache. Never throws - the cache is only an optimisation,
+ * Stores (or replaces) a downloaded data file in the disk cache. Never throws - the cache is only an optimisation,
  * a read-only or full disk just means the file will be downloaded again next time.
  *
  * The data is serialised synchronously, before the caller can mutate the parsed object.
@@ -61,7 +61,8 @@ const writeCachedJson = (url: string, data: unknown): Promise<void> => {
   let json: string;
   try {
     filePath = getCachePath(url);
-    if (fs.existsSync(filePath)) return Promise.resolve();
+    // No existence check: we only get here after a download, which means the cached file was
+    // missing or invalid. The rename below replaces an invalid one.
     json = JSON.stringify(data);
   } catch (error) {
     console.warn(`[Disk Cache] Failed to prepare ${url} for the disk cache`, error);

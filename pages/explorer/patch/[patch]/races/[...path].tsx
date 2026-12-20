@@ -30,7 +30,7 @@ type HistoricalPageProps = (
 
 type HistoricalPageParams = { patch: string; path: string[] };
 
-// A failed load is cached only briefly, so the next visit after this many seconds tries again.
+// A failed (or partly failed) load is cached only briefly, so a visit after this many seconds tries again.
 const FAILED_LOAD_REVALIDATE_SECONDS = 60;
 
 // Older patches are never generated at build time. Each page is rendered on its first
@@ -64,7 +64,11 @@ export const getStaticProps: GetStaticProps<HistoricalPageProps, HistoricalPageP
   try {
     if (unit) {
       const { _nextI18Next, ...data } = await getUnitDetailProps(locale, raceId, unit, patch);
-      return { props: { kind: "unit", data, _nextI18Next }, revalidate: false };
+      return {
+        props: { kind: "unit", data, _nextI18Next },
+        // Without the temporary formation failure the page never changes.
+        revalidate: data.formationPreviewFailed ? FAILED_LOAD_REVALIDATE_SECONDS : false,
+      };
     }
     if (section) {
       const { _nextI18Next, ...data } = await getFactionUnitsProps(locale, raceId, patch);

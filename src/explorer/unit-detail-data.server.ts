@@ -395,12 +395,15 @@ export const getUnitDetailProps = async (
   const squad = sbpsData.find((x) => x.id === unitId);
   // Only the precomputed positions go to the client.
   let formationPreview: SquadFormationPreview | null = null;
+  // getFormationData returns {} for a patch without formation files, so a failure here is temporary.
+  let formationPreviewFailed = false;
   if (squad?.formation) {
     try {
       formationPreview = getSquadFormationPreview(squad, ebpsData, await getFormationData(patch));
     } catch (error) {
       // The formation card is optional, don't fail the whole unit page because of it.
       console.warn(`Formation data unavailable for unit ${unitId}`, error);
+      formationPreviewFailed = true;
     }
   }
 
@@ -433,5 +436,7 @@ export const getUnitDetailProps = async (
     ingameTipSeed: Math.floor(Math.random() * 1_000_000),
     descriptions: getUnitStatsCOH3Descriptions(locale),
     formationPreview,
+    // Lets a cached page be regenerated later instead of keeping the missing preview for good.
+    formationPreviewFailed,
   };
 };

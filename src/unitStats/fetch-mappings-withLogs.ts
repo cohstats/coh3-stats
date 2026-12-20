@@ -150,7 +150,8 @@ const loadJson = async (url: string, context: string): Promise<any> => {
     }
     if (isEmptyRequiredMapping(response.data)) throw new Error("Required mapping file is empty");
     // Keep the download on disk, so it never has to be downloaded again by this server.
-    if (typeof window === "undefined") void writeCachedJson(url, response.data);
+    // Awaited (it never throws), so the in-flight entry lasts until the file is readable from disk.
+    if (typeof window === "undefined") await writeCachedJson(url, response.data);
     return response.data;
   } catch (error) {
     const errorMsg = `Failed to parse JSON for ${context}. URL: ${url}, Error: ${error instanceof Error ? error.message : String(error)}`;

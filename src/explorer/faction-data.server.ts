@@ -234,7 +234,11 @@ export const getFactionUnitsProps = async (
           patch,
           resolvePatchLocstringLocale(locale),
         );
-        return { displayLocale, sbpsData: await getSbpsStats(patch, displayLocale) };
+        // The page is cached for good, a temporary metadata failure must reach the retryable error.
+        const sbpsData = await getSbpsStats(patch, displayLocale, {
+          requireCompleteMetadata: true,
+        });
+        return { displayLocale, sbpsData };
       });
 
   const factionMap: Partial<Record<raceType, string>> = {

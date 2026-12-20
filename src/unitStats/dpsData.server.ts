@@ -77,7 +77,7 @@ export const getDpsMappings = (patch = "latest", locale = "en"): Promise<DpsMapp
         ? dataLocale
         : await loadHistoricalDisplayLocale(version, dataLocale);
       if (current) await fetchLocstring(displayLocale);
-      const [weaponData, ebpsData, sbpsData, upgradesData, abilitiesData] = await Promise.all([
+      const loads = [
         getWeaponStats(version, displayLocale),
         getEbpsStats(version, displayLocale),
         getSbpsStats(version, displayLocale, { requireCompleteMetadata: true }),
@@ -86,7 +86,12 @@ export const getDpsMappings = (patch = "latest", locale = "en"): Promise<DpsMapp
           if (!current && isMissingMappingFile(error)) return [];
           throw error;
         }),
-      ]);
+      ] as const;
+      // When one mapper fails, Promise.all would reject and release the queue while the others still
+      // map with this patch's display strings. Another patch could evict them and leave blank names.
+      await Promise.allSettled(loads);
+      const [weaponData, ebpsData, sbpsData, upgradesData, abilitiesData] =
+        await Promise.all(loads);
       return { patch: version, weaponData, ebpsData, sbpsData, upgradesData, abilitiesData };
     });
     mappingRequests.set(version, key, request);

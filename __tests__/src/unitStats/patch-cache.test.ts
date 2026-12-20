@@ -28,4 +28,34 @@ describe("createPatchCache", () => {
     cache.clear();
     expect(cache.get("latest")).toBeUndefined();
   });
+
+  it("never evicts a pending promise, and only keeps it once fulfilled", async () => {
+    const cache = createPatchCache<Promise<number>>(1);
+    let resolveA!: (value: number) => void;
+    const a = new Promise<number>((resolve) => (resolveA = resolve));
+    cache.set("1.0.0", "a", a);
+    cache.set("1.1.0", "b", Promise.resolve(1));
+    cache.set("1.2.0", "c", Promise.resolve(2));
+    await Promise.resolve();
+    await Promise.resolve();
+    // Still running, so the limit of 1 completed entry does not apply to it.
+    expect(cache.get("1.0.0", "a")).toBe(a);
+
+    resolveA(0);
+    await a;
+    await Promise.resolve();
+    expect(cache.get("1.0.0", "a")).toBe(a);
+    // a entered the LRU last, the older completed entries were evicted.
+    expect(cache.get("1.1.0", "b")).toBeUndefined();
+    expect(cache.get("1.2.0", "c")).toBeUndefined();
+  });
+
+  it("drops a rejected promise", async () => {
+    const cache = createPatchCache<Promise<number>>();
+    const failed = Promise.reject(new Error("download failed"));
+    cache.set("1.0.0", "1.0.0", failed);
+    await expect(failed).rejects.toThrow("download failed");
+    await Promise.resolve();
+    expect(cache.get("1.0.0")).toBeUndefined();
+  });
 });
