@@ -5,6 +5,7 @@ import { traverseTree } from "./unitStatsLib";
 import config from "../../config";
 import { internalSlash } from "../utils";
 import { fetchJsonWithLogging } from "./fetch-mappings-withLogs";
+import { createPatchCache } from "./patch-cache";
 
 // The battlegroup represents the parent BG with its children (branches).
 type BattlegroupsType = {
@@ -24,7 +25,7 @@ type BattlegroupsType = {
 
 // Exported variable holding mapped data for each json file. Will be set via
 // `setBattlegroupStats`. Can be accessed from everywhere.
-const battlegroupStats: Record<string, BattlegroupsType[]> = {};
+const battlegroupStats = createPatchCache<BattlegroupsType[]>();
 
 // mapping a single entity of the json file. eg. panzergrenadier_ak.
 // subtree -> eg. extensions node
@@ -91,7 +92,8 @@ const mapTechTreeBag = (root: any, bg: BattlegroupsType, locale: string = "en") 
 // called after loading the JSON at build time.
 const getBattlegroupStats = async (locale: string = "en", patch = "latest") => {
   const cacheKey = patch === "latest" ? locale : `${patch}-${locale}`;
-  if (battlegroupStats[cacheKey]) return battlegroupStats[cacheKey];
+  const cached = battlegroupStats.get(patch, cacheKey);
+  if (cached) return cached;
 
   const battlegroupUrl = config.getPatchDataUrl("battlegroup.json", patch);
   const root = await fetchJsonWithLogging(
@@ -118,7 +120,7 @@ const getBattlegroupStats = async (locale: string = "en", patch = "latest") => {
     });
   }
 
-  setBattlegroupStats(bgSetAll, cacheKey);
+  battlegroupStats.set(patch, cacheKey, bgSetAll);
 
   return bgSetAll;
 };
@@ -128,13 +130,9 @@ const isTechTreeBagContainer = (key: string, obj: any) => {
   return Object.keys(obj).includes("techtree_bag");
 };
 
-/**
- * Assign the stats to the global variable.
- * @param stats
- * @param locale
- */
+/** Assign the latest patch stats of a locale. */
 const setBattlegroupStats = (stats: BattlegroupsType[], locale: string = "en") => {
-  battlegroupStats[locale] = stats;
+  battlegroupStats.set("latest", locale, stats);
 };
 
 export { battlegroupStats, setBattlegroupStats, getBattlegroupStats };

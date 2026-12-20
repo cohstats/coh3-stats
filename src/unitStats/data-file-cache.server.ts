@@ -1,9 +1,10 @@
 /**
  * Local disk cache of the coh3-data files, used ONLY on the server (build / SSR).
  *
- * The files are downloaded once before the build by `scripts/prefetch-data.ts` (yarn prebuild).
- * The build workers only read from here - they never write - so we don't have to download
- * the heavy files (ebps.json has ~90MB) in every worker for every locale.
+ * The latest patch is downloaded before the build by `scripts/prefetch-data.ts` (yarn prebuild).
+ * Any other file (older patches, ...) is written here after its first download, see
+ * `writeCachedJson`, so the heavy files (ebps.json has ~90MB) are downloaded at most once per disk.
+ * That lets the server drop older patches from memory and re-read them from here instead.
  *
  * This module ends up in the client bundle too (fetch-mappings-withLogs is used in the browser),
  * that's why we don't `import fs from "fs"` - Turbopack can't resolve `fs` for the browser.
@@ -48,4 +49,37 @@ const readCachedJson = (url: string): any | undefined => {
   return JSON.parse(fs.readFileSync(filePath, "utf-8"));
 };
 
-export { getCachePath, readCachedJson };
+/**
+ * Stores a downloaded data file in the disk cache. Never throws - the cache is only an optimisation,
+ * a read-only or full disk just means the file will be downloaded again next time.
+ *
+ * The data is serialised synchronously, before the caller can mutate the parsed object.
+ */
+const writeCachedJson = (url: string, data: unknown): Promise<void> => {
+  const { fs, path } = getNodeModules();
+  let filePath: string;
+  let json: string;
+  try {
+    filePath = getCachePath(url);
+    if (fs.existsSync(filePath)) return Promise.resolve();
+    json = JSON.stringify(data);
+  } catch (error) {
+    console.warn(`[Disk Cache] Failed to prepare ${url} for the disk cache`, error);
+    return Promise.resolve();
+  }
+
+  // Temp file + rename, so a crash or a concurrent reader never sees a half written file.
+  const tmpPath = `${filePath}.${process.pid}.${Date.now()}.tmp`;
+  return fs.promises
+    .mkdir(path.dirname(filePath), { recursive: true })
+    .then(() => fs.promises.writeFile(tmpPath, json))
+    .then(() => fs.promises.rename(tmpPath, filePath))
+    .catch((error) => {
+      console.warn(
+        `[Disk Cache] Failed to write ${url}: ${error instanceof Error ? error.message : String(error)}`,
+      );
+      return fs.promises.rm(tmpPath, { force: true }).catch(() => undefined);
+    });
+};
+
+export { getCachePath, readCachedJson, writeCachedJson };

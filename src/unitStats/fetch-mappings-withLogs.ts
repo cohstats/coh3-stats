@@ -5,7 +5,7 @@
 
 import axios, { AxiosResponse } from "axios";
 import axiosRetry from "axios-retry";
-import { readCachedJson } from "./data-file-cache.server";
+import { readCachedJson, writeCachedJson } from "./data-file-cache.server";
 
 const TIMEOUT_MS = 100000; // 100s, the data packages are extremely heavy - CF has limit 100s for GET
 const MAX_RETRIES = 4;
@@ -133,8 +133,8 @@ const loadJson = async (url: string, context: string): Promise<any> => {
   const isEmptyRequiredMapping = (data: object) =>
     /\/(?:ebps|sbps|weapon)\.json$/.test(url) && Object.keys(data).length === 0;
 
-  // On the server (build) try the local disk cache first, it's filled by `yarn prebuild`.
-  // See scripts/prefetch-data.ts
+  // On the server try the local disk cache first. It's filled by `yarn prebuild` for the latest
+  // patch (see scripts/prefetch-data.ts) and by every download below for anything else.
   if (typeof window === "undefined") {
     const cached = readFromDiskCache(url, context);
     if (cached !== null && typeof cached === "object" && !isEmptyRequiredMapping(cached))
@@ -149,6 +149,8 @@ const loadJson = async (url: string, context: string): Promise<any> => {
       throw new Error("Expected a JSON object or array");
     }
     if (isEmptyRequiredMapping(response.data)) throw new Error("Required mapping file is empty");
+    // Keep the download on disk, so it never has to be downloaded again by this server.
+    if (typeof window === "undefined") void writeCachedJson(url, response.data);
     return response.data;
   } catch (error) {
     const errorMsg = `Failed to parse JSON for ${context}. URL: ${url}, Error: ${error instanceof Error ? error.message : String(error)}`;

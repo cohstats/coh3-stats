@@ -5,6 +5,7 @@ import { isBaseFaction, traverseTree } from "./unitStatsLib";
 import config from "../../config";
 import { internalSlash } from "../utils";
 import { fetchJsonWithLogging } from "./fetch-mappings-withLogs";
+import { createPatchCache } from "./patch-cache";
 
 // need to be extended by all required fields
 type EbpsType = {
@@ -407,7 +408,8 @@ const mapExtensions = (root: any, ebps: EbpsType, locale: string) => {
   }
 };
 
-let EbpsPatchData: Record<string, EbpsType[]>;
+// Keyed by `${patch}-${locale}`. Older patches are evicted, see patch-cache.
+const EbpsPatchData = createPatchCache<EbpsType[]>();
 
 // calls the mapping for each entity and
 // puts the result array into the exported SbpsData variable.
@@ -418,7 +420,8 @@ const getEbpsStats = async (patch = "latest", locale = "en") => {
   // ebps needs to be returned to avoid double computation
   // if (ebpsStats) return ebpsStats;
   const cacheKey = `${patch}-${locale}`;
-  if (EbpsPatchData && EbpsPatchData[cacheKey]) return EbpsPatchData[cacheKey];
+  const cached = EbpsPatchData.get(patch, cacheKey);
+  if (cached) return cached;
 
   const ebpsUrl = config.getPatchDataUrl("ebps.json", patch);
   const root = await fetchJsonWithLogging(
@@ -496,8 +499,7 @@ const getEbpsStats = async (patch = "latest", locale = "en") => {
   }
 
   if (!ebpsSetAll.length) throw new Error(`No entities mapped from ${ebpsUrl}`);
-  if (!EbpsPatchData) EbpsPatchData = {};
-  EbpsPatchData[cacheKey] = ebpsSetAll;
+  EbpsPatchData.set(patch, cacheKey, ebpsSetAll);
 
   // Set singleton
   if (patch == "latest") ebpsStats = ebpsSetAll;
@@ -514,10 +516,6 @@ const isExtensionContainer = (key: string, obj: any) => {
 const setEbpsStats = (stats: EbpsType[]) => {
   //@todo to be filled
   ebpsStats = stats;
-  if (!EbpsPatchData) {
-    EbpsPatchData = {};
-    EbpsPatchData["latest"] = stats;
-  }
 };
 
 export { ebpsStats, getEbpsStats, setEbpsStats, EbpsPatchData };

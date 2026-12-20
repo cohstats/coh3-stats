@@ -3,7 +3,7 @@
 import axios from "axios";
 import { fetchJsonWithLogging } from "../../../src/unitStats/fetch-mappings-withLogs";
 import { isMissingMappingFile } from "../../../src/unitStats/mappingFileErrors";
-import { readCachedJson } from "../../../src/unitStats/data-file-cache.server";
+import { readCachedJson, writeCachedJson } from "../../../src/unitStats/data-file-cache.server";
 
 jest.mock("axios", () => ({
   __esModule: true,
@@ -12,6 +12,7 @@ jest.mock("axios", () => ({
 jest.mock("axios-retry", () => ({ __esModule: true, default: jest.fn() }));
 jest.mock("../../../src/unitStats/data-file-cache.server", () => ({
   readCachedJson: jest.fn(),
+  writeCachedJson: jest.fn(() => Promise.resolve()),
 }));
 
 beforeEach(() => {
@@ -63,4 +64,15 @@ it("bypasses an empty required file on disk and retries an empty download", asyn
   );
   await expect(fetchJsonWithLogging(url, "entities")).resolves.toEqual(valid);
   expect(get).toHaveBeenCalledTimes(2);
+});
+
+it("stores a successful download in the disk cache", async () => {
+  const url = "https://example.test/stored.json";
+  const valid = { races: { a: 1 } };
+  const get = jest.mocked(axios.create).mock.results[0].value.get as jest.Mock;
+  jest.mocked(readCachedJson).mockReturnValue(undefined);
+  get.mockResolvedValueOnce({ data: valid });
+
+  await expect(fetchJsonWithLogging(url, "stored")).resolves.toEqual(valid);
+  expect(writeCachedJson).toHaveBeenCalledWith(url, valid);
 });
