@@ -2,7 +2,8 @@ import { GetStaticPaths, GetStaticProps, NextPage } from "next";
 import Head from "next/head";
 import { generateNextSeo } from "next-seo/pages";
 import { useRouter } from "next/router";
-import { Card, Flex, Stack, Text, Title, Container } from "@mantine/core";
+import { Button, Card, Flex, Stack, Text, Title, Container } from "@mantine/core";
+import { IconArrowRight } from "@tabler/icons-react";
 import { localizedNames } from "../../../src/coh3/coh3-data";
 import { raceType, raceTypeArray } from "../../../src/coh3/coh3-types";
 import { BuildingCard } from "../../../components/unit-cards/building-description-card";
@@ -135,9 +136,16 @@ const RaceDetail: NextPage<RaceDetailProps> = ({
           </Stack>
         </Flex>
 
-        <Link href={getExplorerPatchRoute(getExplorerFactionUnitsRoute(raceToFetch), patch)}>
+        <Button
+          component={Link}
+          href={getExplorerPatchRoute(getExplorerFactionUnitsRoute(raceToFetch), patch)}
+          variant="default"
+          radius="md"
+          mt="md"
+          rightSection={<IconArrowRight size={16} />}
+        >
           {t("common:finalStand.multiplayerUnits")}
-        </Link>
+        </Button>
         {/* Battlegroups Section */}
         {resolvedBattlegroups.length > 0 && (
           <Stack mt={32}>
