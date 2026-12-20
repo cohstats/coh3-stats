@@ -1,4 +1,4 @@
-import type { GetServerSideProps, InferGetServerSidePropsType } from "next";
+import type { GetStaticPaths, GetStaticProps, InferGetStaticPropsType } from "next";
 import { Alert, Button, Group, Stack } from "@mantine/core";
 import { serverSideTranslations } from "next-i18next/pages/serverSideTranslations";
 import { useTranslation } from "next-i18next/pages";
@@ -28,10 +28,21 @@ type HistoricalPageProps = (
 ) &
   Awaited<ReturnType<typeof serverSideTranslations>>;
 
-export const getServerSideProps: GetServerSideProps<HistoricalPageProps> = async ({
+type HistoricalPageParams = { patch: string; path: string[] };
+
+// A failed load is cached only briefly, so the next visit after this many seconds tries again.
+const FAILED_LOAD_REVALIDATE_SECONDS = 60;
+
+// Older patches are never generated at build time. Each page is rendered on its first
+// request and then cached; the data of an older patch does not change.
+export const getStaticPaths: GetStaticPaths<HistoricalPageParams> = async () => ({
+  paths: [],
+  fallback: "blocking",
+});
+
+export const getStaticProps: GetStaticProps<HistoricalPageProps, HistoricalPageParams> = async ({
   params,
   locale = "en",
-  res,
 }) => {
   const patch = params?.patch;
   const path = params?.path;
@@ -53,18 +64,18 @@ export const getServerSideProps: GetServerSideProps<HistoricalPageProps> = async
   try {
     if (unit) {
       const { _nextI18Next, ...data } = await getUnitDetailProps(locale, raceId, unit, patch);
-      return { props: { kind: "unit", data, _nextI18Next } };
+      return { props: { kind: "unit", data, _nextI18Next }, revalidate: false };
     }
     if (section) {
       const { _nextI18Next, ...data } = await getFactionUnitsProps(locale, raceId, patch);
-      return { props: { kind: "units", data, _nextI18Next } };
+      return { props: { kind: "units", data, _nextI18Next }, revalidate: false };
     }
     const { _nextI18Next, ...data } = await getFactionDetailProps(locale, raceId, patch);
-    return { props: { kind: "faction", data, _nextI18Next } };
+    return { props: { kind: "faction", data, _nextI18Next }, revalidate: false };
   } catch (error) {
     console.error(`Failed to load Explorer patch ${patch} for ${currentPath}:`, error);
-    res.setHeader("Cache-Control", "no-store");
     return {
+      revalidate: FAILED_LOAD_REVALIDATE_SECONDS,
       props: {
         kind: "error",
         path: currentPath,
@@ -75,9 +86,7 @@ export const getServerSideProps: GetServerSideProps<HistoricalPageProps> = async
   }
 };
 
-const HistoricalExplorerPage = (
-  props: InferGetServerSidePropsType<typeof getServerSideProps>,
-) => {
+const HistoricalExplorerPage = (props: InferGetStaticPropsType<typeof getStaticProps>) => {
   const router = useRouter();
   const { t } = useTranslation("explorer");
   switch (props.kind) {
