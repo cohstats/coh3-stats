@@ -83,14 +83,14 @@
     "openProfile": "Profil öffnen",
     "openProfileTitle": "Dein {{platform}}-Profil in einem neuen Tab öffnen",
     "rules": {
-      "twitch": "4 bis 25 Zeichen: Buchstaben, Zahlen und Unterstriche.",
-      "youtube": "3 bis 30 Zeichen: Buchstaben, Zahlen, Punkte, Bindestriche und Unterstriche.",
-      "x": "1 bis 15 Zeichen: Buchstaben, Zahlen und Unterstriche.",
-      "reddit": "3 bis 20 Zeichen: Buchstaben, Zahlen, Bindestriche und Unterstriche.",
-      "discord": "2 bis 32 Zeichen: Kleinbuchstaben, Zahlen, Punkte und Unterstriche.",
-      "tiktok": "2 bis 24 Zeichen: Buchstaben, Zahlen, Punkte und Unterstriche.",
-      "instagram": "1 bis 30 Zeichen: Buchstaben, Zahlen, Punkte und Unterstriche.",
-      "bluesky": "3 bis 64 Zeichen: Buchstaben, Zahlen, Punkte und Bindestriche, z. B. name.bsky.social."
+      "twitch": "4 bis 25 Zeichen: Buchstaben A–Z, Zahlen und Unterstriche.",
+      "youtube": "3 bis 30 Zeichen: Buchstaben A–Z, Zahlen, Punkte, Bindestriche und Unterstriche.",
+      "x": "1 bis 15 Zeichen: Buchstaben A–Z, Zahlen und Unterstriche.",
+      "reddit": "3 bis 20 Zeichen: Buchstaben A–Z, Zahlen, Bindestriche und Unterstriche.",
+      "discord": "2 bis 32 Zeichen: Kleinbuchstaben a–z, Zahlen, Punkte und Unterstriche.",
+      "tiktok": "2 bis 24 Zeichen: Buchstaben A–Z, Zahlen, Punkte und Unterstriche.",
+      "instagram": "1 bis 30 Zeichen: Buchstaben A–Z, Zahlen, Punkte und Unterstriche.",
+      "bluesky": "3 bis 64 Zeichen: Buchstaben A–Z, Zahlen, Punkte und Bindestriche, z. B. name.bsky.social."
     }
   },
   "background": {

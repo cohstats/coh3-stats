@@ -83,14 +83,14 @@
     "openProfile": "Abrir perfil",
     "openProfileTitle": "Abrir tu perfil de {{platform}} en una nueva pestaña",
     "rules": {
-      "twitch": "De 4 a 25 caracteres: letras, números y guiones bajos.",
-      "youtube": "De 3 a 30 caracteres: letras, números, puntos, guiones y guiones bajos.",
-      "x": "De 1 a 15 caracteres: letras, números y guiones bajos.",
-      "reddit": "De 3 a 20 caracteres: letras, números, guiones y guiones bajos.",
-      "discord": "De 2 a 32 caracteres: letras minúsculas, números, puntos y guiones bajos.",
-      "tiktok": "De 2 a 24 caracteres: letras, números, puntos y guiones bajos.",
-      "instagram": "De 1 a 30 caracteres: letras, números, puntos y guiones bajos.",
-      "bluesky": "De 3 a 64 caracteres: letras, números, puntos y guiones, p. ej. name.bsky.social."
+      "twitch": "De 4 a 25 caracteres: letras A–Z, números y guiones bajos.",
+      "youtube": "De 3 a 30 caracteres: letras A–Z, números, puntos, guiones y guiones bajos.",
+      "x": "De 1 a 15 caracteres: letras A–Z, números y guiones bajos.",
+      "reddit": "De 3 a 20 caracteres: letras A–Z, números, guiones y guiones bajos.",
+      "discord": "De 2 a 32 caracteres: letras minúsculas a–z, números, puntos y guiones bajos.",
+      "tiktok": "De 2 a 24 caracteres: letras A–Z, números, puntos y guiones bajos.",
+      "instagram": "De 1 a 30 caracteres: letras A–Z, números, puntos y guiones bajos.",
+      "bluesky": "De 3 a 64 caracteres: letras A–Z, números, puntos y guiones, p. ej. name.bsky.social."
     }
   },
   "background": {

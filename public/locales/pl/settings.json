@@ -83,14 +83,14 @@
     "openProfile": "Otwórz profil",
     "openProfileTitle": "Otwórz swój profil {{platform}} w nowej karcie",
     "rules": {
-      "twitch": "Od 4 do 25 znaków: litery, cyfry i podkreślniki.",
-      "youtube": "Od 3 do 30 znaków: litery, cyfry, kropki, myślniki i podkreślniki.",
-      "x": "Od 1 do 15 znaków: litery, cyfry i podkreślniki.",
-      "reddit": "Od 3 do 20 znaków: litery, cyfry, myślniki i podkreślniki.",
-      "discord": "Od 2 do 32 znaków: małe litery, cyfry, kropki i podkreślniki.",
-      "tiktok": "Od 2 do 24 znaków: litery, cyfry, kropki i podkreślniki.",
-      "instagram": "Od 1 do 30 znaków: litery, cyfry, kropki i podkreślniki.",
-      "bluesky": "Od 3 do 64 znaków: litery, cyfry, kropki i myślniki, np. name.bsky.social."
+      "twitch": "Od 4 do 25 znaków: litery A–Z, cyfry i podkreślniki.",
+      "youtube": "Od 3 do 30 znaków: litery A–Z, cyfry, kropki, myślniki i podkreślniki.",
+      "x": "Od 1 do 15 znaków: litery A–Z, cyfry i podkreślniki.",
+      "reddit": "Od 3 do 20 znaków: litery A–Z, cyfry, myślniki i podkreślniki.",
+      "discord": "Od 2 do 32 znaków: małe litery a–z, cyfry, kropki i podkreślniki.",
+      "tiktok": "Od 2 do 24 znaków: litery A–Z, cyfry, kropki i podkreślniki.",
+      "instagram": "Od 1 do 30 znaków: litery A–Z, cyfry, kropki i podkreślniki.",
+      "bluesky": "Od 3 do 64 znaków: litery A–Z, cyfry, kropki i myślniki, np. name.bsky.social."
     }
   },
   "background": {

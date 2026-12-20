@@ -225,7 +225,7 @@ pattern, ids are unique, 4 Presets per faction, the thumbnail URL mapping.
 - **Hidden for now**: separate left and right pickers. Build nothing for them yet beyond
   `ALLOW_CUSTOM_BACKGROUND_PAIR = false`; this is where they go when premium arrives.
 
-Texts go into the `settings` namespace (English only, like the other sections).
+Texts go into the `settings` namespace, translated for every locale like the other sections.
 
 ### Tests
 

@@ -83,14 +83,14 @@
     "openProfile": "Otevřít profil",
     "openProfileTitle": "Otevřít váš profil {{platform}} na nové kartě",
     "rules": {
-      "twitch": "4 až 25 znaků: písmena, číslice a podtržítka.",
-      "youtube": "3 až 30 znaků: písmena, číslice, tečky, pomlčky a podtržítka.",
-      "x": "1 až 15 znaků: písmena, číslice a podtržítka.",
-      "reddit": "3 až 20 znaků: písmena, číslice, pomlčky a podtržítka.",
-      "discord": "2 až 32 znaků: malá písmena, číslice, tečky a podtržítka.",
-      "tiktok": "2 až 24 znaků: písmena, číslice, tečky a podtržítka.",
-      "instagram": "1 až 30 znaků: písmena, číslice, tečky a podtržítka.",
-      "bluesky": "3 až 64 znaků: písmena, číslice, tečky a pomlčky, např. name.bsky.social."
+      "twitch": "4 až 25 znaků: písmena A–Z, číslice a podtržítka.",
+      "youtube": "3 až 30 znaků: písmena A–Z, číslice, tečky, pomlčky a podtržítka.",
+      "x": "1 až 15 znaků: písmena A–Z, číslice a podtržítka.",
+      "reddit": "3 až 20 znaků: písmena A–Z, číslice, pomlčky a podtržítka.",
+      "discord": "2 až 32 znaků: malá písmena a–z, číslice, tečky a podtržítka.",
+      "tiktok": "2 až 24 znaků: písmena A–Z, číslice, tečky a podtržítka.",
+      "instagram": "1 až 30 znaků: písmena A–Z, číslice, tečky a podtržítka.",
+      "bluesky": "3 až 64 znaků: písmena A–Z, číslice, tečky a pomlčky, např. name.bsky.social."
     }
   },
   "background": {
