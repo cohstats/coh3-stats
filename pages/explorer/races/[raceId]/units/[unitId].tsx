@@ -1237,10 +1237,16 @@ const UnitAbilityWeaponSection = (
   );
 };
 
-export const getStaticProps: GetStaticProps = async ({ locale = "en", params }) => ({
-  props: await getUnitDetailProps(locale, params?.raceId as raceType, params?.unitId as string),
-  revalidate: false,
-});
+export const getStaticProps: GetStaticProps = async ({ locale = "en", params }) => {
+  const props = await getUnitDetailProps(
+    locale,
+    params?.raceId as raceType,
+    params?.unitId as string,
+  );
+  // An unknown unit is a real 404, not a 200 page with an error message.
+  if ("error" in props.calculatedData) return { notFound: true };
+  return { props, revalidate: false };
+};
 
 export const getStaticPaths: GetStaticPaths<{ unitId: string }> = async () => {
   // If FULL_BUILD is not enabled, return empty paths to minimize build time

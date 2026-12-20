@@ -4,6 +4,8 @@ import { serverSideTranslations } from "next-i18next/pages/serverSideTranslation
 import { useTranslation } from "next-i18next/pages";
 import { useRouter } from "next/router";
 import config from "../../../../../config";
+import nextI18NextConfig from "../../../../../next-i18next.config";
+import { getMappings } from "../../../../../src/unitStats/mappings";
 import { raceTypeArray, type raceType } from "../../../../../src/coh3/coh3-types";
 import { ExplorerPatchSelector } from "../../../../../components/explorer-patch-selector";
 import FactionDetail from "../../../races/[raceId]";
@@ -59,11 +61,19 @@ export const getStaticProps: GetStaticProps<HistoricalPageProps, HistoricalPageP
   const raceId = race as raceType;
   const currentPath = `/explorer/races/${path.map(encodeURIComponent).join("/")}`;
   if (patch === config.latestPatch) {
-    return { redirect: { destination: currentPath, permanent: false } };
+    // Next.js does not add the locale to a redirect, keep the visitor's language.
+    const localePrefix = locale === nextI18NextConfig.i18n.defaultLocale ? "" : `/${locale}`;
+    return { redirect: { destination: `${localePrefix}${currentPath}`, permanent: false } };
   }
   try {
     if (unit) {
       const { _nextI18Next, ...data } = await getUnitDetailProps(locale, raceId, unit, patch);
+      // A unit of the latest patch that is missing in this one gets the "unavailable in patch" page,
+      // so the visitor can pick another patch. Anything else is a 404.
+      if ("error" in data.calculatedData) {
+        const { sbpsData } = await getMappings(locale);
+        if (!sbpsData.some((squad) => squad.id === unit)) return { notFound: true };
+      }
       return {
         props: { kind: "unit", data, _nextI18Next },
         // Without the temporary formation failure the page never changes.
