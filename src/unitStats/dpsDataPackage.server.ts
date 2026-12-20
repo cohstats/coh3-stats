@@ -3,9 +3,11 @@ import path from "node:path";
 import { gzipSync, gunzipSync } from "node:zlib";
 import config from "../../config";
 import { getDpsData } from "./dpsData.server";
+import { createPatchCache } from "./patch-cache";
 
 type DpsDataPackage = { gzip: Buffer; json?: Buffer };
-const packages = new Map<string, Promise<DpsDataPackage>>();
+// Older patches are evicted, see patch-cache.
+const packages = createPatchCache<Promise<DpsDataPackage>>();
 const packagePath = (patch: string) =>
   path.join(process.cwd(), ".next", "cache", "dps-data", `${patch}.json.gz`);
 
@@ -39,7 +41,7 @@ export const getDpsDataPackage = (patch: string): Promise<DpsDataPackage> => {
       }
       return encodePackage(patch);
     })();
-    packages.set(patch, request);
+    packages.set(patch, patch, request);
     request.catch(() => {
       if (packages.get(patch) === request) packages.delete(patch);
     });

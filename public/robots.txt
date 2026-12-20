@@ -47,6 +47,8 @@ Disallow: /leaderboards/
 Disallow: /players/
 Disallow: /settings
 Disallow: /*/settings
+Disallow: /explorer/patch/
+Disallow: /*/explorer/patch/
 Allow: /
 
 # GPTBot is retarded the same way the Bing bot is
@@ -55,6 +57,8 @@ Disallow: /leaderboards/
 Disallow: /players/
 Disallow: /settings
 Disallow: /*/settings
+Disallow: /explorer/patch/
+Disallow: /*/explorer/patch/
 Allow: /
 
 User-agent: *
@@ -69,6 +73,9 @@ Disallow: /settings
 Disallow: /*/settings
 # Ban crawling of the leaderboards via the start parameter
 Disallow: /leaderboards?*start=
+# Explorer pages of older patches are rendered on demand and are heavy to build
+Disallow: /explorer/patch/
+Disallow: /*/explorer/patch/
 Allow: /
 
 # Host

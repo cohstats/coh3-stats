@@ -6,13 +6,21 @@
 
 import config from "../../config";
 import { fetchJsonWithLogging } from "./fetch-mappings-withLogs";
+import { isMissingMappingFile } from "./mappingFileErrors";
+import { createPatchCache } from "./patch-cache";
 
 export type LocstringTable = Record<string, string | null>;
 
-// Map of locale -> locstring used for displayed text.
-const unitStatsLocStringCache: Record<string, LocstringTable> = {};
+// Map of locale -> locstring used for displayed text. Older patches use `historical-<locale>-<patch>`
+// keys (see explorerPatch.historicalDisplayLocale) and are evicted like the other patch caches.
+const displayLocstrings = createPatchCache<LocstringTable>();
+const displayPatch = (locale: string) => (locale.startsWith("historical-") ? locale : "latest");
+const getDisplayLocstring = (locale: string) =>
+  displayLocstrings.get(displayPatch(locale), locale);
+const setDisplayLocstring = (locale: string, strings: LocstringTable) =>
+  displayLocstrings.set(displayPatch(locale), locale, strings);
 // Numeric metadata must not depend on which display language was loaded first.
-const englishMetadataCache = new Map<string, Promise<LocstringTable>>();
+const englishMetadataCache = createPatchCache<Promise<LocstringTable>>();
 
 type LocstringSchema = {
   name: string;
@@ -37,7 +45,7 @@ type TextFormatterSchema = {
 const resolveLocstring = (
   inLocstring: LocstringObjectSchema,
   locale: string = "en",
-  strings: LocstringTable | undefined = unitStatsLocStringCache[locale],
+  strings: LocstringTable | undefined = getDisplayLocstring(locale),
 ) => {
   if (!strings) return null;
   // unitStatsLocString is a object (Record<string, string>
@@ -50,7 +58,7 @@ const resolveLocstring = (
 const resolveTextFormatterLocstring = (
   inFormatter: TextFormatterSchema | null | undefined,
   locale: string = "en",
-  strings: LocstringTable | undefined = unitStatsLocStringCache[locale],
+  strings: LocstringTable | undefined = getDisplayLocstring(locale),
 ): string | null => {
   const locKey = inFormatter?.formatter?.locstring?.value;
   if (!locKey) return null;
@@ -106,17 +114,27 @@ const fetchEnglishMetadataLocstring = (patch = "latest"): Promise<LocstringTable
     request = fetchJsonWithLogging(
       config.getPatchDataLocaleUrl("en", key),
       `English metadata for patch ${key}`,
-    ).catch((error) => {
-      englishMetadataCache.delete(key);
-      throw error;
-    });
-    englishMetadataCache.set(key, request);
+    )
+      .catch((error) => {
+        // Early archives published their English table at the root of data/.
+        if (key === "latest" || !isMissingMappingFile(error)) throw error;
+        return fetchJsonWithLogging(
+          config.getPatchDataUrl("locstring.json", key),
+          `legacy English metadata for patch ${key}`,
+        );
+      })
+      .catch((error) => {
+        englishMetadataCache.delete(key);
+        throw error;
+      });
+    englishMetadataCache.set(key, key, request);
   }
   return request;
 };
 
 const fetchLocstring = async (locale: string = "en") => {
-  if (unitStatsLocStringCache[locale]) return unitStatsLocStringCache[locale];
+  const cached = getDisplayLocstring(locale);
+  if (cached) return cached;
 
   const path = config.getPatchDataLocaleUrl(locale);
   const locstring = await fetchJsonWithLogging(path, `locstring for locale ${locale}`);
@@ -125,16 +143,16 @@ const fetchLocstring = async (locale: string = "en") => {
   // otherwise we cannot serialize it.
   for (const prop in locstring) if (!locstring[prop]) locstring[prop] = null;
 
-  unitStatsLocStringCache[locale] = locstring;
+  setDisplayLocstring(locale, locstring);
   return locstring;
 };
 
 const setLocstring = (locstring: any, locale: string = "en") => {
-  unitStatsLocStringCache[locale] = locstring;
+  setDisplayLocstring(locale, locstring);
 };
 
 // For backward compatibility, expose the English locstring
-const unitStatsLocString = () => unitStatsLocStringCache["en"] ?? null;
+const unitStatsLocString = () => getDisplayLocstring("en") ?? null;
 
 export {
   resolveLocstring,

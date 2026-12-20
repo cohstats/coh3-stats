@@ -20,7 +20,10 @@ import {
   IconBinaryTree,
 } from "@tabler/icons-react";
 import React from "react";
+import { useRouter } from "next/router";
+import config from "../../../config";
 import { raceType } from "../../../src/coh3/coh3-types";
+import { getExplorerPatchRoute } from "../../../src/explorer/explorerPatch";
 import FactionIcon from "../../faction-icon";
 import {
   getChallengesRoute,
@@ -50,19 +53,17 @@ const explorerFactionLink = (
   faction: raceType,
   close: () => void,
   t: (key: string) => string,
+  patch: string,
 ) => {
   const name = faction !== "dak" ? localizedNames[faction] : "DAK";
+  const factionRoute = getExplorerPatchRoute(getExplorerFactionRoute(faction), patch);
+  const unitsRoute = getExplorerPatchRoute(getExplorerFactionUnitsRoute(faction), patch);
 
   return (
     <Stack gap={4}>
       <Flex direction="row" align="center" gap={"xs"}>
         <FactionIcon name={faction} width={22} />
-        <Anchor
-          c="orange"
-          component={LinkWithOutPrefetch}
-          href={getExplorerFactionRoute(faction)}
-          onClick={close}
-        >
+        <Anchor c="orange" component={LinkWithOutPrefetch} href={factionRoute} onClick={close}>
           <Text lineClamp={1} fw={500}>
             {name}
           </Text>
@@ -79,12 +80,7 @@ const explorerFactionLink = (
             alt=""
             fallbackSrc={"https://placehold.co/20x20?text=X"}
           />
-          <Anchor
-            c="orange"
-            component={LinkWithOutPrefetch}
-            href={getExplorerFactionRoute(faction)}
-            onClick={close}
-          >
+          <Anchor c="orange" component={LinkWithOutPrefetch} href={factionRoute} onClick={close}>
             {t("mainMenu.explMenu.buildings")}
           </Anchor>
         </Group>
@@ -97,12 +93,7 @@ const explorerFactionLink = (
             alt=""
             fallbackSrc={"https://placehold.co/20x20?text=X"}
           />
-          <Anchor
-            c="orange"
-            component={LinkWithOutPrefetch}
-            href={getExplorerFactionUnitsRoute(faction)}
-            onClick={close}
-          >
+          <Anchor c="orange" component={LinkWithOutPrefetch} href={unitsRoute} onClick={close}>
             {t("mainMenu.explMenu.units")}
           </Anchor>
         </Group>
@@ -278,6 +269,14 @@ const MapsTableLink = ({ close, t }: { close?: () => void; t: (key: string) => s
 };
 
 const ExplorerMenu: React.FC<ExplorerMenuProps> = ({ classes, close, t, view }) => {
+  const { pathname, query } = useRouter();
+  const patch =
+    pathname === "/explorer/patch/[patch]/races/[...path]" &&
+    typeof query.patch === "string" &&
+    Object.hasOwn(config.patches, query.patch)
+      ? query.patch
+      : config.latestPatch;
+
   const mobileView = (
     <Group className={classes.hiddenDesktop} grow>
       <Accordion chevronPosition="right">
@@ -287,10 +286,10 @@ const ExplorerMenu: React.FC<ExplorerMenuProps> = ({ classes, close, t, view }) 
           </Accordion.Control>
           <Accordion.Panel>
             <Stack>
-              {explorerFactionLink("german", close, t)}
-              {explorerFactionLink("american", close, t)}
-              {explorerFactionLink("dak", close, t)}
-              {explorerFactionLink("british", close, t)}
+              {explorerFactionLink("german", close, t, patch)}
+              {explorerFactionLink("american", close, t, patch)}
+              {explorerFactionLink("dak", close, t, patch)}
+              {explorerFactionLink("british", close, t, patch)}
             </Stack>
             <Divider my="sm" />
             <Stack gap={4}>
@@ -323,10 +322,16 @@ const ExplorerMenu: React.FC<ExplorerMenuProps> = ({ classes, close, t, view }) 
           <Grid gap={8} columns={4}>
             <Grid.Col span={3}>
               <Grid columns={4} align="center">
-                <Grid.Col span={1}>{explorerFactionLink("german", () => null, t)}</Grid.Col>
-                <Grid.Col span={1}>{explorerFactionLink("american", () => null, t)}</Grid.Col>
-                <Grid.Col span={1}>{explorerFactionLink("dak", () => null, t)}</Grid.Col>
-                <Grid.Col span={1}>{explorerFactionLink("british", () => null, t)}</Grid.Col>
+                <Grid.Col span={1}>
+                  {explorerFactionLink("german", () => null, t, patch)}
+                </Grid.Col>
+                <Grid.Col span={1}>
+                  {explorerFactionLink("american", () => null, t, patch)}
+                </Grid.Col>
+                <Grid.Col span={1}>{explorerFactionLink("dak", () => null, t, patch)}</Grid.Col>
+                <Grid.Col span={1}>
+                  {explorerFactionLink("british", () => null, t, patch)}
+                </Grid.Col>
               </Grid>
             </Grid.Col>
             <Grid.Col span={1}>
