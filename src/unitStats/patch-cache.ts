@@ -1,3 +1,4 @@
+import { LRUCache } from "lru-cache";
 import config from "../../config";
 
 /**
@@ -12,44 +13,30 @@ export const isCurrentPatch = (patch: string) =>
 
 /**
  * In-memory cache which keeps the latest patch forever (every locale) and only the
- * `maxHistorical` most recently used entries of older patches.
+ * `maxHistorical` most recently used entries of older patches (an LRU from `lru-cache`).
  *
  * `patch` decides whether the entry is pinned, `key` identifies it (eg. `${patch}-${locale}`).
  */
-export const createPatchCache = <V>(maxHistorical = MAX_HISTORICAL_PATCH_ENTRIES) => {
+export const createPatchCache = <V extends NonNullable<unknown>>(
+  maxHistorical = MAX_HISTORICAL_PATCH_ENTRIES,
+) => {
   const current = new Map<string, V>();
-  // Map keeps insertion order - the first key is the least recently used one.
-  const historical = new Map<string, V>();
+  const historical = new LRUCache<string, V>({ max: maxHistorical });
+  const pick = (patch: string) => (isCurrentPatch(patch) ? current : historical);
 
   return {
-    get(patch: string, key: string = patch): V | undefined {
-      if (isCurrentPatch(patch)) return current.get(key);
-      const value = historical.get(key);
-      if (value !== undefined) {
-        historical.delete(key);
-        historical.set(key, value);
-      }
-      return value;
+    get: (patch: string, key: string = patch): V | undefined => pick(patch).get(key),
+    set: (patch: string, key: string, value: V) => {
+      pick(patch).set(key, value);
     },
-    set(patch: string, key: string, value: V) {
-      if (isCurrentPatch(patch)) {
-        current.set(key, value);
-        return;
-      }
-      historical.delete(key);
-      historical.set(key, value);
-      while (historical.size > maxHistorical) {
-        historical.delete(historical.keys().next().value as string);
-      }
+    delete: (patch: string, key: string = patch) => {
+      pick(patch).delete(key);
     },
-    delete(patch: string, key: string = patch) {
-      (isCurrentPatch(patch) ? current : historical).delete(key);
-    },
-    clear() {
+    clear: () => {
       current.clear();
       historical.clear();
     },
   };
 };
 
-export type PatchCache<V> = ReturnType<typeof createPatchCache<V>>;
+export type PatchCache<V extends NonNullable<unknown>> = ReturnType<typeof createPatchCache<V>>;
