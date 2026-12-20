@@ -5,6 +5,7 @@ import { isBaseFaction, traverseTree } from "./unitStatsLib";
 import config from "../../config";
 import { internalSlash } from "../utils";
 import { fetchJsonWithLogging } from "./fetch-mappings-withLogs";
+import { createPatchCache } from "./patch-cache";
 
 // need to be extended by all required fields
 type EbpsType = {
@@ -407,7 +408,8 @@ const mapExtensions = (root: any, ebps: EbpsType, locale: string) => {
   }
 };
 
-let EbpsPatchData: Record<string, EbpsType[]>;
+// Keyed by `${patch}-${locale}`. Older patches are evicted, see patch-cache.
+const EbpsPatchData = createPatchCache<EbpsType[]>();
 
 // calls the mapping for each entity and
 // puts the result array into the exported SbpsData variable.
@@ -418,7 +420,8 @@ const getEbpsStats = async (patch = "latest", locale = "en") => {
   // ebps needs to be returned to avoid double computation
   // if (ebpsStats) return ebpsStats;
   const cacheKey = `${patch}-${locale}`;
-  if (EbpsPatchData && EbpsPatchData[cacheKey]) return EbpsPatchData[cacheKey];
+  const cached = EbpsPatchData.get(patch, cacheKey);
+  if (cached) return cached;
 
   const ebpsUrl = config.getPatchDataUrl("ebps.json", patch);
   const root = await fetchJsonWithLogging(
@@ -463,8 +466,10 @@ const getEbpsStats = async (patch = "latest", locale = "en") => {
       // filter by relevant entity types
       switch (item.unitType) {
         case "emplacements": // Buildable outside base (AA guns, AT guns).
+        case "emplacement": // Final Stand uses the singular folder name.
         case "production": // Base buildings.
         case "infantry": // General infantry
+        case "infantry_assault":
         case "defensive":
         // case "flame_throwers":
         case "team_weapons": // Team weapons (squad members).
@@ -484,14 +489,17 @@ const getEbpsStats = async (patch = "latest", locale = "en") => {
         case "vehicles": // General Vehicles
           ebpsSetAll.push(item);
           break;
+        case "specialevents":
+          if (item.unitTypes.includes("emplacement")) ebpsSetAll.push(item);
+          break;
         default:
           return;
       }
     });
   }
 
-  if (!EbpsPatchData) EbpsPatchData = {};
-  EbpsPatchData[cacheKey] = ebpsSetAll;
+  if (!ebpsSetAll.length) throw new Error(`No entities mapped from ${ebpsUrl}`);
+  EbpsPatchData.set(patch, cacheKey, ebpsSetAll);
 
   // Set singleton
   if (patch == "latest") ebpsStats = ebpsSetAll;
@@ -508,10 +516,6 @@ const isExtensionContainer = (key: string, obj: any) => {
 const setEbpsStats = (stats: EbpsType[]) => {
   //@todo to be filled
   ebpsStats = stats;
-  if (!EbpsPatchData) {
-    EbpsPatchData = {};
-    EbpsPatchData["latest"] = stats;
-  }
 };
 
 export { ebpsStats, getEbpsStats, setEbpsStats, EbpsPatchData };

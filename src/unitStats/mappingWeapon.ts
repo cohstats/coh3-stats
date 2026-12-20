@@ -3,8 +3,10 @@ import { traverseTree } from "./unitStatsLib";
 import config from "../../config";
 import { WeaponBagSchema, WeaponCategory, WeaponClass } from "./types";
 import { fetchJsonWithLogging } from "./fetch-mappings-withLogs";
+import { createPatchCache } from "./patch-cache";
 
-const WeaponPatchData: Record<string, Record<string, WeaponType[]>> = {}; // Modified to store by locale and patch
+// Keyed by `${patch}-${locale}`. Older patches are evicted, see patch-cache.
+const WeaponPatchData = createPatchCache<WeaponType[]>();
 
 type RangeType = {
   near: number;
@@ -659,7 +661,8 @@ const getWeaponStats = async (patch = "latest", locale = "en") => {
   if (patch == config.latestPatch) patch = "latest";
 
   // Check if we already have the data for this patch and locale
-  if (WeaponPatchData[patch]?.[locale]) return WeaponPatchData[patch][locale];
+  const cached = WeaponPatchData.get(patch, `${patch}-${locale}`);
+  if (cached) return cached;
 
   const weaponUrl = config.getPatchDataUrl("weapon.json", patch);
   const ebpsUrl = config.getPatchDataUrl("ebps.json", patch);
@@ -690,16 +693,14 @@ const getWeaponStats = async (patch = "latest", locale = "en") => {
     });
   }
 
-  // Initialize nested structure if needed
-  if (!WeaponPatchData[patch]) WeaponPatchData[patch] = {};
-  WeaponPatchData[patch][locale] = weaponSetAll;
+  if (!weaponSetAll.length) throw new Error(`No weapons mapped from ${weaponUrl}`);
+  WeaponPatchData.set(patch, `${patch}-${locale}`, weaponSetAll);
 
   return weaponSetAll;
 };
 
 const setWeaponStats = (weaponStats: WeaponType[], patch = "latest", locale = "en") => {
-  if (!WeaponPatchData[patch]) WeaponPatchData[patch] = {};
-  WeaponPatchData[patch][locale] = weaponStats;
+  WeaponPatchData.set(patch, `${patch}-${locale}`, weaponStats);
 };
 
 const isWeaponBagContainer = (key: string, obj: any) => {

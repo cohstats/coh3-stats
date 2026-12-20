@@ -1,6 +1,7 @@
 import config from "../../config";
 import { fetchJsonWithLogging } from "./fetch-mappings-withLogs";
 import { isMissingMappingFile } from "./mappingFileErrors";
+import { createPatchCache } from "./patch-cache";
 
 export type FormationGroup = "core" | "scout" | "left" | "right";
 export type FormationCounts = Record<FormationGroup, number>;
@@ -105,32 +106,32 @@ export const mapFormationData = (squadRoot: any, formationRoot: any): FormationD
   return result;
 };
 
-const cache = new Map<string, Promise<FormationData>>();
+const cache = createPatchCache<Promise<FormationData>>();
 /** Older patches may not publish formation files. Callers retain a labelled generic fallback. */
 export const getFormationData = (patch = "latest"): Promise<FormationData> => {
   const key = patch === config.latestPatch ? "latest" : patch;
-  if (!cache.has(key))
-    cache.set(
-      key,
-      (async () => {
-        try {
-          const [squads, formations] = await Promise.all([
-            fetchJsonWithLogging(
-              config.getPatchDataUrl("squad_formations.json", key),
-              `squad formations ${key}`,
-            ),
-            fetchJsonWithLogging(
-              config.getPatchDataUrl("formations.json", key),
-              `formations ${key}`,
-            ),
-          ]);
-          return mapFormationData(squads, formations);
-        } catch (error) {
-          if (isMissingMappingFile(error)) return {};
-          cache.delete(key);
-          throw error;
-        }
-      })(),
-    );
-  return cache.get(key)!;
+  let request = cache.get(key);
+  if (!request) {
+    request = (async () => {
+      try {
+        const [squads, formations] = await Promise.all([
+          fetchJsonWithLogging(
+            config.getPatchDataUrl("squad_formations.json", key),
+            `squad formations ${key}`,
+          ),
+          fetchJsonWithLogging(
+            config.getPatchDataUrl("formations.json", key),
+            `formations ${key}`,
+          ),
+        ]);
+        return mapFormationData(squads, formations);
+      } catch (error) {
+        if (isMissingMappingFile(error)) return {};
+        cache.delete(key);
+        throw error;
+      }
+    })();
+    cache.set(key, key, request);
+  }
+  return request;
 };

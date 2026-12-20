@@ -9,7 +9,14 @@
 
 import config from "../../config";
 import { fetchJsonWithLogging } from "../unitStats/fetch-mappings-withLogs";
-import { fetchLocstring } from "../unitStats/locstring";
+import {
+  fetchEnglishMetadataLocstring,
+  fetchLocstring,
+  setLocstring,
+} from "../unitStats/locstring";
+import { isMissingMappingFile } from "../unitStats/mappingFileErrors";
+import { createPatchCache } from "../unitStats/patch-cache";
+import { historicalDisplayLocale } from "./explorerPatch";
 
 /** A resolved locstring file - locstring id -> text. Missing texts are stored as `null`. */
 type PatchLocstring = Record<string, string | null>;
@@ -81,7 +88,8 @@ const resolvePatchLocstringLocale = (locale?: string | null): PatchLocstringLoca
 
 // Cache of locstrings for patches other than the latest one, keyed by patch + locale.
 // The latest patch is served from the shared unitStats locstring cache.
-const patchLocstringCache: Record<string, PatchLocstring> = {};
+// Only the most recent ones stay in memory, the files themselves are on the disk cache.
+const patchLocstringCache = createPatchCache<PatchLocstring>();
 
 /**
  * Returns the locstring map for the given patch and locale.
@@ -100,7 +108,8 @@ const getLocstringForPatch = async (patch: string, locale: string): Promise<Patc
   }
 
   const cacheKey = `${patch}-${dataLocale}`;
-  if (patchLocstringCache[cacheKey]) return patchLocstringCache[cacheKey];
+  const cached = patchLocstringCache.get(patch, cacheKey);
+  if (cached) return cached;
 
   const url = config.getPatchDataLocaleUrl(dataLocale, patch);
   const locstring = await fetchJsonWithLogging(
@@ -111,13 +120,27 @@ const getLocstringForPatch = async (patch: string, locale: string): Promise<Patc
   // Some values are undefined, we need to fix that, otherwise we cannot serialize it.
   for (const prop in locstring) if (!locstring[prop]) locstring[prop] = null;
 
-  patchLocstringCache[cacheKey] = locstring;
+  patchLocstringCache.set(patch, cacheKey, locstring);
   return locstring;
 };
 
 /** Clears the in-memory locstring cache of the older patches, useful in tests. */
 const clearPatchLocstringCache = () => {
-  for (const key of Object.keys(patchLocstringCache)) delete patchLocstringCache[key];
+  patchLocstringCache.clear();
+};
+
+/** Register archived display strings under a key isolated from the current patch. */
+const loadHistoricalDisplayLocale = async (patch: string, locale: PatchLocstringLocale) => {
+  const displayLocale = historicalDisplayLocale(patch, locale);
+  const strings =
+    locale === "en"
+      ? await fetchEnglishMetadataLocstring(patch)
+      : await getLocstringForPatch(patch, locale).catch((error) => {
+          if (isMissingMappingFile(error)) return fetchEnglishMetadataLocstring(patch);
+          throw error;
+        });
+  setLocstring(strings, displayLocale);
+  return displayLocale;
 };
 
 /* -------------------------------------------------------------------------- */
@@ -217,6 +240,7 @@ export {
   clearPatchLocstringCache,
   formatLocstringNumber,
   getLocstringForPatch,
+  loadHistoricalDisplayLocale,
   resolveLocstring,
   resolveLocstringFormatter,
   resolveLocstringText,

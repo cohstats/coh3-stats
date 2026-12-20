@@ -10,7 +10,7 @@ jest.mock("../../../src/unitStats/fetch-mappings-withLogs", () => ({
 
 it("maps the hold flag and preserves zero FAR damage and accuracy", async () => {
   const patch = Object.keys(config.patches).find((patch) => patch !== config.latestPatch)!;
-  delete WeaponPatchData[patch];
+  WeaponPatchData.clear();
   const gun = (hold?: string | boolean) => ({
     weapon_bag: {
       area_effect: {
@@ -51,6 +51,6 @@ it("maps the hold flag and preserves zero FAR damage and accuracy", async () => 
       expect(weapon.weapon_bag.aoe_outer_radius).toBe(3);
     }
   } finally {
-    delete WeaponPatchData[patch];
+    WeaponPatchData.clear();
   }
 });

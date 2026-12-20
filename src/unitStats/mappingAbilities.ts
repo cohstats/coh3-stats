@@ -8,6 +8,7 @@ import { getAbilityStateTreeWeaponMappings, getAbilityCostMappings } from "./wor
 import { extractDisplayRequirements } from "./requirement-utils";
 import type { DisplayRequirement } from "./requirement-utils";
 import { fetchJsonWithLogging } from "./fetch-mappings-withLogs";
+import { createPatchCache } from "./patch-cache";
 
 /** Child requirements in case of parent requirement being
  * "required_all_in_list". */
@@ -202,7 +203,7 @@ type AbilitiesCost = {
 let abilitiesStats: AbilitiesType[];
 
 // Add a cache object at the top of the file, after abilitiesStats declaration
-let abilitiesPatchData: Record<string, AbilitiesType[]> = {};
+const abilitiesPatchData = createPatchCache<AbilitiesType[]>();
 
 // mapping a single entity of the json file. eg. panzergrenadier_ak.
 // subtree -> eg. extensions node
@@ -386,7 +387,8 @@ const getAbilitiesStats = async (patch = "latest", locale: string = "en") => {
   if (patch == config.latestPatch) patch = "latest";
 
   const cacheKey = `${patch}-${locale}`;
-  if (abilitiesPatchData && abilitiesPatchData[cacheKey]) return abilitiesPatchData[cacheKey];
+  const cached = abilitiesPatchData.get(patch, cacheKey);
+  if (cached) return cached;
 
   const abilitiesUrl = config.getPatchDataUrl("abilities.json", patch);
   const root = await fetchJsonWithLogging(
@@ -414,8 +416,7 @@ const getAbilitiesStats = async (patch = "latest", locale: string = "en") => {
   }
 
   // Store in cache
-  if (!abilitiesPatchData) abilitiesPatchData = {};
-  abilitiesPatchData[cacheKey] = abilitiesSetAll;
+  abilitiesPatchData.set(patch, cacheKey, abilitiesSetAll);
 
   // Set singleton for latest patch
   if (patch === "latest") {

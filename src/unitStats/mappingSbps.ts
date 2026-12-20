@@ -16,6 +16,7 @@ import { unitToBeIgnored } from "./coh3-unit-configs";
 import { fetchJsonWithLogging } from "./fetch-mappings-withLogs";
 import { extractSpecialVeterancyModifiers } from "./specialVeterancy";
 import { isMissingMappingFile } from "./mappingFileErrors";
+import { createPatchCache } from "./patch-cache";
 
 type SpawnWeaponData = {
   pbg: string;
@@ -128,8 +129,8 @@ type LoadoutData = {
 // Can be accessed from everywhere
 let sbpsStats: SbpsType[];
 
-// It's in format PATCH : DATA
-let sbpsPatchData: Record<string, SbpsType[]>;
+// Keyed by `${patch}-${locale}`. Older patches are evicted, see patch-cache.
+const sbpsPatchData = createPatchCache<SbpsType[]>();
 
 // mapping a single entity of the json file. eg. panzergrenadier_ak.
 // subtree -> eg. extensions node
@@ -265,23 +266,23 @@ const mapVeterancyRank = (
     "";
   const squadEntityActionTree =
     rank?.state_tree_references?.squad_entity_action_tree?.ActionTree_OpeningBranch ?? "";
-  const englishDescription = englishMetadata
-    ? resolveTextFormatterLocstring(rank?.brief_text_formatter, "en", englishMetadata) ||
-      resolveLocstring(rank?.brief_text, "en", englishMetadata) ||
-      ""
-    : "";
+  // Description-derived effects supplement the patch's structured veterancy data.
+  const supplementalModifiers =
+    veterancyRoot && englishMetadata
+      ? extractSpecialVeterancyModifiers(
+          squadEntityActionTree,
+          resolveTextFormatterLocstring(rank?.brief_text_formatter, "en", englishMetadata) ||
+            resolveLocstring(rank?.brief_text, "en", englishMetadata) ||
+            "",
+        )
+      : [];
 
   return {
     exp: rank?.veterancy_value || 0,
     screenName,
     requirementIds: getVeterancyRequirementIds(rank?.requirements),
     squadEntityActionTree,
-    modifiers: [
-      ...getVeterancyRankModifiers(rank, veterancyRoot),
-      ...(englishMetadata
-        ? extractSpecialVeterancyModifiers(squadEntityActionTree, englishDescription)
-        : []),
-    ],
+    modifiers: [...getVeterancyRankModifiers(rank, veterancyRoot), ...supplementalModifiers],
   };
 };
 
@@ -516,7 +517,7 @@ const BanishedRequirements = ["mass_production", "campaign"];
 // puts the result array into the exported SbpsData variable.
 // This variable can be imported everywhere.
 // this method is called after loading the JSON at build time.
-/** Load SBPS records and enrich current-patch ranks when optional vet data exists. */
+/** Load SBPS records and enrich ranks with the selected patch's optional veterancy data. */
 const getSbpsStats = async (
   patch = "latest",
   locale = "en",
@@ -525,7 +526,8 @@ const getSbpsStats = async (
   if (patch == config.latestPatch) patch = "latest";
 
   const cacheKey = `${patch}-${locale}`;
-  if (sbpsPatchData && sbpsPatchData[cacheKey]) return sbpsPatchData[cacheKey];
+  const cached = sbpsPatchData.get(patch, cacheKey);
+  if (cached) return cached;
 
   const sbpsUrl = config.getPatchDataUrl("sbps.json", patch);
   const [root, englishMetadata] = await Promise.all([
@@ -537,22 +539,17 @@ const getSbpsStats = async (
   ]);
   let completeMetadata = englishMetadata !== undefined;
 
-  // The veterancy file is optional: older datasets may not contain it yet.
-  // Always retain the normal SBPS data when the additional request fails.
-  // When a latest-patch file is published, production can use it too.
   let veterancyRoot: any = undefined;
-  if (patch === "latest") {
-    try {
-      veterancyRoot = await fetchJsonWithLogging(
-        config.getPatchDataUrl("veterancy.json", patch),
-        `veterancy.json for patch ${patch}`,
-      );
-    } catch (error) {
-      // A missing optional file is expected. Temporary failures must be retryable.
-      if (!isMissingMappingFile(error)) {
-        if (options.requireCompleteMetadata) throw error;
-        completeMetadata = false;
-      }
+  try {
+    veterancyRoot = await fetchJsonWithLogging(
+      config.getPatchDataUrl("veterancy.json", patch),
+      `veterancy.json for patch ${patch}`,
+    );
+  } catch (error) {
+    // A missing optional file is expected. Temporary failures must be retryable.
+    if (!isMissingMappingFile(error)) {
+      if (options.requireCompleteMetadata) throw error;
+      completeMetadata = false;
     }
   }
 
@@ -591,9 +588,8 @@ const getSbpsStats = async (
     });
   }
 
-  // sbpsStats = sbpsSetAll;
-  if (!sbpsPatchData) sbpsPatchData = {};
-  if (completeMetadata) sbpsPatchData[cacheKey] = sbpsSetAll;
+  if (!sbpsSetAll.length) throw new Error(`No squads mapped from ${sbpsUrl}`);
+  if (completeMetadata) sbpsPatchData.set(patch, cacheKey, sbpsSetAll);
 
   // Set singleton
   if (patch == "latest") sbpsStats = sbpsSetAll;
@@ -610,10 +606,6 @@ const isExtensionContainer = (key: string, obj: any) => {
 //
 const setSbpsStats = (stats: SbpsType[]) => {
   sbpsStats = stats;
-  if (!sbpsPatchData) {
-    sbpsPatchData = {};
-    sbpsPatchData["latest"] = stats;
-  }
 };
 
 /**
