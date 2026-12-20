@@ -1,4 +1,4 @@
-import { ProcessedCOHPlayerStats } from "../../../../../src/coh3/coh3-types";
+import { PlayerNemesisItem } from "../../../../../src/coh3/coh3-types";
 import { Anchor, Card, Group, Title, Flex, Text } from "@mantine/core";
 import React from "react";
 import { DataTable } from "mantine-datatable";
@@ -6,12 +6,16 @@ import Link from "next/link";
 import EllipsisText from "../../../../../components/other/ellipsis-text";
 import HelperIcon from "../../../../../components/icon/helper";
 import MoreButton from "../../components/more-button";
+import HiddenByPlayer from "../../components/hidden-by-player";
 
 const NemesisWidget = ({
-  playerStatsData,
+  nemesis,
+  hidden,
   moreButtonOnClick,
 }: {
-  playerStatsData: ProcessedCOHPlayerStats | undefined;
+  // Top 10 from /profile, null when hidden
+  nemesis: Array<PlayerNemesisItem> | null | undefined;
+  hidden: boolean;
   moreButtonOnClick: () => Promise<void>;
 }) => {
   return (
@@ -31,59 +35,65 @@ const NemesisWidget = ({
             />
           </Group>
         </Card.Section>
-        <DataTable
-          minHeight={150}
-          noRecordsText="No 1v1 nemesis tracked"
-          // borderRadius="md"
-          // striped={true}
-          // @ts-ignore
-          columns={[
-            {
-              accessor: "alias",
-              textAlign: "left",
-              title: "Alias",
-              width: 95,
-              render: ({ alias, profile_id }) => {
-                return (
-                  <Anchor
-                    rel={"noreferrer"}
-                    key={profile_id}
-                    component={Link}
-                    href={`/players/${profile_id}`}
-                  >
-                    <Text span size="sm">
-                      <EllipsisText text={alias} noWrap={false} maxWidth={"12ch"} />
-                    </Text>
-                  </Anchor>
-                );
-              },
-            },
-            {
-              accessor: "w",
-              textAlign: "center",
-              title: "Wins",
-            },
-            {
-              accessor: "l",
-              textAlign: "center",
-              title: "Losses",
-            },
-            {
-              accessor: "wl",
-              textAlign: "center",
-              title: "Ratio",
-              render: ({ w, l }) => {
-                const winRate = (w / (w + l)) * 100;
-                return winRate.toFixed(0) + "%";
-              },
-            },
-          ]}
-          records={playerStatsData?.nemesis.slice(0, 10)}
-          idAccessor={"profile_id"}
-        />
-        <Flex justify={"flex-end"} pt={"xs"}>
-          <MoreButton onClick={moreButtonOnClick} />
-        </Flex>
+        {hidden ? (
+          <HiddenByPlayer compact />
+        ) : (
+          <>
+            <DataTable
+              minHeight={150}
+              noRecordsText="No 1v1 nemesis tracked"
+              // borderRadius="md"
+              // striped={true}
+              // @ts-ignore
+              columns={[
+                {
+                  accessor: "alias",
+                  textAlign: "left",
+                  title: "Alias",
+                  width: 95,
+                  render: ({ alias, profile_id }) => {
+                    return (
+                      <Anchor
+                        rel={"noreferrer"}
+                        key={profile_id}
+                        component={Link}
+                        href={`/players/${profile_id}`}
+                      >
+                        <Text span size="sm">
+                          <EllipsisText text={alias} noWrap={false} maxWidth={"12ch"} />
+                        </Text>
+                      </Anchor>
+                    );
+                  },
+                },
+                {
+                  accessor: "w",
+                  textAlign: "center",
+                  title: "Wins",
+                },
+                {
+                  accessor: "l",
+                  textAlign: "center",
+                  title: "Losses",
+                },
+                {
+                  accessor: "wl",
+                  textAlign: "center",
+                  title: "Ratio",
+                  render: ({ w, l }) => {
+                    const winRate = (w / (w + l)) * 100;
+                    return winRate.toFixed(0) + "%";
+                  },
+                },
+              ]}
+              records={nemesis || []}
+              idAccessor={"profile_id"}
+            />
+            <Flex justify={"flex-end"} pt={"xs"}>
+              <MoreButton onClick={moreButtonOnClick} />
+            </Flex>
+          </>
+        )}
       </Card>
     </div>
   );

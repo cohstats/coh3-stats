@@ -150,6 +150,7 @@ const STRUCTURED_DATA_PAGES: Array<{
   { path: "/desktop-app", ancestors: [] },
   { path: "/about", ancestors: [], type: "AboutPage" },
   { path: "/legal/privacy", ancestors: [] },
+  { path: "/legal/terms", ancestors: [] },
   { path: "/other/open-data", ancestors: [] },
   { path: "/other/player-export", ancestors: [] },
   { path: "/other/relic-api", ancestors: [] },

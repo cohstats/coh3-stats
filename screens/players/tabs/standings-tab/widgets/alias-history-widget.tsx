@@ -1,4 +1,3 @@
-import { ProcessedCOHPlayerStats } from "../../../../../src/coh3/coh3-types";
 import { Card, Group, Title, Text } from "@mantine/core";
 import React from "react";
 import HelperIcon from "../../../../../components/icon/helper";
@@ -6,11 +5,11 @@ import { DataTable } from "mantine-datatable";
 import dayjs from "dayjs";
 
 const AliasHistoryWidget = ({
-  playerStatsData,
+  aliasHistory,
 }: {
-  playerStatsData: ProcessedCOHPlayerStats | undefined;
+  aliasHistory: Array<{ alias: string; updatedAt: number }> | undefined;
 }) => {
-  const aliases = playerStatsData?.aliasHistory || [];
+  const aliases = aliasHistory || [];
 
   return (
     <div data-testid="alias-history-widget">

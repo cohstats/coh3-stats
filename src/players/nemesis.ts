@@ -1,7 +1,7 @@
 import sortBy from "lodash/sortBy";
-import { ProcessedCOHPlayerStats } from "../coh3/coh3-types";
+import { PlayerNemesisItem } from "../coh3/coh3-types";
 
-export type NemesisRecord = ProcessedCOHPlayerStats["nemesis"][number];
+export type NemesisRecord = PlayerNemesisItem;
 
 export type NemesisSortDirection = "asc" | "desc";
 

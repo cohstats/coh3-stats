@@ -35,13 +35,16 @@
     "desktopApp": "데스크톱 앱",
     "tournaments": "토너먼트",
     "news": "뉴스",
+    "wiki": "위키",
     "other": "기타",
     "otherMenu": {
       "openData": "오픈 데이터",
       "playerExport": "플레이어 내보내기 API"
     },
     "about": "소개",
-    "supportUs": "후원하기"
+    "supportUs": "후원하기",
+    "signIn": "로그인",
+    "accountSettings": "계정 설정"
   },
   "header": {
     "playerInGames": "게임 중인 플레이어",

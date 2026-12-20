@@ -45,6 +45,8 @@ Disallow: /ru/players/
 User-agent: Bingbot
 Disallow: /leaderboards/
 Disallow: /players/
+Disallow: /settings
+Disallow: /*/settings
 Disallow: /explorer/patch/
 Disallow: /*/explorer/patch/
 Allow: /
@@ -53,6 +55,8 @@ Allow: /
 User-agent: GPTBot
 Disallow: /leaderboards/
 Disallow: /players/
+Disallow: /settings
+Disallow: /*/settings
 Disallow: /explorer/patch/
 Disallow: /*/explorer/patch/
 Allow: /
@@ -64,6 +68,9 @@ Disallow: /xboxlive/
 Disallow: /r/
 Disallow: /api/
 Disallow: /tests/
+# Logged-in settings pages, including the locale-prefixed ones
+Disallow: /settings
+Disallow: /*/settings
 # Ban crawling of the leaderboards via the start parameter
 Disallow: /leaderboards?*start=
 # Explorer pages of older patches are rendered on demand and are heavy to build

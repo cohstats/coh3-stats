@@ -19,13 +19,18 @@ import { IconAlertCircle } from "@tabler/icons-react";
 import { AnalyticsTeamsStandingsTabView } from "../../../../src/firebase/analytics";
 import Link from "next/link";
 import { getTeamLeaderboardsRoute } from "../../../../src/routes";
+import HiddenByPlayer from "../components/hidden-by-player";
+import ErrorCard from "../../../../components/error-card";
 
 interface TeamsStandingsTabProps {
   profileID: string;
+  // The Player made their team standings private, `null` when the profile (and so the
+  // setting) could not be loaded - the teams are not shown then either
+  hidden: boolean | null;
   t: TFunction;
 }
 
-const TeamsStandingsTab = ({ profileID, t }: TeamsStandingsTabProps) => {
+const TeamsStandingsTab = ({ profileID, hidden, t }: TeamsStandingsTabProps) => {
   const [teamsData, setTeamsData] = useState<TeamsFullSummary | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -34,7 +39,7 @@ const TeamsStandingsTab = ({ profileID, t }: TeamsStandingsTabProps) => {
     AnalyticsTeamsStandingsTabView(profileID);
 
     (async () => {
-      if (!profileID) return;
+      if (!profileID || hidden !== false) return;
 
       setIsLoading(true);
       setError(null);
@@ -49,7 +54,7 @@ const TeamsStandingsTab = ({ profileID, t }: TeamsStandingsTabProps) => {
         setIsLoading(false);
       }
     })();
-  }, [profileID]);
+  }, [profileID, hidden]);
 
   // Team leaderboards link component
   const teamLeaderboardsLink = (
@@ -69,7 +74,11 @@ const TeamsStandingsTab = ({ profileID, t }: TeamsStandingsTabProps) => {
   // Determine content based on current state
   let content: React.ReactNode;
 
-  if (isLoading) {
+  if (hidden) {
+    content = <HiddenByPlayer />;
+  } else if (hidden === null) {
+    content = <ErrorCard title={t("card.error.loadingError")} body={t("card.tabDataError")} />;
+  } else if (isLoading) {
     content = (
       <Stack align="center" gap="md">
         <Loader size="lg" pt={"150px"} />

@@ -1,0 +1,83 @@
+{
+  "meta": {
+    "title": "COH3 Wiki - Spielmechaniken von Company of Heroes 3 erklärt",
+    "description": "Ausführliche Artikel über die Spielmechaniken von Company of Heroes 3: Feuerrate, Angriffsgeschwindigkeit, Treffsicherheit, Streuung, Veteranenstatus und mehr.",
+    "keywords": [
+      "coh3 wiki",
+      "coh3 mechanics",
+      "company of heroes 3 guide",
+      "coh3 accuracy",
+      "coh3 veterancy"
+    ]
+  },
+  "title": "COH3 Wiki",
+  "home": "Wiki",
+  "siteHome": "Startseite",
+  "browse": "Durchsuchen",
+  "overview": "Übersicht",
+  "onThisPage": "Auf dieser Seite",
+  "intro": "Ausführliche Erklärungen, wie Company of Heroes 3 unter der Haube funktioniert. Wie Waffen feuern, treffen und verfehlen, wie Deckung deine Einheiten schützt, wie Einheiten Veteranenstufen erlangen und mehr.",
+  "explorerHint": "Suchst du Einheitenwerte, Kampfgruppen, Waffen oder Karten? Alle Spieldaten findest du im COH3 Explorer.",
+  "explorerLink": "Explorer öffnen",
+  "categories": "Kategorien",
+  "articleCount_one": "{{count}} Artikel",
+  "articleCount_other": "{{count}} Artikel",
+  "minutesRead": "{{count}} Min. Lesezeit",
+  "part": "Teil {{part}}",
+  "partOf": "Teil {{part}} von {{total}}",
+  "series": "Serie",
+  "latest": "Jetzt lesen",
+  "by": "Von",
+  "written": "Verfasst",
+  "updated": "Aktualisiert",
+  "patch": "Patch {{patch}}",
+  "previous": "Zurück",
+  "next": "Weiter",
+  "allArticlesIn": "Alle Artikel in {{category}}",
+  "feedback": "Einen Fehler gefunden oder möchtest du einen Artikel schreiben? Melde dich auf Discord oder GitHub.",
+  "tipCount_one": "{{count}} Tipp",
+  "tipCount_other": "{{count}} Tipps",
+  "tipsUnavailable": "Die Tipps für diese Seite konnten nicht geladen werden. Bitte versuche es später erneut.",
+  "categoryNames": {
+    "basics": {
+      "title": "Erste Schritte",
+      "description": "Die Grundlagen von Company of Heroes 3 und wie man die Zahlen auf den Einheitenkarten liest."
+    },
+    "tips": {
+      "title": "Spieltipps",
+      "description": "Alle Tipps aus den Ladebildschirmen des Spiels, nach Thema sortiert: Kampf, Fahrzeuge, Pioniere, Wirtschaft und mehr."
+    },
+    "combat": {
+      "title": "Kampfmechaniken",
+      "description": "Wie Waffen wirklich feuern, treffen und verfehlen. Feuerzyklen, Angriffsgeschwindigkeit, Treffsicherheit, Streuung, Projektile und Deckung."
+    },
+    "veterancy": {
+      "title": "Einheiten & Veteranenstatus",
+      "description": "Wie Einheiten Erfahrung sammeln und was der Veteranenstatus verändert."
+    },
+    "economy": {
+      "title": "Wirtschaft & Ressourcen",
+      "description": "Mannstärke, Munition, Treibstoff und wie das Einkommen funktioniert."
+    },
+    "multiplayer": {
+      "title": "Mehrspieler",
+      "description": "Spielen gegen andere Spieler: Ranglistenspiele, Ligen und Stufen, ELO und die Bestenlisten."
+    },
+    "site": {
+      "title": "COH3 Stats verwenden",
+      "description": "Wie die Zahlen auf dieser Seite berechnet werden."
+    }
+  },
+  "groupNames": {
+    "cover": "Deckung",
+    "firing": "Feuern & Angriffsgeschwindigkeit",
+    "accuracy": "Treffsicherheit & Streuung",
+    "territory": "Gebiete"
+  },
+  "seriesNames": {
+    "firing-cycles": "Feuerrate & Angriffsgeschwindigkeit im Detail",
+    "accuracy-scatter": "Treffsicherheit & Streuung erklärt",
+    "cover": "So funktioniert Deckung",
+    "territory-capture": "Gebiete erobern wie ein Profi"
+  }
+}

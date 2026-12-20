@@ -42,7 +42,7 @@ const TopTeamsInfo = ({ t, profileID }: TopTeamsInfoProps) => {
   }, [profileID]);
 
   const navigateToTeamsStandings = () => {
-    router.push({ query: { ...router.query, view: "teamsStandings" } });
+    router.push({ query: { playerID: router.query.playerID, view: "teamsStandings" } });
   };
 
   // Show error card if there's an error

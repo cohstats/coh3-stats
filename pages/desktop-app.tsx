@@ -16,6 +16,7 @@ type DesktopAppReleaseData = {
 // getStaticProps runs once per locale, so share a single GitHub request between them.
 // We cache the promise (not the result) so concurrent locale builds also reuse the in-flight request.
 const RELEASES_CACHE_TTL_MS = 5 * 60 * 1000;
+const RELEASES_REQUEST_TIMEOUT_MS = 20 * 1000;
 let releasesCache: { promise: Promise<DesktopAppReleaseData>; timestamp: number } | null = null;
 
 const getReleaseData = (): Promise<DesktopAppReleaseData> => {
@@ -29,7 +30,9 @@ const getReleaseData = (): Promise<DesktopAppReleaseData> => {
 };
 
 const fetchReleaseData = async (): Promise<DesktopAppReleaseData> => {
-  const octokit = new Octokit();
+  // No retries and no waiting out rate limits: the page must not be held past Next's 180 s
+  // static build limit, the fallback values below are used instead
+  const octokit = new Octokit({ retry: { enabled: false }, throttle: { enabled: false } });
 
   let downloadURL = "https://github.com/cohstats/coh3-stats-desktop-app/releases/latest"; // fallback in case request fails
   let downloadCount = 0;
@@ -37,15 +40,25 @@ const fetchReleaseData = async (): Promise<DesktopAppReleaseData> => {
   let totalDownloadCount = 0;
 
   try {
-    // Fetch last 20 releases - this includes the latest release
-    const response = await octokit.request("GET /repos/{owner}/{repo}/releases", {
-      owner: "cohstats",
-      repo: "coh3-stats-desktop-app",
-      per_page: 100,
-      headers: {
-        "X-GitHub-Api-Version": "2022-11-28",
-      },
-    });
+    const signal = AbortSignal.timeout(RELEASES_REQUEST_TIMEOUT_MS);
+    const timedOut = new Promise<never>((_, reject) =>
+      signal.addEventListener("abort", () => reject(signal.reason), { once: true }),
+    );
+    // Fetch last 100 releases - this includes the latest release
+    const response = await Promise.race([
+      octokit.request("GET /repos/{owner}/{repo}/releases", {
+        owner: "cohstats",
+        repo: "coh3-stats-desktop-app",
+        per_page: 100,
+        headers: {
+          "X-GitHub-Api-Version": "2022-11-28",
+        },
+        request: { signal },
+      }),
+      timedOut,
+    ]);
+    // Octokit can turn an aborted body read into an empty response, treat it as a failure
+    if (signal.aborted) throw signal.reason;
 
     if (response.status === 200 && response.data.length > 0) {
       // Filter out draft releases

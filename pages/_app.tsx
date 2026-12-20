@@ -2,6 +2,7 @@ import "@mantine/core/styles.css";
 import "@mantine/dates/styles.css";
 import "@mantine/carousel/styles.css";
 import "mantine-datatable/styles.css";
+import "@mantine/notifications/styles.css";
 
 import { AppProps } from "next/app";
 import Router from "next/router";
@@ -12,7 +13,7 @@ import {
   MantineProvider,
   v8CssVariablesResolver,
 } from "@mantine/core";
-// import { Notifications } from "@mantine/notifications";
+import { Notifications } from "@mantine/notifications";
 import { Header } from "../components/Header/Header";
 import { Footer } from "../components/Footer/Footer";
 // import { useColorScheme, useLocalStorage } from "@mantine/hooks";
@@ -32,6 +33,8 @@ import { getCookie } from "../src/utils";
 import { generateDefaultSeo } from "next-seo/pages";
 import defaultSEO from "../next-seo.config";
 import { getOpenGraphLocale } from "../src/seo-utils";
+import { AuthProvider } from "../src/auth/AuthProvider";
+import { NextPageWithLayout } from "../src/page-layout";
 
 // Keep the Mantine 8.x look after the 9.x upgrade (default radius was "sm" in 8.x)
 const theme = createTheme({
@@ -55,6 +58,8 @@ NProgress.configure({ showSpinner: false });
 
 function App(props: AppProps) {
   const { Component, pageProps } = props;
+  // Pages with their own layout (settings) keep it mounted between them
+  const getLayout = (Component as NextPageWithLayout).getLayout ?? ((page) => page);
   const router = useRouter();
 
   const colorSchemeManager = localStorageColorSchemeManager({
@@ -139,10 +144,7 @@ function App(props: AppProps) {
   const contentWithLayout = (
     <>
       <Header />
-      <ContentContainer>
-        {" "}
-        <Component {...pageProps} />
-      </ContentContainer>
+      <ContentContainer> {getLayout(<Component {...pageProps} />)}</ContentContainer>
       {config.isDevEnv() && <DevSiteNotification />}
       <Footer />
     </>
@@ -174,9 +176,11 @@ function App(props: AppProps) {
         // Keep the 8.x "light" variant colors (transparent instead of solid)
         cssVariablesResolver={v8CssVariablesResolver}
       >
-        {/*<Notifications />*/}
-        {layoutContent && contentWithLayout}
-        {!layoutContent && contentWithoutLayout}
+        <Notifications />
+        <AuthProvider>
+          {layoutContent && contentWithLayout}
+          {!layoutContent && contentWithoutLayout}
+        </AuthProvider>
       </MantineProvider>
 
       {/*<ColorSchemeProvider colorScheme={colorScheme} toggleColorScheme={toggleColorScheme}>*/}

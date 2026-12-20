@@ -92,17 +92,20 @@ See [src/news/README.md](./src/news/README.md) for instructions on adding site n
 6. If new maps has been added - fix them in src/coh3/coh3-data.ts
 7. Run the project and verify that all pages work as expected
 
-### How to update the sitemap after adding new pages
+### Sitemap and search data
 
-You can run the [automated workflow](https://github.com/cohstats/coh3-stats/actions/workflows/sitemap.yml) in GitHub for this.
+Both are generated during every `yarn build` and are not committed:
 
-Or manually you can do the following:
+- `yarn search-data` runs before the build (and before `yarn dev`) and writes `screens/search/*-search-data.json`.
+- `yarn sitemap` runs after every build (also the slim one) and writes `public/sitemap.xml`, including all unit pages.
 
-1. Run `yarn build`
-2. Run `yarn sitemap`
-3. Check changes in `public/sitemap.xml`
-4. If the pages are not there, you can add them manually in `next-sitemap.config.js`
-5. Commit the changes
+On a fresh checkout, run `yarn search-data` (or `yarn dev` / `yarn build`) once before typechecking in your editor,
+otherwise the imports in `screens/search/index.tsx` can't be resolved. `yarn dev` keeps the existing files if the
+data source is unreachable, builds fail instead.
+
+Pages which next-sitemap doesn't pick up automatically (ISR pages with fallback, query variants) can be added
+to `customPaths` in `next-sitemap.config.js`. To check the output locally, run `yarn build` and open
+`public/sitemap.xml`.
 
 For more info see readme at https://www.npmjs.com/package/next-sitemap
 

@@ -35,13 +35,16 @@
     "desktopApp": "Application de bureau",
     "tournaments": "Tournois",
     "news": "Actualités",
+    "wiki": "Wiki",
     "other": "Autres",
     "otherMenu": {
       "openData": "Données ouvertes",
       "playerExport": "API d'export des joueurs"
     },
     "about": "À propos",
-    "supportUs": "Nous soutenir"
+    "supportUs": "Nous soutenir",
+    "signIn": "Se connecter",
+    "accountSettings": "Paramètres du compte"
   },
   "header": {
     "playerInGames": "Joueurs en jeu",

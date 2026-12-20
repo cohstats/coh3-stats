@@ -35,13 +35,16 @@
     "desktopApp": "デスクトップアプリ",
     "tournaments": "トーナメント",
     "news": "ニュース",
+    "wiki": "Wiki",
     "other": "その他",
     "otherMenu": {
       "openData": "オープンデータ",
       "playerExport": "プレイヤーエクスポート API"
     },
     "about": "このサイトについて",
-    "supportUs": "支援する"
+    "supportUs": "支援する",
+    "signIn": "サインイン",
+    "accountSettings": "アカウント設定"
   },
   "header": {
     "playerInGames": "プレイ中のプレイヤー",

@@ -1,18 +1,18 @@
-import { ProcessedCOHPlayerStats } from "../../../../src/coh3/coh3-types";
+import { ProcessedPlayerActivity } from "../../../../src/coh3/coh3-types";
 import { useMantineColorScheme, Text, Group } from "@mantine/core";
 import { getNivoTooltipTheme } from "../../../../components/charts/charts-components-utils";
 import { ResponsiveBar } from "@nivo/bar";
 import React from "react";
 import { calculateWinRate, convertWeekDayToFullName } from "../../../../src/utils";
 
-const ActivityByWeekDay = ({ playerStatsData }: { playerStatsData: ProcessedCOHPlayerStats }) => {
+const ActivityByWeekDay = ({ activity }: { activity: ProcessedPlayerActivity }) => {
   const { colorScheme } = useMantineColorScheme();
 
   return (
     <ResponsiveBar
       margin={{ top: 10, right: 30, bottom: 40, left: 55 }}
       // @ts-ignore
-      data={playerStatsData.activityByWeekDay as data[] | undefined}
+      data={activity.activityByWeekDay as data[] | undefined}
       layout={"vertical"}
       keys={["value"]}
       indexBy="day"

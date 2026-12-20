@@ -15,6 +15,13 @@ import {
 import { getWikiCategory } from "../../../src/wiki/wiki-categories";
 import { isWikiTipsArticle } from "../../../src/wiki/tips/wiki-tips";
 import { getWikiTipsPage } from "../../../src/wiki/tips/get-wiki-tips";
+import {
+  getWikiLabels,
+  localizeWikiCategoryTitle,
+  localizeWikiGroupTitle,
+  localizeWikiNavigation,
+  localizeWikiSeries,
+} from "../../../src/wiki/wiki-labels";
 
 // The content lives in the code, every page is built at build time.
 export const getStaticPaths: GetStaticPaths = async ({ locales = ["en"] }) => ({
@@ -42,10 +49,13 @@ export const getStaticProps: GetStaticProps<WikiArticlePageProps> = async ({
   const isTips = isWikiTipsArticle(article);
   const tips = isTips ? await getWikiTipsPage(article.slug, locale) : null;
 
+  const translations = await serverSideTranslations(locale, ["common", "wiki"]);
+  const labels = getWikiLabels(translations, locale);
+
   return {
     props: {
-      ...(await serverSideTranslations(locale, ["common", "wiki"])),
-      navigation: getWikiNavigation(),
+      ...translations,
+      navigation: localizeWikiNavigation(getWikiNavigation(), labels),
       article,
       headings: isTips
         ? (tips?.sections ?? []).map(({ id, title }) => ({ id, label: title, level: 2 as const }))
@@ -54,9 +64,13 @@ export const getStaticProps: GetStaticProps<WikiArticlePageProps> = async ({
       patch: isTips ? (tips?.patch ?? null) : getWikiArticlePatch(article),
       tips: isTips ? { sections: tips?.sections ?? [], count: tips?.tipCount ?? 0 } : null,
       image: getWikiArticleImage(article),
-      categoryTitle: category.title,
-      groupTitle: category.groups?.find((group) => group.id === article.group)?.title ?? null,
-      series: getWikiSeriesInfo(article),
+      categoryTitle: localizeWikiCategoryTitle(labels, category.slug, category.title),
+      groupTitle: localizeWikiGroupTitle(
+        labels,
+        article.group,
+        category.groups?.find((group) => group.id === article.group)?.title ?? null,
+      ),
+      series: localizeWikiSeries(getWikiSeriesInfo(article), labels),
       previous,
       next,
     },

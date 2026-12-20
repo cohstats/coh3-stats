@@ -1,14 +1,14 @@
-import { ProcessedCOHPlayerStats } from "../../../../src/coh3/coh3-types";
+import { ProcessedPlayerActivity } from "../../../../src/coh3/coh3-types";
 import { ResponsiveCalendarCanvas } from "@nivo/calendar";
 import { useMantineColorScheme, Text, Group, useMantineTheme } from "@mantine/core";
 import { getNivoTooltipTheme } from "../../../../components/charts/charts-components-utils";
 import dayjs from "dayjs";
 
 const ActivityCalendarDay = ({
-  playerStatsData,
+  activity,
   fromYear,
 }: {
-  playerStatsData: ProcessedCOHPlayerStats;
+  activity: ProcessedPlayerActivity;
   fromYear: string;
 }) => {
   // This works only in client side rendering - which we have for all the charts
@@ -31,7 +31,7 @@ const ActivityCalendarDay = ({
 
   return (
     <ResponsiveCalendarCanvas
-      data={playerStatsData.activityByDate}
+      data={activity.activityByDate}
       from={fromYear}
       to={dayjs(new Date()).locale("en").format("YYYY-MM-DD")}
       // This is dark 5 || ideally we take this from the THEME
@@ -97,12 +97,13 @@ const ActivityCalendarDay = ({
             style={{
               backgroundColor: toolTipBackground,
               padding: "5px",
-              paddingLeft: "10px",
-              paddingRight: "10px",
+              paddingLeft: "14px",
+              paddingRight: "14px",
               whiteSpace: "nowrap",
             }}
           >
-            <Group gap={"xs"}>
+            {/* nowrap: a day with many matches (10 W - 10 L) must stay on one line */}
+            <Group gap={"xs"} wrap="nowrap">
               {day}:{" "}
               <Text span c={"green"}>
                 {" "}

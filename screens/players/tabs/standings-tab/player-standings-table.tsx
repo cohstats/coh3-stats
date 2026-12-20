@@ -281,15 +281,13 @@ const PlayerStandingsTable = ({
               }
               return <DynamicTimeAgo timestamp={lastmatchdate} />;
             },
-            footer: (
-              <>
-                <DynamicTimeAgo
-                  timestamp={Object.values(data).reduce((acc, cur) => {
-                    return acc > (cur?.lastmatchdate || 0) ? acc : cur?.lastmatchdate || 0;
-                  }, 0)}
-                />
-              </>
-            ),
+            footer: (() => {
+              const lastMatchDate = Object.values(data).reduce((acc, cur) => {
+                return acc > (cur?.lastmatchdate || 0) ? acc : cur?.lastmatchdate || 0;
+              }, 0);
+              // 0 = no match, or the Player hid their last match time
+              return lastMatchDate ? <DynamicTimeAgo timestamp={lastMatchDate} /> : "-";
+            })(),
           },
         ]}
         // sortStatus={sortStatus}

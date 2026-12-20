@@ -1,8 +1,11 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
 
-# unit paths generate fro the sitemap
+# Generated during the build (yarn sitemap / yarn search-data)
 unit-paths.txt
+/public/sitemap.xml
+/screens/search/units-search-data.json
+/screens/search/maps-search-data.json
 
 # dependencies
 /node_modules

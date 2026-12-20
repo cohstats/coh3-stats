@@ -1,4 +1,6 @@
-import { PlayerCardDataType, ProcessedCOHPlayerStats } from "../../src/coh3/coh3-types";
+import { PlayerCardDataType, ProcessedPlayerProfile } from "../../src/coh3/coh3-types";
+import type { PrivacyKey } from "../../src/players/player-settings";
+import type { PlayerTabsInitialData } from "../../src/players/player-stats";
 import { calculatePlayerSummary, PlayerSummaryType } from "../../src/players/utils";
 import { localizedNames } from "../../src/coh3/coh3-data";
 import { useRouter } from "next/router";
@@ -12,7 +14,18 @@ import {
   AnalyticsPlayerCardTournamentsView,
   AnalyticsPlayerCardView,
 } from "../../src/firebase/analytics";
-import { Anchor, Avatar, Container, Group, Space, Stack, Tabs, Title } from "@mantine/core";
+import {
+  Anchor,
+  Avatar,
+  Container,
+  Group,
+  Space,
+  Stack,
+  Tabs,
+  Title,
+  Tooltip,
+} from "@mantine/core";
+import { IconLock } from "@tabler/icons-react";
 import Head from "next/head";
 import { generateNextSeo } from "next-seo/pages";
 import { createPlayerSEO } from "../../src/seo-utils";
@@ -25,6 +38,10 @@ import { isBrowserEnv } from "../../src/utils";
 import CountryFlag from "../../components/country-flag";
 import PlayerIdIcon from "./tabs/components/player-id-icon";
 import PlayerSummary from "./tabs/components/player-summary";
+import PlayerSocialLinks from "./tabs/components/player-social-links";
+import PlayerCardBackground from "./tabs/components/player-card-background";
+import { useOwnPlayerProfile } from "../../src/players/use-own-player-profile";
+import { toBackgroundSetting } from "../../src/players/player-backgrounds";
 import DetailedStatsTab from "./tabs/detailed-stats-tab/detailed-stats-tab";
 import PlayerRecentMatchesTab from "./tabs/recent-matches-tab/player-recent-matches-tab";
 import PlayerStandingsTab from "./tabs/standings-tab/player-standings-tab";
@@ -34,11 +51,81 @@ import TournamentsTab from "./tabs/tournaments-tab/tournaments-tab";
 import type { PlayerTournamentsData } from "../../src/players/tournaments";
 import TeamsStandingsTab from "./tabs/teams-standings-tab/teams-standings-tab";
 import TeamDetailsTab from "./tabs/team-details-tab/team-details-tab";
+import HiddenByPlayer from "./tabs/components/hidden-by-player";
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 import config from "../../config";
-import { getPlayerCardRoute } from "../../src/routes";
+import { getPlayerCardRoute, getSettingsRoute } from "../../src/routes";
 import PageJsonLd from "../../components/page-json-ld";
 import { getPlayerJsonLd } from "../../src/structured-data";
+
+const SETTINGS_TAB_VALUE = "settings";
+
+/** Tabs that show one Privacy Setting, disabled when the Player made it private */
+const PRIVATE_TAB_KEYS: Partial<Record<string, PrivacyKey>> = {
+  standingsDetails: "detailedStats",
+  teamsStandings: "teamStandings",
+  activity: "activity",
+  nemesis: "nemesis",
+};
+
+/**
+ * A player card tab. A tab the Player made private stays visible but can't be opened, a tooltip
+ * says why. It isn't a disabled button, so the tooltip still gets the hover.
+ */
+const PlayerTab = ({
+  value,
+  label,
+  isPrivate,
+  privateLabel,
+}: {
+  value: string;
+  label: string;
+  isPrivate: boolean;
+  privateLabel: string;
+}) => {
+  if (!isPrivate) {
+    return (
+      <Tabs.Tab value={value} data-testid={`player-tab-${value}`}>
+        {label}
+      </Tabs.Tab>
+    );
+  }
+  return (
+    // Also on keyboard focus and touch, the tab can't be opened so this is the only explanation
+    <Tooltip label={privateLabel} withArrow events={{ hover: true, focus: true, touch: true }}>
+      <Tabs.Tab
+        value={value}
+        data-testid={`player-tab-${value}`}
+        mod={{ disabled: true, private: true }}
+        aria-disabled
+        leftSection={<IconLock size={14} aria-hidden />}
+      >
+        {label}
+      </Tabs.Tab>
+    </Tooltip>
+  );
+};
+
+/**
+ * Last item of the tab row: a link to the visitor's own settings (or the login first). It never
+ * becomes the active tab, the tab change handler ignores it.
+ */
+const SettingsTabLink = ({ label }: { label: string }) => {
+  // Tabs.Tab renders a polymorphic UnstyledButton, its typings only allow button props.
+  // An inactive tab gets tabIndex -1 and the arrow keys skip non-`tab` roles, so the link sets
+  // its own tabIndex to stay reachable with the keyboard.
+  const linkProps = {
+    component: Link,
+    href: getSettingsRoute(),
+    role: "link",
+    tabIndex: 0,
+  } as Record<string, unknown>;
+  return (
+    <Tabs.Tab value={SETTINGS_TAB_VALUE} data-testid="player-tab-settings" {...linkProps}>
+      {label}
+    </Tabs.Tab>
+  );
+};
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 const createPlayerHeadDescription = (
@@ -76,13 +163,17 @@ const PlayerCard = ({
   playerID,
   playerDataAPI,
   error,
-  playerStatsData,
+  playerProfile: publicPlayerProfile,
+  initialTabsData,
   tournamentData,
 }: {
   playerID: string;
   playerDataAPI: PlayerCardDataType | null;
   error: string;
-  playerStatsData: ProcessedCOHPlayerStats | undefined;
+  // From /players/:id/profile, null when it failed to load
+  playerProfile: ProcessedPlayerProfile | null;
+  // Data of the tab the page was opened on (deep link)
+  initialTabsData: PlayerTabsInitialData;
   // Loaded with SSR only for the tournaments view
   tournamentData: PlayerTournamentsData | null;
 }) => {
@@ -91,6 +182,8 @@ const PlayerCard = ({
   const { t } = useTranslation("players");
 
   const playerData = playerDataAPI;
+  // The logged-in Player sees their own card uncached, with what they just saved
+  const playerProfile = useOwnPlayerProfile(playerID, publicPlayerProfile);
   // Default to steam
   const platform = playerData?.platform || "steam";
 
@@ -154,9 +247,21 @@ const PlayerCard = ({
     setActiveTab(currentView);
   }, [currentView]);
 
+  // Unknown privacy (the profile failed to load) keeps the tabs open, the tab data fail closed
+  const privateSettings = playerProfile?.settings.private;
+  const isTabPrivate = (tab: string) => {
+    const key = PRIVATE_TAB_KEYS[tab];
+    return !!key && !!privateSettings?.[key];
+  };
+
   const tabChangeFunction = async (value: any) => {
+    // "Settings" is a link to /settings, not a view of the card
+    if (value === SETTINGS_TAB_VALUE) return;
+    // Private tabs can't be opened (click or arrow keys)
+    if (isTabPrivate(value)) return;
     setActiveTab(value);
-    await push({ query: { ...query, view: value } }, undefined, {
+    // Keep only the route param, the filters of the old tab (faction, type, team) don't apply to the new one
+    await push({ query: { playerID: query.playerID, view: value } }, undefined, {
       // Tournament data are loaded with SSR, so we need to run getServerSideProps for this tab
       shallow: value !== "tournaments",
     });
@@ -181,6 +286,8 @@ const PlayerCard = ({
   };
 
   const playerSummary = calculatePlayerSummary(playerData.standings);
+  // Only what the Player picked; a missing profile or an old backend without the field = off
+  const cardBackground = toBackgroundSetting(playerProfile?.settings.background);
 
   // Create SEO props for player page
   const seoProps = createPlayerSEO(t, playerData, playerSummary, platform, locale);
@@ -220,9 +327,13 @@ const PlayerCard = ({
           steamProfileUrl,
         })}
       />
-      <Container fluid p={0} data-testid="player-card">
+      <Container fluid p={0} pos="relative" data-testid="player-card">
+        {cardBackground && (
+          <PlayerCardBackground left={cardBackground.left} right={cardBackground.right} />
+        )}
         <Container
           fluid
+          pos="relative"
           pl={{ base: 1, xs: "md" }}
           pr={{ base: 1, xs: "md" }}
           pb={{ base: "xs", md: 0 }}
@@ -266,6 +377,7 @@ const PlayerCard = ({
                   )}
                   {platform === "psn" && <PSNIcon label="Play Station player" />}
                   {platform === "xbox" && <XboxIcon label="XBOX player" />}
+                  <PlayerSocialLinks socials={playerProfile?.settings.socials} />
                 </Group>
               </Stack>
             </Group>
@@ -276,73 +388,105 @@ const PlayerCard = ({
           </Group>
         </Container>
         <Tabs
+          pos="relative"
           variant={"outline"}
           keepMounted={false}
           value={activeTab}
           onChange={tabChangeFunction}
         >
-          <Tabs.List justify="center" mt={5} data-testid="player-tabs">
+          {/* Room between the header icons and the tabs, phones already get the header's bottom padding */}
+          <Tabs.List justify="center" mt={{ base: 5, md: "md" }} data-testid="player-tabs">
             <Tabs.Tab value={"standings"} data-testid="player-tab-standings">
               {t("tabs.standings")}
             </Tabs.Tab>
-            <Tabs.Tab value={"standingsDetails"} data-testid="player-tab-standingsDetails">
-              {t("tabs.standingsDetails")}
-            </Tabs.Tab>
-            <Tabs.Tab value={"teamsStandings"} data-testid="player-tab-teamsStandings">
-              {t("tabs.teamsStandings")}
-            </Tabs.Tab>
+            <PlayerTab
+              value={"standingsDetails"}
+              label={t("tabs.standingsDetails")}
+              isPrivate={isTabPrivate("standingsDetails")}
+              privateLabel={t("tabs.private")}
+            />
+            <PlayerTab
+              value={"teamsStandings"}
+              label={t("tabs.teamsStandings")}
+              isPrivate={isTabPrivate("teamsStandings")}
+              privateLabel={t("tabs.private")}
+            />
             {/*Team Details tab is hidden on purpose, you can get there only with details*/}
             {/*<Tabs.Tab value={"teamDetails"}>{t("tabs.teamDetails", "Team Details")}</Tabs.Tab>*/}
             <Tabs.Tab value={"recentMatches"} data-testid="player-tab-recentMatches">
               {t("tabs.recentMatches")}
             </Tabs.Tab>
-            <Tabs.Tab value={"activity"} data-testid="player-tab-activity">
-              {t("tabs.activity")}
-            </Tabs.Tab>
-            <Tabs.Tab value={"nemesis"} data-testid="player-tab-nemesis">
-              {t("tabs.nemesis")}
-            </Tabs.Tab>
+            <PlayerTab
+              value={"activity"}
+              label={t("tabs.activity")}
+              isPrivate={isTabPrivate("activity")}
+              privateLabel={t("tabs.private")}
+            />
+            <PlayerTab
+              value={"nemesis"}
+              label={t("tabs.nemesis")}
+              isPrivate={isTabPrivate("nemesis")}
+              privateLabel={t("tabs.private")}
+            />
             <Tabs.Tab value={"tournaments"} data-testid="player-tab-tournaments">
               {t("tabs.tournaments")}
             </Tabs.Tab>
+            <SettingsTabLink label={t("tabs.settings")} />
           </Tabs.List>
 
           <Tabs.Panel value="standings">
             <PlayerStandingsTab
               playerStandings={playerData.standings}
-              playerStatsData={playerStatsData}
+              playerProfile={playerProfile}
               platform={platform}
               profileID={playerID}
             />
           </Tabs.Panel>
           <Tabs.Panel value="standingsDetails">
-            <DetailedStatsTab playerStatsData={playerStatsData} t={t} />
+            <DetailedStatsTab profileID={playerID} initial={initialTabsData?.detailed} t={t} />
           </Tabs.Panel>
           <Tabs.Panel value={"recentMatches"}>
             <Space h="lg" />
             <PlayerRecentMatchesTab
               profileID={playerID}
-              customGamesHidden={playerStatsData?.customGamesHidden}
+              customGamesHidden={
+                playerProfile ? playerProfile.settings.private.customMatches : null
+              }
             />
           </Tabs.Panel>
           <Tabs.Panel value={"activity"}>
-            <ActivityTab playerStatsData={playerStatsData} platform={platform} />
+            <ActivityTab
+              profileID={playerID}
+              initial={initialTabsData?.activity}
+              platform={platform}
+            />
           </Tabs.Panel>
           <Tabs.Panel value={"nemesis"}>
             <NemesisTab
-              playerStatsData={playerStatsData}
+              initial={initialTabsData?.nemesis}
               platform={platform}
               profileID={playerID}
             />
           </Tabs.Panel>
           <Tabs.Panel value={"teamsStandings"}>
-            <TeamsStandingsTab profileID={playerID} t={t} />
+            <TeamsStandingsTab
+              profileID={playerID}
+              hidden={playerProfile ? playerProfile.settings.private.teamStandings : null}
+              t={t}
+            />
           </Tabs.Panel>
           <Tabs.Panel value={"tournaments"}>
             <TournamentsTab tournamentData={tournamentData} playerName={playerData.info.name} />
           </Tabs.Panel>
           <Tabs.Panel value={"teamDetails"}>
-            <TeamDetailsTab profileID={playerID} />
+            {/* Team details are part of the team standings, guarded the same way */}
+            {!playerProfile ? (
+              <ErrorCard title={t("card.error.loadingError")} body={t("card.tabDataError")} />
+            ) : playerProfile.settings.private.teamStandings ? (
+              <HiddenByPlayer />
+            ) : (
+              <TeamDetailsTab profileID={playerID} />
+            )}
           </Tabs.Panel>
         </Tabs>
       </Container>

@@ -1,11 +1,25 @@
-import { Container, Flex, Group, Select, Space, Text, Title } from "@mantine/core";
-import React, { useEffect } from "react";
+import {
+  Box,
+  Center,
+  Container,
+  Flex,
+  Grid,
+  Group,
+  Loader,
+  Select,
+  Skeleton,
+  Space,
+  Text,
+  Title,
+} from "@mantine/core";
+import React, { useEffect, useRef } from "react";
 import { getFactionSide } from "../../../../src/coh3/helpers";
 import { localizedGameTypes, localizedNames } from "../../../../src/coh3/coh3-data";
 import {
+  FactionSide,
   leaderBoardType,
   leaderBoardTypeArray,
-  ProcessedCOHPlayerStats,
+  PlayerDetailedStatsResponse,
   raceType,
   raceTypeArray,
 } from "../../../../src/coh3/coh3-types";
@@ -13,12 +27,53 @@ import InnerDetailedStats from "./inner-detailed-stats";
 import FactionIcon from "../../../../components/faction-icon";
 import { TFunction } from "next-i18next/pages";
 import { useRouter } from "next/router";
+import { getPlayerDetailedStats } from "../../../../src/apis/coh3stats-api";
+import { playerTabKeys } from "../../../../src/players/player-stats";
+import { InitialTabData, usePlayerTabData } from "../../../../src/players/use-player-tab-data";
+import HiddenByPlayer from "../components/hidden-by-player";
+import HistoryCharts from "./history-charts";
+import ErrorCard from "../../../../components/error-card";
+
+/**
+ * Placeholder in the shape of InnerDetailedStats (maps, faction matrix + game time, history
+ * charts) so the first load doesn't push the rest of the page around.
+ */
+const DetailedStatsSkeleton = () => (
+  <Container size={"xl"} p={0} data-testid="detailed-stats-skeleton">
+    <Box pos="relative">
+      <Center pos="absolute" top={150} left={0} right={0} style={{ zIndex: 1 }}>
+        <Loader />
+      </Center>
+      <Skeleton height={150} radius="md" mb="md" />
+      <Grid justify="center">
+        <Grid.Col span={{ base: 12, xs: 6 }}>
+          <Skeleton height={340} radius="md" />
+        </Grid.Col>
+        <Grid.Col span={{ base: 12, xs: 6 }}>
+          <Skeleton height={340} radius="md" />
+        </Grid.Col>
+      </Grid>
+      <Space h={"md"} />
+      <Grid justify="center">
+        <Grid.Col span={{ base: 12, md: 8 }}>
+          <Skeleton height={480} radius="md" />
+        </Grid.Col>
+        <Grid.Col span={{ base: 12, md: 4 }}>
+          <Skeleton height={480} radius="md" />
+        </Grid.Col>
+      </Grid>
+    </Box>
+  </Container>
+);
 
 const DetailedStatsTab = ({
-  playerStatsData,
+  profileID,
+  initial,
   t,
 }: {
-  playerStatsData: ProcessedCOHPlayerStats | undefined;
+  profileID: string;
+  // Rendered on the server when the page was opened on this tab
+  initial?: InitialTabData<PlayerDetailedStatsResponse> | null;
   t: TFunction;
 }) => {
   const { push, query } = useRouter();
@@ -41,21 +96,38 @@ const DetailedStatsTab = ({
   const [selectedGameMode, setSelectedGameMode] =
     React.useState<leaderBoardType>(initialGameMode);
 
-  // Update state when URL query parameters change
+  // Follow the URL: a missing or invalid filter means the default. The tab can mount before a tab
+  // switch drops the old filters from the query, it has to fall back once they are gone.
   useEffect(() => {
-    if (factionFromQuery && raceTypeArray.includes(factionFromQuery as raceType)) {
-      setSelectedFaction(factionFromQuery as raceType);
-    }
-    if (typeFromQuery && leaderBoardTypeArray.includes(typeFromQuery as leaderBoardType)) {
-      setSelectedGameMode(typeFromQuery as leaderBoardType);
-    }
-  }, [factionFromQuery, typeFromQuery]);
+    setSelectedFaction(initialFaction);
+    setSelectedGameMode(initialGameMode);
+  }, [initialFaction, initialGameMode]);
 
   const FactionSide = getFactionSide(selectedFaction);
 
-  const selectedStats = playerStatsData?.statGroups[selectedGameMode][selectedFaction] || null;
-  const selectedLeaderboardStats =
-    playerStatsData?.leaderBoardStats[selectedGameMode][selectedFaction] || null;
+  const { data, isLoading, error } = usePlayerTabData(
+    playerTabKeys.detailed(profileID, selectedGameMode, selectedFaction),
+    () => getPlayerDetailedStats(profileID, selectedGameMode, selectedFaction),
+    initial,
+  );
+
+  // Last loaded stats, shown dimmed while another faction / game type loads
+  const lastLoaded = useRef<{
+    profileID: string;
+    data: PlayerDetailedStatsResponse;
+    factionSide: FactionSide;
+  } | null>(null);
+  if (!isLoading && !error && data) {
+    // Privacy is per player: once the stats come back hidden, the earlier public ones are dropped
+    // so they can't show again under the loader
+    if (data.hidden) {
+      lastLoaded.current = null;
+    } else if (data.statGroup) {
+      lastLoaded.current = { profileID, data, factionSide: FactionSide };
+    }
+  }
+  // Never show the stats of another player
+  const shownData = lastLoaded.current?.profileID === profileID ? lastLoaded.current : null;
 
   return (
     <>
@@ -111,12 +183,43 @@ const DetailedStatsTab = ({
           </Group>
         </Flex>
         <Space h={"lg"} />
-        <InnerDetailedStats
-          stats={selectedStats}
-          leaderboardStats={selectedLeaderboardStats}
-          factionSide={FactionSide}
-          t={t}
-        />
+        {isLoading && shownData ? (
+          // Switching faction / game type: keep the previous stats under an overlay, no layout jump
+          <Box pos="relative" data-testid="detailed-stats-reloading">
+            <Center pos="sticky" top="40vh" h={0} style={{ zIndex: 10, overflow: "visible" }}>
+              <Loader />
+            </Center>
+            {/* inert: not focusable with the keyboard either while it is stale */}
+            <Box style={{ opacity: 0.4, pointerEvents: "none" }} aria-hidden inert>
+              <InnerDetailedStats
+                stats={shownData.data.statGroup || null}
+                leaderboardStats={shownData.data.leaderboardStats || null}
+                factionSide={shownData.factionSide}
+                t={t}
+              />
+            </Box>
+          </Box>
+        ) : isLoading ? (
+          <DetailedStatsSkeleton />
+        ) : error ? (
+          <ErrorCard title={t("card.error.loadingError")} body={t("card.tabDataError")} />
+        ) : data?.hidden ? (
+          <>
+            <HiddenByPlayer />
+            {/* Only the stat group is private, the leaderboard history stays public */}
+            <Space h={"md"} />
+            <Flex gap={"md"} wrap="wrap" justify="center">
+              <HistoryCharts leaderboardStats={data.leaderboardStats || null} />
+            </Flex>
+          </>
+        ) : (
+          <InnerDetailedStats
+            stats={data?.statGroup || null}
+            leaderboardStats={data?.leaderboardStats || null}
+            factionSide={FactionSide}
+            t={t}
+          />
+        )}
         <Space h={"lg"} />
         <Space h={"lg"} />
         <Flex justify="center">

@@ -2,9 +2,8 @@ import {
   InternalStandings,
   leaderBoardType,
   leaderBoardTypeArray,
-  ProcessedCOHPlayerStats,
-  raceTypeArray,
   PlayerReportCounters,
+  PlayerStatGroupSummary,
 } from "../../../../../src/coh3/coh3-types";
 import { Card, Group, Title, Flex, Button, Stack, Text, Tooltip } from "@mantine/core";
 import React from "react";
@@ -12,15 +11,19 @@ import HelperIcon from "../../../../../components/icon/helper";
 import { localizedGameTypes } from "../../../../../src/coh3/coh3-data";
 import classes from "../../Players.module.css";
 import MoreButton from "../../components/more-button";
+import HiddenByPlayer from "../../components/hidden-by-player";
 import { TFunction } from "next-i18next/pages";
 
 const CountersWidget = ({
-  playerStatsData,
+  statGroups,
+  hidden,
   playerStandings,
   moreButtonOnClick,
   t,
 }: {
-  playerStatsData: ProcessedCOHPlayerStats | undefined;
+  // Summed over all factions per game type, from /profile
+  statGroups: Record<leaderBoardType, PlayerStatGroupSummary> | null | undefined;
+  hidden: boolean;
   playerStandings: InternalStandings;
   moreButtonOnClick: () => Promise<void>;
   t: TFunction;
@@ -57,41 +60,22 @@ const CountersWidget = ({
 
   // Calculate average counters across all factions for the selected game type
   const averageCounters = React.useMemo(() => {
-    let totalMatches = 0;
+    const summary = statGroups?.[selectedType];
+    const totalMatches = summary ? summary.w + summary.l : 0;
+    const counters = summary?.counters || {};
     const aggregatedCounters: Partial<PlayerReportCounters> = {
-      dmgdone: 0,
-      ekills: 0,
-      edeaths: 0,
-      sqkill: 0,
-      sqlost: 0,
-      sqprod: 0,
-      vkill: 0,
-      vlost: 0,
-      vprod: 0,
-      totalcmds: 0,
-      gt: 0,
+      dmgdone: counters.dmgdone || 0,
+      ekills: counters.ekills || 0,
+      edeaths: counters.edeaths || 0,
+      sqkill: counters.sqkill || 0,
+      sqlost: counters.sqlost || 0,
+      sqprod: counters.sqprod || 0,
+      vkill: counters.vkill || 0,
+      vlost: counters.vlost || 0,
+      vprod: counters.vprod || 0,
+      totalcmds: counters.totalcmds || 0,
+      gt: counters.gt || 0,
     };
-
-    raceTypeArray.forEach((faction) => {
-      const factionData = playerStatsData?.statGroups?.[selectedType]?.[faction];
-      if (factionData && factionData.counters) {
-        const matches = factionData.w + factionData.l;
-        totalMatches += matches;
-
-        // Aggregate counters
-        aggregatedCounters.dmgdone! += factionData.counters.dmgdone || 0;
-        aggregatedCounters.ekills! += factionData.counters.ekills || 0;
-        aggregatedCounters.edeaths! += factionData.counters.edeaths || 0;
-        aggregatedCounters.sqkill! += factionData.counters.sqkill || 0;
-        aggregatedCounters.sqlost! += factionData.counters.sqlost || 0;
-        aggregatedCounters.sqprod! += factionData.counters.sqprod || 0;
-        aggregatedCounters.vkill! += factionData.counters.vkill || 0;
-        aggregatedCounters.vlost! += factionData.counters.vlost || 0;
-        aggregatedCounters.vprod! += factionData.counters.vprod || 0;
-        aggregatedCounters.totalcmds! += factionData.counters.totalcmds || 0;
-        aggregatedCounters.gt! += factionData.counters.gt || 0;
-      }
-    });
 
     // Calculate averages
     if (totalMatches > 0) {
@@ -118,7 +102,7 @@ const CountersWidget = ({
     }
 
     return null;
-  }, [playerStatsData, selectedType]);
+  }, [statGroups, selectedType]);
 
   const renderStatRow = (label: string, value: string | number, tooltip?: string) => {
     return (
@@ -158,7 +142,9 @@ const CountersWidget = ({
           </Group>
         </Card.Section>
 
-        {averageCounters && averageCounters.totalMatches > 0 ? (
+        {hidden ? (
+          <HiddenByPlayer compact />
+        ) : averageCounters && averageCounters.totalMatches > 0 ? (
           <Stack gap={4} p="xs">
             {renderStatRow(
               t("counterStatistics.stats.damageData", "Damage Done"),

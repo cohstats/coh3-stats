@@ -35,13 +35,16 @@
     "desktopApp": "Aplikacja desktopowa",
     "tournaments": "Turnieje",
     "news": "Aktualności",
+    "wiki": "Wiki",
     "other": "Inne",
     "otherMenu": {
       "openData": "Otwarte dane",
       "playerExport": "API eksportu graczy"
     },
     "about": "O stronie",
-    "supportUs": "Wesprzyj nas"
+    "supportUs": "Wesprzyj nas",
+    "signIn": "Zaloguj się",
+    "accountSettings": "Ustawienia konta"
   },
   "header": {
     "playerInGames": "Gracze w grze",

@@ -1,0 +1,83 @@
+{
+  "meta": {
+    "title": "Wiki COH3 - Les mécaniques de Company of Heroes 3 expliquées",
+    "description": "Des articles détaillés sur les mécaniques de jeu de Company of Heroes 3 : cadence de tir, vitesse d'attaque, précision, dispersion, vétérance et plus encore.",
+    "keywords": [
+      "coh3 wiki",
+      "coh3 mechanics",
+      "company of heroes 3 guide",
+      "coh3 accuracy",
+      "coh3 veterancy"
+    ]
+  },
+  "title": "Wiki COH3",
+  "home": "Wiki",
+  "siteHome": "Accueil",
+  "browse": "Parcourir",
+  "overview": "Vue d'ensemble",
+  "onThisPage": "Sur cette page",
+  "intro": "Des explications détaillées sur le fonctionnement interne de Company of Heroes 3. Comment les armes tirent, touchent et ratent, comment le couvert protège vos unités, comment les unités gagnent de la vétérance et plus encore.",
+  "explorerHint": "Vous cherchez les statistiques des unités, les groupements tactiques, les armes ou les cartes ? Toutes les données du jeu se trouvent dans l'Explorateur COH3.",
+  "explorerLink": "Ouvrir l'Explorateur",
+  "categories": "Catégories",
+  "articleCount_one": "{{count}} article",
+  "articleCount_other": "{{count}} articles",
+  "minutesRead": "{{count}} min de lecture",
+  "part": "Partie {{part}}",
+  "partOf": "Partie {{part}} sur {{total}}",
+  "series": "Série",
+  "latest": "Commencer la lecture",
+  "by": "Par",
+  "written": "Écrit le",
+  "updated": "Mis à jour le",
+  "patch": "Patch {{patch}}",
+  "previous": "Précédent",
+  "next": "Suivant",
+  "allArticlesIn": "Tous les articles dans {{category}}",
+  "feedback": "Vous avez trouvé une erreur ou souhaitez écrire un article ? Faites-le-nous savoir sur Discord ou GitHub.",
+  "tipCount_one": "{{count}} astuce",
+  "tipCount_other": "{{count}} astuces",
+  "tipsUnavailable": "Les astuces de cette page n'ont pas pu être chargées. Veuillez réessayer plus tard.",
+  "categoryNames": {
+    "basics": {
+      "title": "Premiers pas",
+      "description": "Les bases de Company of Heroes 3 et comment lire les chiffres sur les fiches d'unités."
+    },
+    "tips": {
+      "title": "Astuces de jeu",
+      "description": "Toutes les astuces des écrans de chargement du jeu, triées par thème : combat, véhicules, ingénieurs, économie et plus encore."
+    },
+    "combat": {
+      "title": "Mécaniques de combat",
+      "description": "Comment les armes tirent, touchent et ratent réellement. Cycles de tir, vitesse d'attaque, précision, dispersion, projectiles et couvert."
+    },
+    "veterancy": {
+      "title": "Unités et vétérance",
+      "description": "Comment les unités gagnent de l'expérience et ce que change la vétérance."
+    },
+    "economy": {
+      "title": "Économie et ressources",
+      "description": "Effectifs, munitions, carburant et fonctionnement des revenus."
+    },
+    "multiplayer": {
+      "title": "Multijoueur",
+      "description": "Jouer contre d'autres joueurs : parties classées, ligues et rangs, ELO et classements."
+    },
+    "site": {
+      "title": "Utiliser COH3 Stats",
+      "description": "Comment les chiffres de ce site sont calculés."
+    }
+  },
+  "groupNames": {
+    "cover": "Couvert",
+    "firing": "Tir et vitesse d'attaque",
+    "accuracy": "Précision et dispersion",
+    "territory": "Territoire"
+  },
+  "seriesNames": {
+    "firing-cycles": "Cadence de tir et vitesse d'attaque en détail",
+    "accuracy-scatter": "Précision et dispersion expliquées",
+    "cover": "Comment fonctionne le couvert",
+    "territory-capture": "Capturer le territoire comme un pro"
+  }
+}

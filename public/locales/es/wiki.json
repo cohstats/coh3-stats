@@ -1,0 +1,83 @@
+{
+  "meta": {
+    "title": "Wiki de COH3 - Las mecánicas de Company of Heroes 3 explicadas",
+    "description": "Artículos detallados sobre las mecánicas de juego de Company of Heroes 3: cadencia de fuego, velocidad de ataque, precisión, dispersión, veteranía y más.",
+    "keywords": [
+      "coh3 wiki",
+      "coh3 mechanics",
+      "company of heroes 3 guide",
+      "coh3 accuracy",
+      "coh3 veterancy"
+    ]
+  },
+  "title": "Wiki de COH3",
+  "home": "Wiki",
+  "siteHome": "Inicio",
+  "browse": "Explorar",
+  "overview": "Resumen",
+  "onThisPage": "En esta página",
+  "intro": "Explicaciones detalladas de cómo funciona Company of Heroes 3 por dentro. Cómo disparan, aciertan y fallan las armas, cómo protege la cobertura a tus unidades, cómo ganan veteranía las unidades y más.",
+  "explorerHint": "¿Buscas estadísticas de unidades, grupos de batalla, armas o mapas? Todos los datos del juego están en el Explorador de COH3.",
+  "explorerLink": "Abrir el Explorador",
+  "categories": "Categorías",
+  "articleCount_one": "{{count}} artículo",
+  "articleCount_other": "{{count}} artículos",
+  "minutesRead": "{{count}} min de lectura",
+  "part": "Parte {{part}}",
+  "partOf": "Parte {{part}} de {{total}}",
+  "series": "Serie",
+  "latest": "Empezar a leer",
+  "by": "Por",
+  "written": "Escrito",
+  "updated": "Actualizado",
+  "patch": "Parche {{patch}}",
+  "previous": "Anterior",
+  "next": "Siguiente",
+  "allArticlesIn": "Todos los artículos de {{category}}",
+  "feedback": "¿Has encontrado un error o quieres escribir un artículo? Avísanos en Discord o GitHub.",
+  "tipCount_one": "{{count}} consejo",
+  "tipCount_other": "{{count}} consejos",
+  "tipsUnavailable": "No se pudieron cargar los consejos de esta página. Inténtalo de nuevo más tarde.",
+  "categoryNames": {
+    "basics": {
+      "title": "Primeros pasos",
+      "description": "Los fundamentos de Company of Heroes 3 y cómo leer los números de las fichas de unidades."
+    },
+    "tips": {
+      "title": "Consejos de juego",
+      "description": "Todos los consejos de las pantallas de carga del juego, ordenados por tema: combate, vehículos, ingenieros, economía y más."
+    },
+    "combat": {
+      "title": "Mecánicas de combate",
+      "description": "Cómo disparan, aciertan y fallan realmente las armas. Ciclos de disparo, velocidad de ataque, precisión, dispersión, proyectiles y cobertura."
+    },
+    "veterancy": {
+      "title": "Unidades y veteranía",
+      "description": "Cómo ganan experiencia las unidades y qué cambia la veteranía."
+    },
+    "economy": {
+      "title": "Economía y recursos",
+      "description": "Mano de obra, munición, combustible y cómo funcionan los ingresos."
+    },
+    "multiplayer": {
+      "title": "Multijugador",
+      "description": "Jugar contra otros jugadores: partidas clasificatorias, ligas y rangos, ELO y las clasificaciones."
+    },
+    "site": {
+      "title": "Cómo usar COH3 Stats",
+      "description": "Cómo se calculan los números de este sitio."
+    }
+  },
+  "groupNames": {
+    "cover": "Cobertura",
+    "firing": "Disparo y velocidad de ataque",
+    "accuracy": "Precisión y dispersión",
+    "territory": "Territorio"
+  },
+  "seriesNames": {
+    "firing-cycles": "Cadencia de fuego y velocidad de ataque a fondo",
+    "accuracy-scatter": "Precisión y dispersión explicadas",
+    "cover": "Cómo funciona la cobertura",
+    "territory-capture": "Captura territorio como un profesional"
+  }
+}

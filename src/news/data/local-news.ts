@@ -22,6 +22,47 @@ export type LocalNewsItem = {
  */
 const localNews: LocalNewsItem[] = [
   {
+    gid: "local-greyshot-charity-stream-2027",
+    title: "Greyshot's 30-Hour Charity Stream Kicks Off January 2, 2027",
+    category: "communityEvents",
+    author: "Ladder Tournament",
+    date: 1797465600, // 17 December 2026, 00:00 UTC
+    image: "/images/news/greyshot-charity-stream.webp",
+    imageOnly: true,
+    url: "https://unduemedicaldebt.org/",
+    contents: `
+[img]/images/news/greyshot-charity-stream.webp[/img]
+
+[p][b]Gaming is about more than just competition. It's also about bringing people together and making a positive difference.[/b][/p]
+
+[p]On January 2nd, 2027, our fellow community member and Ladder Tournament caster [b]Greyshot117[/b], together with his twin brother [b]Greyshot151[/b], will be hosting a [b]30-hour charity stream[/b] in support of [url=https://unduemedicaldebt.org/]Undue Medical Debt[/url], a nonprofit organization dedicated to helping people struggling with medical debt in the United States.[/p]
+
+[p]As part of the event, Greyshot is bringing together CoH3 content creators of all skill levels for some friendly 4v4 matches.[/p]
+
+[h2]Event details[/h2]
+
+[list]
+[*][b]Date:[/b] January 2nd, 2027[/*]
+[*][b]Start time:[/b] 6 AM CST (12:00 UTC)[/*]
+[*][b]Duration:[/b] 30 hours[/*]
+[/list]
+
+[h2]Where to watch[/h2]
+
+[list]
+[*][url=https://www.twitch.tv/greyshot117]Greyshot117 on Twitch[/url][/*]
+[*][url=https://www.youtube.com/@GreyshotProductions]Greyshot117 on YouTube[/url][/*]
+[*][url=https://www.youtube.com/@WhatifKaiju]WhatIfKaiju on YouTube[/url][/*]
+[/list]
+
+[h2]Learn more about the charity[/h2]
+
+[p][url=https://unduemedicaldebt.org/]unduemedicaldebt.org[/url][/p]
+
+[p]We encourage everyone to tune in, show their support, and help spread the word.[/p]
+`.trim(),
+  },
+  {
     gid: "local-never-surrender-open-for-all",
     title: "Never Surrender: Open for All — 2v2 for the German-speaking community",
     category: "tournaments",

@@ -5,8 +5,20 @@ module.exports = {
   sitemapSize: 10000,
   generateIndexSitemap: false, // we don't need multiple files
   // The news sitemap is its own file, listed in robots.txt.
-  exclude: ["/tests/*", "/admin/*", "/news-sitemap.xml"],
+  // Settings only make sense when logged in, the locale-prefixed variants are excluded too.
+  exclude: [
+    "/tests/*",
+    "/admin/*",
+    "/news-sitemap.xml",
+    "/settings",
+    "/settings/*",
+    "/*/settings",
+    "/*/settings/*",
+  ],
   changefreq: "weekly",
+  // Generated on every build, so a build-time lastmod would mark every URL as changed on each release.
+  // Better to send no lastmod than a misleading one.
+  autoLastmod: false,
   additionalPaths: async (config) => {
     const result = [];
 

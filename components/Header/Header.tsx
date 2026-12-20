@@ -38,6 +38,7 @@ import classes from "./Header.module.css";
 import LanguageSwitcher from "./components/language-switcher";
 import { TFunction, useTranslation } from "next-i18next/pages";
 import LinkWithOutPrefetch from "../LinkWithOutPrefetch";
+import AccountButton from "./components/account-button";
 
 export interface HeaderProps {
   // children?: React.ReactNode;
@@ -71,6 +72,9 @@ const MobileView: React.FC<MobileViewProps> = ({ t }) => {
         <ScrollArea style={{ height: "calc(100vh - 60px)" }} mx="-md">
           <Divider my="sm" />
           <Stack px="md">
+            <Group>
+              <AccountButton t={t} close={close} />
+            </Group>
             <Group grow>
               <SearchButton redirectOnClick={true} close={close} t={t} />
             </Group>
@@ -227,6 +231,7 @@ const DesktopView: React.FC<DesktopViewProps> = ({ t }) => {
         <SearchButton t={t} />
         <ColorSchemeToggle />
         <LanguageSwitcher />
+        <AccountButton t={t} />
       </Group>
     </>
   );
