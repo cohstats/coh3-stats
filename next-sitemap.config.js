@@ -33,7 +33,7 @@ module.exports = {
     // }
 
     // Unit paths are automatically generated when you run the command
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
     const fs = require("fs");
     const unitPaths = fs.readFileSync("unit-paths.txt", "utf8").split("\n");
 

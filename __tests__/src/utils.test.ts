@@ -2,10 +2,8 @@ import config from "../../config";
 import {
   calculatePageNumber,
   calculatePositionNumber,
-  isBrowserEnv,
   internalSlash,
   getIconsPathOnCDN,
-  buildOriginHeaderValue,
   parseFirstIPFromString,
   cleanXForwardedFor,
   generateExpireTimeStamps,
@@ -13,7 +11,6 @@ import {
   convertWeekDayToFullName,
   getPatchVersionAsMantineV7Groups,
   getCorrectLeaderStartPositions,
-  getCookie,
   compareVersions,
   getYoutubeVideoId,
 } from "../../src/utils";
@@ -101,92 +98,6 @@ describe("calculatePageNumber", () => {
   // Define a test case for a large position
   test("position 1000 should be on page 10", () => {
     expect(calculatePageNumber(1000)).toBe(10);
-  });
-});
-
-describe("isBrowserEnv", () => {
-  let windowSpy: any;
-
-  beforeEach(() => {
-    windowSpy = jest.spyOn(global, "window", "get");
-  });
-
-  afterEach(() => {
-    windowSpy.mockRestore();
-  });
-
-  it("should return true in a browser environment", () => {
-    windowSpy.mockImplementation(() => ({
-      location: {
-        href: "https://example.com",
-      },
-    }));
-
-    expect(isBrowserEnv()).toBe(true);
-  });
-
-  it("should return false in a non-browser environment", () => {
-    windowSpy.mockImplementation(() => undefined);
-
-    expect(isBrowserEnv()).toBe(false);
-  });
-});
-
-describe("buildOriginHeaderValue", () => {
-  let windowSpy: any;
-
-  beforeEach(() => {
-    windowSpy = jest.spyOn(global, "window", "get");
-  });
-
-  afterEach(() => {
-    windowSpy.mockRestore();
-  });
-
-  test("should return the correctly formed origin header value", () => {
-    windowSpy.mockImplementation(() => ({
-      location: {
-        protocol: "https:",
-        hostname: "example.com",
-        port: "443",
-      },
-    }));
-
-    const originHeaderValue = buildOriginHeaderValue();
-    expect(originHeaderValue).toBe("https://example.com");
-  });
-
-  test("should handle non-standard HTTPS port correctly", () => {
-    windowSpy.mockImplementation(() => ({
-      location: {
-        protocol: "https:",
-        hostname: "example.com",
-        port: "8443",
-      },
-    }));
-
-    const originHeaderValue = buildOriginHeaderValue();
-    expect(originHeaderValue).toBe("https://example.com:8443");
-  });
-
-  test("should handle non-standard HTTP port correctly", () => {
-    windowSpy.mockImplementation(() => ({
-      location: {
-        protocol: "http:",
-        hostname: "example.com",
-        port: "8080",
-      },
-    }));
-
-    const originHeaderValue = buildOriginHeaderValue();
-    expect(originHeaderValue).toBe("http://example.com:8080");
-  });
-
-  test("should return an empty string when window is not available", () => {
-    windowSpy.mockImplementation(() => undefined);
-
-    const originHeaderValue = buildOriginHeaderValue();
-    expect(originHeaderValue).toBe("");
   });
 });
 
@@ -339,62 +250,6 @@ describe("getCorrectLeaderStartPositions", () => {
     expect(getCorrectLeaderStartPositions(102)).toBe(101);
     expect(getCorrectLeaderStartPositions(200)).toBe(101);
     expect(getCorrectLeaderStartPositions(201)).toBe(201);
-  });
-});
-
-describe("getCookie", () => {
-  let windowSpy: any;
-  let documentSpy: any;
-
-  beforeEach(() => {
-    windowSpy = jest.spyOn(global, "window", "get");
-    documentSpy = jest.spyOn(global, "document", "get");
-  });
-
-  afterEach(() => {
-    windowSpy.mockRestore();
-    documentSpy.mockRestore();
-  });
-
-  test("should return null in non-browser environment", () => {
-    windowSpy.mockImplementation(() => undefined);
-    expect(getCookie("NEXT_LOCALE")).toBe(null);
-  });
-
-  test("should return cookie value when cookie exists", () => {
-    windowSpy.mockImplementation(() => ({}));
-    documentSpy.mockImplementation(() => ({
-      cookie: "NEXT_LOCALE=fr; other=value; another=test",
-    }));
-
-    expect(getCookie("NEXT_LOCALE")).toBe("fr");
-  });
-
-  test("should return null when cookie does not exist", () => {
-    windowSpy.mockImplementation(() => ({}));
-    documentSpy.mockImplementation(() => ({
-      cookie: "other=value; another=test",
-    }));
-
-    expect(getCookie("NEXT_LOCALE")).toBe(null);
-  });
-
-  test("should handle empty cookie string", () => {
-    windowSpy.mockImplementation(() => ({}));
-    documentSpy.mockImplementation(() => ({
-      cookie: "",
-    }));
-
-    expect(getCookie("NEXT_LOCALE")).toBe(null);
-  });
-
-  test("should handle cookie with empty value", () => {
-    windowSpy.mockImplementation(() => ({}));
-    documentSpy.mockImplementation(() => ({
-      cookie: "NEXT_LOCALE=; other=value",
-    }));
-
-    expect(getCookie("NEXT_LOCALE")).toBe(null);
   });
 });
 

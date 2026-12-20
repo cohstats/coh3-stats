@@ -32,7 +32,7 @@ module.exports = {
   reloadOnPrerender: process.env.NODE_ENV === "development",
   localePath:
     typeof window === "undefined"
-      ? // eslint-disable-next-line @typescript-eslint/no-var-requires
+      ? // eslint-disable-next-line @typescript-eslint/no-require-imports
         require("path").resolve("./public/locales")
       : "/public/locales",
 };

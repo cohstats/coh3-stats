@@ -100,6 +100,8 @@ const RelicApiDocs: NextPage = () => {
             url: "/relic-api-spec.yaml",
             layout: "modern",
             showSidebar: true,
+            // Scalar 0.9 shows its own developer toolbar (with "Deploy API" upsell) on localhost by default
+            showDeveloperTools: "never",
             hideTestRequestButton: true,
             hideModels: false,
             defaultOpenAllTags: true,

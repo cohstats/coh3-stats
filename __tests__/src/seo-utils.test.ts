@@ -147,9 +147,9 @@ describe("sitewide defaults with generateNextSeo", () => {
   test("should not set a sitewide canonical or og:url", () => {
     // A default would point every page without its own canonical (404, error pages) to the homepage
     jest.isolateModules(() => {
-      // eslint-disable-next-line @typescript-eslint/no-var-requires
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
       const nextSeo = require("next-seo/pages") as typeof import("next-seo/pages");
-      // eslint-disable-next-line @typescript-eslint/no-var-requires
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
       const defaultSEO = require("../../next-seo.config").default;
 
       const tags = nextSeo.generateDefaultSeo(defaultSEO) as HeadElement[];
@@ -161,9 +161,9 @@ describe("sitewide defaults with generateNextSeo", () => {
   test("should apply the titleTemplate from the default SEO to the page title", () => {
     // The defaults are module state in next-seo, a fresh copy keeps the template out of the other tests
     jest.isolateModules(() => {
-      // eslint-disable-next-line @typescript-eslint/no-var-requires
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
       const nextSeo = require("next-seo/pages") as typeof import("next-seo/pages");
-      // eslint-disable-next-line @typescript-eslint/no-var-requires
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
       const defaultSEO = require("../../next-seo.config").default;
 
       // Same order as `_app`: the defaults are generated before the page tags

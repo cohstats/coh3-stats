@@ -1,3 +1,6 @@
+// react-chartjs-2 v6 is ESM only; the chart itself is not under test here
+jest.mock("react-chartjs-2", () => ({ Line: () => null }));
+
 import { mapChartData } from "../../../../components/unitStats/dps/dpsPageComponent";
 
 describe("mapChartData", () => {
