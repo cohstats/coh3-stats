@@ -18,12 +18,11 @@ import {
   omitSquadFormation,
 } from "../unitStats";
 import { getMappings } from "../unitStats/mappings";
-import { getDpsMappings } from "../unitStats/dpsData.server";
+import { getDpsMappings, runHistoricalPatchTask } from "../unitStats/dpsData.server";
 import { getSbpsStats } from "../unitStats/mappingSbps";
 import { getBattlegroupStats } from "../unitStats/mappingBattlegroups";
 import { isMissingMappingFile } from "../unitStats/mappingFileErrors";
 import { getUnitStatsCOH3Descriptions } from "../unitStats/descriptions";
-import { historicalDisplayLocale } from "./explorerPatch";
 import { loadHistoricalDisplayLocale, resolvePatchLocstringLocale } from "./patch-locstring";
 
 // New interface for pre-calculated building data
@@ -173,14 +172,18 @@ export const getFactionDetailProps = async (
 ) => {
   const current = patch === config.latestPatch ? await getMappings(locale) : undefined;
   const dataLocale = resolvePatchLocstringLocale(locale);
-  const displayLocale = current ? locale : historicalDisplayLocale(patch, dataLocale);
   const mappings = current ?? (await getDpsMappings(patch, dataLocale));
   const { ebpsData, upgradesData, abilitiesData } = mappings;
-  const battlegroupData = current
-    ? current.battlegroupData
-    : await getBattlegroupStats(displayLocale, patch).catch((error) => {
-        if (isMissingMappingFile(error)) return [];
-        throw error;
+  // The archived strings may have been evicted since getDpsMappings, register them again.
+  const { displayLocale, battlegroupData } = current
+    ? { displayLocale: locale, battlegroupData: current.battlegroupData }
+    : await runHistoricalPatchTask(async () => {
+        const displayLocale = await loadHistoricalDisplayLocale(patch, dataLocale);
+        const battlegroupData = await getBattlegroupStats(displayLocale, patch).catch((error) => {
+          if (isMissingMappingFile(error)) return [];
+          throw error;
+        });
+        return { displayLocale, battlegroupData };
       });
   // The resolved squads go to the client, they don't need the raw formation tables.
   const sbpsData = mappings.sbpsData.map(omitSquadFormation);
@@ -224,12 +227,19 @@ export const getFactionUnitsProps = async (
   patch = config.latestPatch,
 ) => {
   const current = patch === config.latestPatch;
-  const displayLocale = current
-    ? locale
-    : await loadHistoricalDisplayLocale(patch, resolvePatchLocstringLocale(locale));
-  const sbpsData = current
-    ? (await getMappings(locale)).sbpsData
-    : await getSbpsStats(patch, displayLocale);
+  const { displayLocale, sbpsData } = current
+    ? { displayLocale: locale, sbpsData: (await getMappings(locale)).sbpsData }
+    : await runHistoricalPatchTask(async () => {
+        const displayLocale = await loadHistoricalDisplayLocale(
+          patch,
+          resolvePatchLocstringLocale(locale),
+        );
+        // The page is cached for good, a temporary metadata failure must reach the retryable error.
+        const sbpsData = await getSbpsStats(patch, displayLocale, {
+          requireCompleteMetadata: true,
+        });
+        return { displayLocale, sbpsData };
+      });
 
   const factionMap: Partial<Record<raceType, string>> = {
     dak: "afrika_korps",

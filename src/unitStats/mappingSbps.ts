@@ -16,6 +16,7 @@ import { unitToBeIgnored } from "./coh3-unit-configs";
 import { fetchJsonWithLogging } from "./fetch-mappings-withLogs";
 import { extractSpecialVeterancyModifiers } from "./specialVeterancy";
 import { isMissingMappingFile } from "./mappingFileErrors";
+import { createPatchCache } from "./patch-cache";
 
 type SpawnWeaponData = {
   pbg: string;
@@ -128,8 +129,8 @@ type LoadoutData = {
 // Can be accessed from everywhere
 let sbpsStats: SbpsType[];
 
-// It's in format PATCH : DATA
-let sbpsPatchData: Record<string, SbpsType[]>;
+// Keyed by `${patch}-${locale}`. Older patches are evicted, see patch-cache.
+const sbpsPatchData = createPatchCache<SbpsType[]>();
 
 // mapping a single entity of the json file. eg. panzergrenadier_ak.
 // subtree -> eg. extensions node
@@ -525,7 +526,8 @@ const getSbpsStats = async (
   if (patch == config.latestPatch) patch = "latest";
 
   const cacheKey = `${patch}-${locale}`;
-  if (sbpsPatchData && sbpsPatchData[cacheKey]) return sbpsPatchData[cacheKey];
+  const cached = sbpsPatchData.get(patch, cacheKey);
+  if (cached) return cached;
 
   const sbpsUrl = config.getPatchDataUrl("sbps.json", patch);
   const [root, englishMetadata] = await Promise.all([
@@ -587,8 +589,7 @@ const getSbpsStats = async (
   }
 
   if (!sbpsSetAll.length) throw new Error(`No squads mapped from ${sbpsUrl}`);
-  if (!sbpsPatchData) sbpsPatchData = {};
-  if (completeMetadata) sbpsPatchData[cacheKey] = sbpsSetAll;
+  if (completeMetadata) sbpsPatchData.set(patch, cacheKey, sbpsSetAll);
 
   // Set singleton
   if (patch == "latest") sbpsStats = sbpsSetAll;
@@ -605,10 +606,6 @@ const isExtensionContainer = (key: string, obj: any) => {
 //
 const setSbpsStats = (stats: SbpsType[]) => {
   sbpsStats = stats;
-  if (!sbpsPatchData) {
-    sbpsPatchData = {};
-    sbpsPatchData["latest"] = stats;
-  }
 };
 
 /**

@@ -3,6 +3,7 @@
 import config from "../../config";
 import { traverseTree } from "./unitStatsLib";
 import { fetchJsonWithLogging } from "./fetch-mappings-withLogs";
+import { createPatchCache } from "./patch-cache";
 
 /**
  * The veterancy.json contains the custom property containers with the veterancy bonuses.
@@ -34,7 +35,7 @@ type VeterancyType = {
 };
 
 // It's in format PATCH : DATA
-const veterancyPatchData: Record<string, VeterancyType[]> = {};
+const veterancyPatchData = createPatchCache<VeterancyType[]>();
 
 const mapCustomProperties = (propertyBag: any, veterancy: VeterancyType) => {
   if (!propertyBag) return;
@@ -93,7 +94,8 @@ const isVeterancyContainer = (key: string, obj: any) => {
 const getVeterancyStats = async (patch = "latest") => {
   if (patch == config.latestPatch) patch = "latest";
 
-  if (veterancyPatchData[patch]) return veterancyPatchData[patch];
+  const cached = veterancyPatchData.get(patch);
+  if (cached) return cached;
 
   const veterancyUrl = config.getPatchDataUrl("veterancy.json", patch);
   const root = await fetchJsonWithLogging(veterancyUrl, `veterancy.json for patch ${patch}`);
@@ -121,7 +123,7 @@ const getVeterancyStats = async (patch = "latest") => {
     });
   }
 
-  veterancyPatchData[patch] = veterancySetAll;
+  veterancyPatchData.set(patch, patch, veterancySetAll);
 
   return veterancySetAll;
 };
