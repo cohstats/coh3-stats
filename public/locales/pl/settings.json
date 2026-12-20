@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "title": "{{section}} - Ustawienia",
+    "description": "Zarządzaj kontem COH3 Stats, zawartością karty gracza i linkami do mediów społecznościowych.",
+    "keywords": []
+  },
+  "sections": {
+    "account": "Konto",
+    "privacy": "Prywatność",
+    "socials": "Media społecznościowe",
+    "background": "Tło profilu"
+  },
+  "menu": {
+    "label": "Sekcje ustawień",
+    "viewCard": "Zobacz moją kartę gracza",
+    "profileFallback": "Profil {{profileID}}"
+  },
+  "load": {
+    "failedTitle": "Nie udało się wczytać ustawień",
+    "failedMessage": "Coś poszło nie tak podczas wczytywania ustawień.",
+    "retry": "Spróbuj ponownie"
+  },
+  "notIndexed": {
+    "title": "Profil nie jest jeszcze zindeksowany",
+    "message": "Twój profil nie został jeszcze zindeksowany. Zagraj mecz rankingowy i sprawdź ponownie później."
+  },
+  "form": {
+    "save": "Zapisz",
+    "savedTitle": "Ustawienia zapisane",
+    "savedMessage": "Twoje zmiany zostały zapisane.",
+    "saveFailed": "Zapisywanie nie powiodło się. Spróbuj ponownie.",
+    "errorTitle": "Twoje zmiany nie zostały zapisane",
+    "publicDelay": "Zapisane zmiany pojawią się na Twojej publicznej karcie gracza w ciągu 15 minut.",
+    "unsavedChanges": "Masz niezapisane zmiany. Opuścić tę stronę bez ich zapisania?"
+  },
+  "account": {
+    "intro": "Konto Steam, na które jesteś zalogowany(-a), i powiązany z nim profil Company of Heroes 3.",
+    "viewCard": "Zobacz moją kartę gracza",
+    "steamId": "Steam ID",
+    "profileId": "ID profilu",
+    "logoutTitle": "Wyloguj się",
+    "logoutDescription": "Kończy sesję w tej przeglądarce. Użyj na współdzielonym lub publicznym komputerze.",
+    "logout": "Wyloguj się"
+  },
+  "privacy": {
+    "intro": "Wybierz, co pokazuje Twoja karta gracza.",
+    "switchOn": "WIDOCZNE",
+    "switchOff": "UKRYTE",
+    "groups": {
+      "playerCard": "Karta gracza i statystyki",
+      "matches": "Mecze"
+    },
+    "note": "Te ustawienia określają, co coh3stats.com pokazuje na Twojej karcie gracza wszystkim odwiedzającym. Dane meczów i rankingów pochodzą z publicznego API Relic i mogą być nadal widoczne w innych miejscach.",
+    "keys": {
+      "activity": {
+        "label": "Pokaż wykresy aktywności",
+        "description": "Zakładka Aktywność i widżet na głównej karcie."
+      },
+      "nemesis": {
+        "label": "Pokaż nemezis",
+        "description": "Zakładka Nemezis i widżet na głównej karcie."
+      },
+      "detailedStats": {
+        "label": "Pokaż szczegółowe statystyki",
+        "description": "Zakładka Szczegółowe statystyki oraz widżety liczników i map."
+      },
+      "teamStandings": {
+        "label": "Pokaż pozycje drużyn",
+        "description": "Zakładka Drużyny i najlepsze drużyny na głównej karcie."
+      },
+      "customMatches": {
+        "label": "Pokaż mecze niestandardowe",
+        "description": "Gry spoza automatchu w Twoich ostatnich meczach.",
+        "note": "Wyłącz to, jeśli musisz ukryć wyniki w turniejach."
+      }
+    }
+  },
+  "socials": {
+    "intro": "Połącz swoje kanały i profile z kartą gracza.",
+    "placeholder": "nazwa użytkownika",
+    "pasteHint": "Wpisz swoją nazwę użytkownika lub wklej link do profilu. Wyczyść pole i zapisz, aby usunąć link.",
+    "discordHint": "Nazwa użytkownika, wyświetlana jako tekst",
+    "openProfile": "Otwórz profil",
+    "openProfileTitle": "Otwórz swój profil {{platform}} w nowej karcie",
+    "rules": {
+      "twitch": "Od 4 do 25 znaków: litery, cyfry i podkreślniki.",
+      "youtube": "Od 3 do 30 znaków: litery, cyfry, kropki, myślniki i podkreślniki.",
+      "x": "Od 1 do 15 znaków: litery, cyfry i podkreślniki.",
+      "reddit": "Od 3 do 20 znaków: litery, cyfry, myślniki i podkreślniki.",
+      "discord": "Od 2 do 32 znaków: małe litery, cyfry, kropki i podkreślniki.",
+      "tiktok": "Od 2 do 24 znaków: litery, cyfry, kropki i podkreślniki.",
+      "instagram": "Od 1 do 30 znaków: litery, cyfry, kropki i podkreślniki.",
+      "bluesky": "Od 3 do 64 znaków: litery, cyfry, kropki i myślniki, np. name.bsky.social."
+    }
+  },
+  "background": {
+    "intro": "Wyświetlane po bokach karty gracza na szerokich ekranach.",
+    "label": "Wybierz tło",
+    "none": {
+      "label": "Brak",
+      "description": "Bez tła"
+    },
+    "custom": {
+      "label": "Własne",
+      "description": "Własna para obrazów"
+    },
+    "preview": "Podgląd"
+  }
+}

@@ -5,7 +5,11 @@
     "leagueTitle": "Ladder Tournament - Standings & Casts",
     "leagueDescription": "Standings, champions and casted matches of the Ladder Tournament, a Company of Heroes 3 community team ladder.",
     "seasonTitle": "Ladder Tournament Season {{season}} - Standings & Casts",
-    "seasonDescription": "Standings, champions and casted matches of the Ladder Tournament Season {{season}}, a Company of Heroes 3 community team ladder."
+    "seasonDescription": "Standings, champions and casted matches of the Ladder Tournament Season {{season}}, a Company of Heroes 3 community team ladder.",
+    "ironcladTitle": "Tournois IronClad - Tableaux et champions",
+    "ironcladDescription": "Divisions, tableaux et champions des tournois IronClad, des tournois 1v1 de Company of Heroes 3 avec des divisions ELO vérifiées.",
+    "ironcladTournamentTitle": "{{name}} - Tableaux du tournoi IronClad",
+    "ironcladTournamentDescription": "Divisions, tableaux, résultats et participants du tournoi IronClad {{name}}, un tournoi 1v1 de Company of Heroes 3 avec des divisions ELO vérifiées."
   },
   "hub": {
     "title": "Tournaments",
@@ -25,7 +29,16 @@
     "recentSeasons": "Recent seasons",
     "openSeason": "Open season",
     "allSeasons": "All seasons",
-    "ladderDates": "Ladder {{dates}}"
+    "ladderDates": "Ladder {{dates}}",
+    "openTournament": "Ouvrir le tournoi",
+    "allTournaments": "Tous les tournois",
+    "register": "S'inscrire",
+    "currentTournament": "Tournoi en cours",
+    "latestTournament": "Dernier tournoi",
+    "lastChampions": "Champions de {{name}}",
+    "recentTournaments": "Tournois récents",
+    "playersCount_many": "{{count}} joueurs",
+    "castsCount_many": "{{count}} matchs commentés"
   },
   "tournaments": {
     "ladderTournament": {
@@ -112,6 +125,59 @@
       "challenge": "Teams can challenge up to {{positions}} positions above, have {{hours}} hours to respond and {{days}} days to play the match.",
       "rematch": "A rematch is possible after {{days}} days or {{matches}} other matches, a team is inactive after {{inactivity}} days without a match.",
       "formatShortValue": "Ladder Bo{{ladder}} · playoffs Bo{{playoffs}}"
+    }
+  },
+  "metadata": {
+    "oneVsOne": "1v1",
+    "verifiedEloDivisions": "Divisions ELO vérifiées"
+  },
+  "ironclad": {
+    "verifiedEloDivisions": "Tournois 1v1 avec des divisions ELO vérifiées",
+    "officialSite": "Site officiel",
+    "status": {
+      "upcoming": "À venir",
+      "registration_open": "Inscriptions ouvertes",
+      "in_progress": "En cours",
+      "completed": "Terminé",
+      "unknown": "Inconnu"
+    },
+    "registrationOpen": "Inscriptions ouvertes",
+    "registrationClosed": "Inscriptions closes",
+    "playersCount_one": "{{count}} joueur",
+    "playersCount_many": "{{count}} joueurs",
+    "playersCount_other": "{{count}} joueurs",
+    "divisionState": {
+      "filling": "En remplissage",
+      "ready": "Prête",
+      "in_progress": "Tableau en cours",
+      "completed": "Terminée",
+      "unknown": "Inconnu"
+    },
+    "divisionFill": "{{count}} / {{capacity}} joueurs",
+    "champion": "Champion",
+    "completedAt": "Terminé le {{date}}",
+    "tournaments": "Tournois",
+    "noTournaments": "Il n'y a pas encore de tournoi IronClad",
+    "unavailable": "Les données IronClad sont indisponibles pour le moment, réessayez plus tard",
+    "bracket": {
+      "title": "Tableau",
+      "bestOf": "Bo{{count}}",
+      "tbd": "À déterminer",
+      "bye": "Exempt",
+      "forfeit": "Forf.",
+      "forfeitTooltip": "Victoire par forfait - le match n'a pas été joué",
+      "live": "En direct",
+      "notGenerated": "Le tableau sera publié une fois la division complète"
+    },
+    "participants": {
+      "title": "Participants",
+      "player": "Joueur",
+      "eventElo": "ELO du tournoi",
+      "winsLosses": "V / D",
+      "winRate": "Taux de victoire",
+      "games": "Parties",
+      "gamesTooltip": "Parties gagnées / perdues sur l'ensemble des matchs joués",
+      "ironcladProfile": "Profil IronClad"
     }
   }
 }

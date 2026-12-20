@@ -26,7 +26,12 @@
     "passives_other": "{{count}} pasivas",
     "picks_one": "{{count}} elección",
     "picks_other": "{{count}} elecciones",
-    "picksTooltip": "Elecciones de una partida: una antes de la primera oleada y otra al inicio de cada oleada posterior, alternando unidad, pasiva y habilidad."
+    "picksTooltip": "Elecciones de una partida: una antes de la primera oleada y otra al inicio de cada oleada posterior, alternando unidad, pasiva y habilidad.",
+    "technologies_many": "{{count}} tecnologías",
+    "units_many": "{{count}} unidades",
+    "abilities_many": "{{count}} habilidades",
+    "passives_many": "{{count}} pasivas",
+    "picks_many": "{{count}} elecciones"
   },
   "category": {
     "unit": "Unidad",
@@ -41,7 +46,8 @@
     "commonTooltip": "Tecnologías que pueden ofrecerse a todas las facciones. Desactívalo para ver solo las tecnologías de esta facción.",
     "reset": "Restablecer",
     "matches_one": "{{count}} tecnología coincide",
-    "matches_other": "{{count}} tecnologías coinciden"
+    "matches_other": "{{count}} tecnologías coinciden",
+    "matches_many": "{{count}} tecnologías coinciden"
   },
   "pick": {
     "title": "Elección {{pick}}",
@@ -51,7 +57,8 @@
     "poolTooltip": "Cuántas tecnologías ofrece el juego y entre cuántas puede elegirlas.",
     "repeated_one": "{{count}} más de una elección anterior",
     "repeated_other": "{{count}} más de elecciones anteriores",
-    "empty": "Ninguna tecnología de esta elección coincide con los filtros."
+    "empty": "Ninguna tecnología de esta elección coincide con los filtros.",
+    "repeated_many": "{{count}} más de elecciones anteriores"
   },
   "tech": {
     "common": "Compartida",

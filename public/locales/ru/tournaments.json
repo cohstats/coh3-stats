@@ -5,7 +5,11 @@
     "leagueTitle": "Ladder Tournament - Standings & Casts",
     "leagueDescription": "Standings, champions and casted matches of the Ladder Tournament, a Company of Heroes 3 community team ladder.",
     "seasonTitle": "Ladder Tournament Season {{season}} - Standings & Casts",
-    "seasonDescription": "Standings, champions and casted matches of the Ladder Tournament Season {{season}}, a Company of Heroes 3 community team ladder."
+    "seasonDescription": "Standings, champions and casted matches of the Ladder Tournament Season {{season}}, a Company of Heroes 3 community team ladder.",
+    "ironcladTitle": "Турниры IronClad - сетки и чемпионы",
+    "ironcladDescription": "Дивизионы, сетки и чемпионы турниров IronClad — турниров 1v1 по Company of Heroes 3 с проверенными дивизионами ELO.",
+    "ironcladTournamentTitle": "{{name}} - сетки турнира IronClad",
+    "ironcladTournamentDescription": "Дивизионы, сетки, результаты и участники турнира IronClad {{name}} — турнира 1v1 по Company of Heroes 3 с проверенными дивизионами ELO."
   },
   "hub": {
     "title": "Tournaments",
@@ -25,7 +29,18 @@
     "recentSeasons": "Recent seasons",
     "openSeason": "Open season",
     "allSeasons": "All seasons",
-    "ladderDates": "Ladder {{dates}}"
+    "ladderDates": "Ladder {{dates}}",
+    "openTournament": "Открыть турнир",
+    "allTournaments": "Все турниры",
+    "register": "Зарегистрироваться",
+    "currentTournament": "Текущий турнир",
+    "latestTournament": "Последний турнир",
+    "lastChampions": "Чемпионы {{name}}",
+    "recentTournaments": "Недавние турниры",
+    "playersCount_few": "{{count}} игрока",
+    "playersCount_many": "{{count}} игроков",
+    "castsCount_few": "{{count}} трансляции",
+    "castsCount_many": "{{count}} трансляций"
   },
   "tournaments": {
     "ladderTournament": {
@@ -112,6 +127,60 @@
       "challenge": "Teams can challenge up to {{positions}} positions above, have {{hours}} hours to respond and {{days}} days to play the match.",
       "rematch": "A rematch is possible after {{days}} days or {{matches}} other matches, a team is inactive after {{inactivity}} days without a match.",
       "formatShortValue": "Ladder Bo{{ladder}} · playoffs Bo{{playoffs}}"
+    }
+  },
+  "metadata": {
+    "oneVsOne": "1v1",
+    "verifiedEloDivisions": "Проверенные дивизионы ELO"
+  },
+  "ironclad": {
+    "verifiedEloDivisions": "Турниры 1v1 с проверенными дивизионами ELO",
+    "officialSite": "Официальный сайт",
+    "status": {
+      "upcoming": "Скоро",
+      "registration_open": "Регистрация открыта",
+      "in_progress": "Идёт",
+      "completed": "Завершён",
+      "unknown": "Неизвестно"
+    },
+    "registrationOpen": "Регистрация открыта",
+    "registrationClosed": "Регистрация закрыта",
+    "playersCount_one": "{{count}} игрок",
+    "playersCount_few": "{{count}} игрока",
+    "playersCount_many": "{{count}} игроков",
+    "playersCount_other": "{{count}} игрока",
+    "divisionState": {
+      "filling": "Набор игроков",
+      "ready": "Готов",
+      "in_progress": "Сетка идёт",
+      "completed": "Завершён",
+      "unknown": "Неизвестно"
+    },
+    "divisionFill": "{{count}} / {{capacity}} игроков",
+    "champion": "Чемпион",
+    "completedAt": "Завершён {{date}}",
+    "tournaments": "Турниры",
+    "noTournaments": "Турниров IronClad пока нет",
+    "unavailable": "Данные IronClad сейчас недоступны, попробуйте позже",
+    "bracket": {
+      "title": "Сетка",
+      "bestOf": "Bo{{count}}",
+      "tbd": "Не определено",
+      "bye": "Без соперника",
+      "forfeit": "Тех.",
+      "forfeitTooltip": "Техническая победа - матч не был сыгран",
+      "live": "В эфире",
+      "notGenerated": "Сетка будет опубликована, когда дивизион заполнится"
+    },
+    "participants": {
+      "title": "Участники",
+      "player": "Игрок",
+      "eventElo": "ELO турнира",
+      "winsLosses": "В / П",
+      "winRate": "% побед",
+      "games": "Игры",
+      "gamesTooltip": "Выигранные / проигранные игры во всех сыгранных матчах",
+      "ironcladProfile": "Профиль IronClad"
     }
   }
 }

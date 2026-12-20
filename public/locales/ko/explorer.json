@@ -240,7 +240,11 @@
     "detonationDelay": "신관",
     "detonationDelayTooltip": "탄착부터 폭발까지의 시간",
     "projectileAvoidanceArcMax": "장애물 회피",
-    "projectileAvoidanceArcMaxTooltip": "무기가 장애물을 넘기기 위해 사용할 수 있는 최대 각도입니다. 장애물이 없으면 {{nonCollideMinAngle}}°로 사격합니다."
+    "projectileAvoidanceArcMaxTooltip": "무기가 장애물을 넘기기 위해 사용할 수 있는 최대 각도입니다. 장애물이 없으면 {{nonCollideMinAngle}}°로 사격합니다.",
+    "accuracyVsInfantry": "대보병 명중률",
+    "accuracyVsInfantryTooltip": "확정 명중 기본 확률이며, 실패하면 대신 탄이 분산됩니다. 대상의 \"피격 크기\"가 곱해집니다.",
+    "accuracyVsTanks": "대전차 명중률",
+    "accuracyVsTanksTooltip": "중형 전차에 대한 확정 명중 확률이며, 실패하면 대신 탄이 분산됩니다. 피격 크기 20."
   },
   "dps": {
     "meta": {
@@ -321,6 +325,113 @@
         "units": "{{raceId}} 유닛",
         "army": "{{raceId}} 군대"
       }
+    }
+  },
+  "historicalPatch": {
+    "unitUnavailable": "이 유닛은 패치 {{patch}}에서 사용할 수 없습니다.",
+    "failed": "패치 {{patch}}을(를) 불러올 수 없습니다."
+  },
+  "dpsCompareUi": {
+    "patch": {
+      "label": "패치 버전",
+      "inherit": "비교 패치 사용",
+      "incompleteData": "이전 패치 데이터는 불완전할 수 있습니다.",
+      "unitUnavailable": "이 유닛은 {{requested}}에서 사용할 수 없습니다. {{loaded}}을(를) 표시합니다.",
+      "failed": "{{requested}}을(를) 불러올 수 없습니다. {{loaded}}을(를) 표시합니다.",
+      "retry": "다시 시도"
+    },
+    "rangerPassive": "Ranger 패시브: 명중률 +20% · 이동 중 사격",
+    "compare": {
+      "title": "CoH3 DPS 계산기",
+      "vs": "대결 모드",
+      "compare": "비교 모드",
+      "addUnit": "유닛 추가",
+      "estimate": "DPS는 추정치이며, 지형과 게임 내 변수에 따라 결과가 달라질 수 있습니다."
+    },
+    "target": {
+      "infantry": "보병",
+      "other": "기타",
+      "fowShort": "FoW",
+      "fogOfWar": "대상이 전장의 안개 속에 있음",
+      "noTarget": "대상 유닛을 선택하세요."
+    },
+    "modifiers": {
+      "effectiveWeaponStats": "이 유닛의 수정치와 숙련도가 포함됩니다.",
+      "effectiveMovingWeaponStats": "이동 중 이 유닛의 수정치와 숙련도가 포함됩니다.",
+      "receivedAccuracy": "피격률 감소",
+      "receivedAccuracyHelp": "양수 값은 받는 공격의 명중률을 낮춥니다.",
+      "receivedDamage": "피해 감소",
+      "receivedDamageHelp": "양수 값은 받는 피해를 줄입니다.",
+      "scatterAccuracy": "분산 정확도",
+      "scatterAccuracyHelp": "분산 각도와 거리를 줄입니다."
+    },
+    "settings": {
+      "scatter": "분산",
+      "samples": "분산 샘플 수",
+      "fast": "빠름",
+      "balanced": "균형",
+      "precise": "정밀"
+    },
+    "upgrades": {
+      "heavyBarrels": "Heavy Barrels",
+      "heavyBarrelsTip": "MG 점사 연사 속도 {{rate}}, MG 사거리 {{range}}m",
+      "armoredSupport": "Superior Fire Drills",
+      "armoredSupportTip": "피해 {{damage}}, 하드포인트 1 및 2"
+    },
+    "formation": {
+      "modes": {
+        "default": "기본",
+        "cover": "엄폐",
+        "bunched": "밀집"
+      },
+      "directionalCover": "방향성 엄폐",
+      "directionalCoverNote": "엄폐선은 엄폐 수정치만 적용합니다. 피격 판정이 없으며 탄을 막거나 흡수하지 않습니다.",
+      "title": "보병 대형",
+      "previewWeapon": "미리보기 무기",
+      "previewRange": "미리보기 사거리",
+      "noWeapon": "범위 피해 무기 없음",
+      "outOfRange": "사거리 밖",
+      "presets": {
+        "riflemen_us": "Riflemen",
+        "panzergrenadier_ak": "DAK Panzergrenadiers",
+        "ranger_us": "Rangers",
+        "riflemen_cover": "엄폐"
+      },
+      "canvas": "보병 대형 및 조준",
+      "model": "모델 {{number}}",
+      "modelAria": "모델 {{number}} 조준, 우클릭으로 전환",
+      "modelKeyboardHint": "Delete 또는 Backspace로 전환",
+      "keyboardControls": "키보드 조작",
+      "keyboardModelHelp": "Tab으로 모델로 이동한 뒤 Enter 또는 Space를 눌러 조준합니다. Delete 또는 Backspace를 눌러 활성화하거나 비활성화합니다.",
+      "groundKeyboardHelp": "도표에 포커스를 두고 Enter를 눌러 지면을 조준합니다. 방향키로 조준점을 1m씩 이동하며, Shift를 누르고 있으면 0.1m씩 이동합니다.",
+      "targeted": "조준됨",
+      "active": "활성",
+      "disabled": "비활성",
+      "hit": "명중 확률",
+      "avgDamage": "평균 피해 / 발",
+      "kill": "처치 확률 / 발",
+      "dragGunner": "드래그하여 방향 변경",
+      "gunnerAngleAria": "사수 방향: 유닛 정면 기준 {{angle}}°",
+      "gunnerDirection": "사수 방향",
+      "directionHelp": "유닛 기준이며, 미리보기에서 유닛은 아래쪽을 향합니다.",
+      "front": "정면",
+      "rightFlank": "우측면",
+      "behind": "후면",
+      "leftFlank": "좌측면",
+      "right": "오른쪽",
+      "up": "위",
+      "left": "왼쪽",
+      "down": "아래",
+      "help": "모델 클릭으로 조준 · 우클릭으로 모델 전환 · 지면 클릭으로 지면 공격 · 사수 드래그로 회전",
+      "restore": "모두 복원",
+      "groundAim": "지면 조준점",
+      "unavailable": "대형 데이터를 사용할 수 없어 {{unit}} 예시 배치를 사용합니다.",
+      "approximateCrew": "운용병 위치는 근사치입니다.",
+      "crewWeapon": "운용 무기",
+      "operator": "운용병",
+      "activeModels": "모델 {{active}} / {{total}}",
+      "operatorAria": "운용병 조준, 우클릭으로 전환",
+      "metreGrid": "{{distance}}m 격자"
     }
   }
 }

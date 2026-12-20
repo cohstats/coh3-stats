@@ -5,7 +5,11 @@
     "leagueTitle": "Ladder Tournament - Standings & Casts",
     "leagueDescription": "Standings, champions and casted matches of the Ladder Tournament, a Company of Heroes 3 community team ladder.",
     "seasonTitle": "Ladder Tournament Season {{season}} - Standings & Casts",
-    "seasonDescription": "Standings, champions and casted matches of the Ladder Tournament Season {{season}}, a Company of Heroes 3 community team ladder."
+    "seasonDescription": "Standings, champions and casted matches of the Ladder Tournament Season {{season}}, a Company of Heroes 3 community team ladder.",
+    "ironcladTitle": "Turnaje IronClad - Pavouky a šampioni",
+    "ironcladDescription": "Divize, pavouky a šampioni turnajů IronClad, turnajů 1v1 v Company of Heroes 3 s ověřenými ELO divizemi.",
+    "ironcladTournamentTitle": "{{name}} - Pavouk turnaje IronClad",
+    "ironcladTournamentDescription": "Divize, pavouky, výsledky a účastníci turnaje IronClad {{name}}, turnaje 1v1 v Company of Heroes 3 s ověřenými ELO divizemi."
   },
   "hub": {
     "title": "Tournaments",
@@ -25,7 +29,18 @@
     "recentSeasons": "Recent seasons",
     "openSeason": "Open season",
     "allSeasons": "All seasons",
-    "ladderDates": "Ladder {{dates}}"
+    "ladderDates": "Ladder {{dates}}",
+    "openTournament": "Otevřít turnaj",
+    "allTournaments": "Všechny turnaje",
+    "register": "Přihlásit se",
+    "currentTournament": "Aktuální turnaj",
+    "latestTournament": "Nejnovější turnaj",
+    "lastChampions": "Šampioni {{name}}",
+    "recentTournaments": "Nedávné turnaje",
+    "playersCount_few": "{{count}} hráči",
+    "playersCount_many": "{{count}} hráče",
+    "castsCount_few": "{{count}} přenosy",
+    "castsCount_many": "{{count}} přenosu"
   },
   "tournaments": {
     "ladderTournament": {
@@ -112,6 +127,60 @@
       "challenge": "Teams can challenge up to {{positions}} positions above, have {{hours}} hours to respond and {{days}} days to play the match.",
       "rematch": "A rematch is possible after {{days}} days or {{matches}} other matches, a team is inactive after {{inactivity}} days without a match.",
       "formatShortValue": "Ladder Bo{{ladder}} · playoffs Bo{{playoffs}}"
+    }
+  },
+  "metadata": {
+    "oneVsOne": "1v1",
+    "verifiedEloDivisions": "Ověřené ELO divize"
+  },
+  "ironclad": {
+    "verifiedEloDivisions": "Turnaje 1v1 s ověřenými ELO divizemi",
+    "officialSite": "Oficiální web",
+    "status": {
+      "upcoming": "Nadcházející",
+      "registration_open": "Registrace otevřena",
+      "in_progress": "Probíhá",
+      "completed": "Dokončeno",
+      "unknown": "Neznámé"
+    },
+    "registrationOpen": "Registrace otevřena",
+    "registrationClosed": "Registrace uzavřena",
+    "playersCount_one": "{{count}} hráč",
+    "playersCount_few": "{{count}} hráči",
+    "playersCount_many": "{{count}} hráče",
+    "playersCount_other": "{{count}} hráčů",
+    "divisionState": {
+      "filling": "Plní se",
+      "ready": "Připraveno",
+      "in_progress": "Pavouk běží",
+      "completed": "Dokončeno",
+      "unknown": "Neznámé"
+    },
+    "divisionFill": "{{count}} / {{capacity}} hráčů",
+    "champion": "Šampion",
+    "completedAt": "Dokončeno {{date}}",
+    "tournaments": "Turnaje",
+    "noTournaments": "Zatím neexistují žádné turnaje IronClad",
+    "unavailable": "Data IronClad jsou momentálně nedostupná, zkuste to později",
+    "bracket": {
+      "title": "Pavouk",
+      "bestOf": "Bo{{count}}",
+      "tbd": "Neurčeno",
+      "bye": "Volný los",
+      "forfeit": "Kont.",
+      "forfeitTooltip": "Kontumace - zápas nebyl odehrán",
+      "live": "Živě",
+      "notGenerated": "Pavouk bude zveřejněn, jakmile se divize zaplní"
+    },
+    "participants": {
+      "title": "Účastníci",
+      "player": "Hráč",
+      "eventElo": "ELO turnaje",
+      "winsLosses": "V / P",
+      "winRate": "Úspěšnost",
+      "games": "Hry",
+      "gamesTooltip": "Vyhrané / prohrané hry ve všech odehraných zápasech",
+      "ironcladProfile": "Profil IronClad"
     }
   }
 }

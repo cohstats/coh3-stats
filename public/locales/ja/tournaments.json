@@ -5,7 +5,11 @@
     "leagueTitle": "Ladder Tournament - Standings & Casts",
     "leagueDescription": "Standings, champions and casted matches of the Ladder Tournament, a Company of Heroes 3 community team ladder.",
     "seasonTitle": "Ladder Tournament Season {{season}} - Standings & Casts",
-    "seasonDescription": "Standings, champions and casted matches of the Ladder Tournament Season {{season}}, a Company of Heroes 3 community team ladder."
+    "seasonDescription": "Standings, champions and casted matches of the Ladder Tournament Season {{season}}, a Company of Heroes 3 community team ladder.",
+    "ironcladTitle": "IronClad トーナメント - ブラケットと優勝者",
+    "ironcladDescription": "IronClad トーナメントのディビジョン、ブラケット、優勝者。認証済み ELO ディビジョンで行われる Company of Heroes 3 の 1v1 トーナメントです。",
+    "ironcladTournamentTitle": "{{name}} - IronClad トーナメントのブラケット",
+    "ironcladTournamentDescription": "IronClad トーナメント {{name}} のディビジョン、ブラケット、結果、参加者。認証済み ELO ディビジョンで行われる Company of Heroes 3 の 1v1 トーナメントです。"
   },
   "hub": {
     "title": "Tournaments",
@@ -25,7 +29,14 @@
     "recentSeasons": "Recent seasons",
     "openSeason": "Open season",
     "allSeasons": "All seasons",
-    "ladderDates": "Ladder {{dates}}"
+    "ladderDates": "Ladder {{dates}}",
+    "openTournament": "トーナメントを開く",
+    "allTournaments": "すべてのトーナメント",
+    "register": "登録",
+    "currentTournament": "開催中のトーナメント",
+    "latestTournament": "最新のトーナメント",
+    "lastChampions": "{{name}} の優勝者",
+    "recentTournaments": "最近のトーナメント"
   },
   "tournaments": {
     "ladderTournament": {
@@ -112,6 +123,58 @@
       "challenge": "Teams can challenge up to {{positions}} positions above, have {{hours}} hours to respond and {{days}} days to play the match.",
       "rematch": "A rematch is possible after {{days}} days or {{matches}} other matches, a team is inactive after {{inactivity}} days without a match.",
       "formatShortValue": "Ladder Bo{{ladder}} · playoffs Bo{{playoffs}}"
+    }
+  },
+  "metadata": {
+    "oneVsOne": "1v1",
+    "verifiedEloDivisions": "認証済み ELO ディビジョン"
+  },
+  "ironclad": {
+    "verifiedEloDivisions": "認証済み ELO ディビジョンの 1v1 トーナメント",
+    "officialSite": "公式サイト",
+    "status": {
+      "upcoming": "開催予定",
+      "registration_open": "登録受付中",
+      "in_progress": "進行中",
+      "completed": "終了",
+      "unknown": "不明"
+    },
+    "registrationOpen": "登録受付中",
+    "registrationClosed": "登録終了",
+    "playersCount_other": "{{count}} 人のプレイヤー",
+    "playersCount_one": "{{count}} 人のプレイヤー",
+    "divisionState": {
+      "filling": "募集中",
+      "ready": "準備完了",
+      "in_progress": "ブラケット進行中",
+      "completed": "終了",
+      "unknown": "不明"
+    },
+    "divisionFill": "{{count}} / {{capacity}} 人",
+    "champion": "優勝者",
+    "completedAt": "{{date}} に終了",
+    "tournaments": "トーナメント",
+    "noTournaments": "IronClad トーナメントはまだありません",
+    "unavailable": "現在 IronClad のデータを利用できません。後でもう一度お試しください",
+    "bracket": {
+      "title": "ブラケット",
+      "bestOf": "Bo{{count}}",
+      "tbd": "未定",
+      "bye": "シード",
+      "forfeit": "不戦",
+      "forfeitTooltip": "不戦勝 - 試合は行われませんでした",
+      "live": "ライブ",
+      "notGenerated": "ブラケットはディビジョンの定員が埋まり次第公開されます"
+    },
+    "participants": {
+      "title": "参加者",
+      "player": "プレイヤー",
+      "eventElo": "大会 ELO",
+      "winsLosses": "勝 / 敗",
+      "winRate": "勝率",
+      "games": "ゲーム",
+      "gamesTooltip": "すべての試合で勝利 / 敗北したゲーム数",
+      "ironcladProfile": "IronClad プロフィール"
     }
   }
 }

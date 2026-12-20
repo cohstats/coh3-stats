@@ -245,7 +245,11 @@
     "detonationDelay": "Zünder",
     "detonationDelayTooltip": "Zeit zwischen Einschlag und Detonation",
     "projectileAvoidanceArcMax": "Hindernisvermeidung",
-    "projectileAvoidanceArcMaxTooltip": "Maximaler Winkel, den die Waffe zum Umgehen von Hindernissen verwenden kann. Ohne Hindernisse feuert sie mit {{nonCollideMinAngle}}°."
+    "projectileAvoidanceArcMaxTooltip": "Maximaler Winkel, den die Waffe zum Umgehen von Hindernissen verwenden kann. Ohne Hindernisse feuert sie mit {{nonCollideMinAngle}}°.",
+    "accuracyVsInfantry": "Genauigkeit gegen Infanterie",
+    "accuracyVsInfantryTooltip": "Basischance auf einen garantierten Treffer, bei Fehlschlag stattdessen Streuung. Multipliziert mit der \"Zielgröße\" des Ziels.",
+    "accuracyVsTanks": "Genauigkeit gegen Panzer",
+    "accuracyVsTanksTooltip": "Chance auf einen garantierten Treffer gegen einen mittleren Panzer, bei Fehlschlag stattdessen Streuung. Zielgröße 20."
   },
   "dps": {
     "meta": {
@@ -326,6 +330,113 @@
         "units": "{{raceId}} einheiten",
         "army": "{{raceId}} armee"
       }
+    }
+  },
+  "historicalPatch": {
+    "unitUnavailable": "Diese Einheit ist in Patch {{patch}} nicht verfügbar.",
+    "failed": "Patch {{patch}} konnte nicht geladen werden."
+  },
+  "dpsCompareUi": {
+    "patch": {
+      "label": "Patch-Version",
+      "inherit": "Vergleichspatch verwenden",
+      "incompleteData": "Daten älterer Patches können unvollständig sein.",
+      "unitUnavailable": "Diese Einheit ist in {{requested}} nicht verfügbar. Angezeigt wird {{loaded}}.",
+      "failed": "{{requested}} konnte nicht geladen werden. Angezeigt wird {{loaded}}.",
+      "retry": "Erneut versuchen"
+    },
+    "rangerPassive": "Ranger-Passiv: +20 % Genauigkeit · Feuern in Bewegung",
+    "compare": {
+      "title": "CoH3 DPS-Rechner",
+      "vs": "VS-Modus",
+      "compare": "Vergleichsmodus",
+      "addUnit": "Einheit hinzufügen",
+      "estimate": "DPS ist eine Schätzung; Gelände und Zufallsschwankungen im Spiel können die Ergebnisse verändern."
+    },
+    "target": {
+      "infantry": "Infanterie",
+      "other": "Andere",
+      "fowShort": "Nebel",
+      "fogOfWar": "Ziel im Kriegsnebel",
+      "noTarget": "Wähle eine Zieleinheit aus."
+    },
+    "modifiers": {
+      "effectiveWeaponStats": "Inklusive Modifikatoren und Veteranenstatus dieser Einheit.",
+      "effectiveMovingWeaponStats": "Inklusive Modifikatoren und Veteranenstatus dieser Einheit in Bewegung.",
+      "receivedAccuracy": "Schwerer zu treffen",
+      "receivedAccuracyHelp": "Positive Werte verringern die gegnerische Genauigkeit.",
+      "receivedDamage": "Schadensreduktion",
+      "receivedDamageHelp": "Positive Werte verringern den erlittenen Schaden.",
+      "scatterAccuracy": "Streugenauigkeit",
+      "scatterAccuracyHelp": "Verringert Streuwinkel und Streudistanz."
+    },
+    "settings": {
+      "scatter": "Streuung",
+      "samples": "Streuungs-Stichproben",
+      "fast": "Schnell",
+      "balanced": "Ausgewogen",
+      "precise": "Präzise"
+    },
+    "upgrades": {
+      "heavyBarrels": "Heavy Barrels",
+      "heavyBarrelsTip": "{{rate}} MG-Feuerrate pro Feuerstoß, {{range}} m MG-Reichweite",
+      "armoredSupport": "Superior Fire Drills",
+      "armoredSupportTip": "{{damage}} Schaden, Waffenpositionen 1 und 2"
+    },
+    "formation": {
+      "modes": {
+        "default": "Standard",
+        "cover": "Deckung",
+        "bunched": "Gedrängt"
+      },
+      "directionalCover": "Gerichtete Deckung",
+      "directionalCoverNote": "Die Deckungslinie wendet nur Deckungsmodifikatoren an. Sie hat keine Hitbox und blockiert oder absorbiert keine Schüsse.",
+      "title": "Infanterieformation",
+      "previewWeapon": "Vorschauwaffe",
+      "previewRange": "Vorschau-Entfernung",
+      "noWeapon": "Keine AoE-Waffe",
+      "outOfRange": "Außer Reichweite",
+      "presets": {
+        "riflemen_us": "Riflemen",
+        "panzergrenadier_ak": "DAK Panzergrenadiers",
+        "ranger_us": "Rangers",
+        "riflemen_cover": "Deckung"
+      },
+      "canvas": "Infanterieformation und Zielen",
+      "model": "Modell {{number}}",
+      "modelAria": "Auf Modell {{number}} zielen; Rechtsklick zum Umschalten",
+      "modelKeyboardHint": "Entf oder Rücktaste zum Umschalten",
+      "keyboardControls": "Tastatursteuerung",
+      "keyboardModelHelp": "Wechsle mit Tab zu einem Modell und drücke Enter oder Leertaste, um darauf zu zielen. Drücke Entf oder Rücktaste, um es zu aktivieren oder zu deaktivieren.",
+      "groundKeyboardHelp": "Fokussiere das Diagramm und drücke Enter, um auf den Boden zu zielen. Die Pfeiltasten verschieben den Zielpunkt um 1 m; halte Umschalt für Schritte von 0,1 m.",
+      "targeted": "anvisiert",
+      "active": "aktiv",
+      "disabled": "deaktiviert",
+      "hit": "Trefferchance",
+      "avgDamage": "Durchschnittlicher Schaden / Schuss",
+      "kill": "Tötungschance / Schuss",
+      "dragGunner": "Ziehen, um die Richtung zu ändern",
+      "gunnerAngleAria": "Richtung des Schützen: {{angle}}° von der Front der Einheit",
+      "gunnerDirection": "Richtung des Schützen",
+      "directionHelp": "Relativ zur Einheit, die in der Vorschau nach unten blickt.",
+      "front": "Vorne",
+      "rightFlank": "Rechte Flanke",
+      "behind": "Hinten",
+      "leftFlank": "Linke Flanke",
+      "right": "Rechts",
+      "up": "Oben",
+      "left": "Links",
+      "down": "Unten",
+      "help": "Modell anklicken zum Zielen · Rechtsklick zum Umschalten des Modells · Boden anklicken für Bodenangriff · Schützen ziehen zum Drehen",
+      "restore": "Alle wiederherstellen",
+      "groundAim": "Bodenzielpunkt",
+      "unavailable": "Formationsdaten nicht verfügbar; es wird das Beispiel-Layout von {{unit}} verwendet.",
+      "approximateCrew": "Die Positionen der Waffenbediener sind ungefähr.",
+      "crewWeapon": "Mannschaftswaffe",
+      "operator": "Waffenbediener",
+      "activeModels": "{{active}} / {{total}} Modelle",
+      "operatorAria": "Auf Waffenbediener zielen; Rechtsklick zum Umschalten",
+      "metreGrid": "{{distance}}-m-Raster"
     }
   }
 }

@@ -5,7 +5,11 @@
     "leagueTitle": "Ladder Tournament - Standings & Casts",
     "leagueDescription": "Standings, champions and casted matches of the Ladder Tournament, a Company of Heroes 3 community team ladder.",
     "seasonTitle": "Ladder Tournament Season {{season}} - Standings & Casts",
-    "seasonDescription": "Standings, champions and casted matches of the Ladder Tournament Season {{season}}, a Company of Heroes 3 community team ladder."
+    "seasonDescription": "Standings, champions and casted matches of the Ladder Tournament Season {{season}}, a Company of Heroes 3 community team ladder.",
+    "ironcladTitle": "IronClad-Turniere - Turnierbäume & Champions",
+    "ironcladDescription": "Divisionen, Turnierbäume und Champions der IronClad-Turniere, 1v1-Turniere für Company of Heroes 3 mit verifizierten ELO-Divisionen.",
+    "ironcladTournamentTitle": "{{name}} - IronClad-Turnierbäume",
+    "ironcladTournamentDescription": "Divisionen, Turnierbäume, Ergebnisse und Teilnehmer des IronClad-Turniers {{name}}, eines 1v1-Turniers für Company of Heroes 3 mit verifizierten ELO-Divisionen."
   },
   "hub": {
     "title": "Tournaments",
@@ -25,7 +29,14 @@
     "recentSeasons": "Recent seasons",
     "openSeason": "Open season",
     "allSeasons": "All seasons",
-    "ladderDates": "Ladder {{dates}}"
+    "ladderDates": "Ladder {{dates}}",
+    "openTournament": "Turnier öffnen",
+    "allTournaments": "Alle Turniere",
+    "register": "Anmelden",
+    "currentTournament": "Aktuelles Turnier",
+    "latestTournament": "Neuestes Turnier",
+    "lastChampions": "Champions von {{name}}",
+    "recentTournaments": "Letzte Turniere"
   },
   "tournaments": {
     "ladderTournament": {
@@ -112,6 +123,58 @@
       "challenge": "Teams can challenge up to {{positions}} positions above, have {{hours}} hours to respond and {{days}} days to play the match.",
       "rematch": "A rematch is possible after {{days}} days or {{matches}} other matches, a team is inactive after {{inactivity}} days without a match.",
       "formatShortValue": "Ladder Bo{{ladder}} · playoffs Bo{{playoffs}}"
+    }
+  },
+  "metadata": {
+    "oneVsOne": "1v1",
+    "verifiedEloDivisions": "Verifizierte ELO-Divisionen"
+  },
+  "ironclad": {
+    "verifiedEloDivisions": "1v1-Turniere mit verifizierten ELO-Divisionen",
+    "officialSite": "Offizielle Website",
+    "status": {
+      "upcoming": "Demnächst",
+      "registration_open": "Anmeldung offen",
+      "in_progress": "Läuft",
+      "completed": "Abgeschlossen",
+      "unknown": "Unbekannt"
+    },
+    "registrationOpen": "Anmeldung offen",
+    "registrationClosed": "Anmeldung geschlossen",
+    "playersCount_one": "{{count}} Spieler",
+    "playersCount_other": "{{count}} Spieler",
+    "divisionState": {
+      "filling": "Füllt sich",
+      "ready": "Bereit",
+      "in_progress": "Turnierbaum live",
+      "completed": "Abgeschlossen",
+      "unknown": "Unbekannt"
+    },
+    "divisionFill": "{{count}} / {{capacity}} Spieler",
+    "champion": "Champion",
+    "completedAt": "Abgeschlossen am {{date}}",
+    "tournaments": "Turniere",
+    "noTournaments": "Es gibt noch keine IronClad-Turniere",
+    "unavailable": "IronClad-Daten sind derzeit nicht verfügbar, versuche es später erneut",
+    "bracket": {
+      "title": "Turnierbaum",
+      "bestOf": "Bo{{count}}",
+      "tbd": "Offen",
+      "bye": "Freilos",
+      "forfeit": "W/O",
+      "forfeitTooltip": "Kampflos - das Spiel wurde nicht gespielt",
+      "live": "Live",
+      "notGenerated": "Der Turnierbaum wird veröffentlicht, sobald die Division voll ist"
+    },
+    "participants": {
+      "title": "Teilnehmer",
+      "player": "Spieler",
+      "eventElo": "Turnier-ELO",
+      "winsLosses": "S / N",
+      "winRate": "Siegquote",
+      "games": "Spiele",
+      "gamesTooltip": "Gewonnene / verlorene Spiele über alle gespielten Partien",
+      "ironcladProfile": "IronClad-Profil"
     }
   }
 }

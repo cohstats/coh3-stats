@@ -54,7 +54,10 @@
     "notInLobby": "不在大厅中",
     "notInLobbyTooltip": "该地图在游戏大厅中不可选择。",
     "mapSize": "{{width}} × {{height}}",
-    "mapSizeTooltip": "地图大小"
+    "mapSizeTooltip": "地图大小",
+    "winRates_other": "轴心国 {{axis}} · 同盟国 {{allies}} · {{games}} 场",
+    "winRates_one": "轴心国 {{axis}} · 同盟国 {{allies}} · {{games}} 场",
+    "winRatesTooltip": "最新补丁 {{patch}} 中的胜率"
   },
   "points": {
     "victory": "胜利点",
@@ -118,6 +121,9 @@
     "pointRevertTime": "恢复时间：{{value}} 秒",
     "pointSecureRadius": "安全半径：{{value}}",
     "startingPositionTooltip": "{{team}} 队 - 玩家 {{position}}",
-    "playerPositionTooltip": "玩家 {{position}}"
+    "playerPositionTooltip": "玩家 {{position}}",
+    "teamComposition": "{{map}} - {{mode}} 队伍组成",
+    "teamCompositionInfo_other": "最新补丁 {{patch}} · {{games}} 场",
+    "teamCompositionInfo_one": "最新补丁 {{patch}} · {{games}} 场"
   }
 }

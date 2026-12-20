@@ -5,7 +5,11 @@
     "leagueTitle": "Ladder Tournament - Standings & Casts",
     "leagueDescription": "Standings, champions and casted matches of the Ladder Tournament, a Company of Heroes 3 community team ladder.",
     "seasonTitle": "Ladder Tournament Season {{season}} - Standings & Casts",
-    "seasonDescription": "Standings, champions and casted matches of the Ladder Tournament Season {{season}}, a Company of Heroes 3 community team ladder."
+    "seasonDescription": "Standings, champions and casted matches of the Ladder Tournament Season {{season}}, a Company of Heroes 3 community team ladder.",
+    "ironcladTitle": "Turnieje IronClad - drabinki i mistrzowie",
+    "ironcladDescription": "Dywizje, drabinki i mistrzowie turniejów IronClad - turniejów 1v1 w Company of Heroes 3 z weryfikowanymi dywizjami ELO.",
+    "ironcladTournamentTitle": "{{name}} - drabinki turnieju IronClad",
+    "ironcladTournamentDescription": "Dywizje, drabinki, wyniki i uczestnicy turnieju IronClad {{name}} - turnieju 1v1 w Company of Heroes 3 z weryfikowanymi dywizjami ELO."
   },
   "hub": {
     "title": "Tournaments",
@@ -25,7 +29,18 @@
     "recentSeasons": "Recent seasons",
     "openSeason": "Open season",
     "allSeasons": "All seasons",
-    "ladderDates": "Ladder {{dates}}"
+    "ladderDates": "Ladder {{dates}}",
+    "openTournament": "Otwórz turniej",
+    "allTournaments": "Wszystkie turnieje",
+    "register": "Zapisz się",
+    "currentTournament": "Bieżący turniej",
+    "latestTournament": "Najnowszy turniej",
+    "lastChampions": "Mistrzowie {{name}}",
+    "recentTournaments": "Ostatnie turnieje",
+    "playersCount_few": "{{count}} gracze",
+    "playersCount_many": "{{count}} graczy",
+    "castsCount_few": "{{count}} transmisje",
+    "castsCount_many": "{{count}} transmisji"
   },
   "tournaments": {
     "ladderTournament": {
@@ -112,6 +127,60 @@
       "challenge": "Teams can challenge up to {{positions}} positions above, have {{hours}} hours to respond and {{days}} days to play the match.",
       "rematch": "A rematch is possible after {{days}} days or {{matches}} other matches, a team is inactive after {{inactivity}} days without a match.",
       "formatShortValue": "Ladder Bo{{ladder}} · playoffs Bo{{playoffs}}"
+    }
+  },
+  "metadata": {
+    "oneVsOne": "1v1",
+    "verifiedEloDivisions": "Weryfikowane dywizje ELO"
+  },
+  "ironclad": {
+    "verifiedEloDivisions": "Turnieje 1v1 z weryfikowanymi dywizjami ELO",
+    "officialSite": "Oficjalna strona",
+    "status": {
+      "upcoming": "Nadchodzący",
+      "registration_open": "Zapisy otwarte",
+      "in_progress": "W toku",
+      "completed": "Zakończony",
+      "unknown": "Nieznany"
+    },
+    "registrationOpen": "Zapisy otwarte",
+    "registrationClosed": "Zapisy zamknięte",
+    "playersCount_one": "{{count}} gracz",
+    "playersCount_few": "{{count}} gracze",
+    "playersCount_many": "{{count}} graczy",
+    "playersCount_other": "{{count}} gracza",
+    "divisionState": {
+      "filling": "Zapełnia się",
+      "ready": "Gotowa",
+      "in_progress": "Drabinka w toku",
+      "completed": "Zakończona",
+      "unknown": "Nieznany"
+    },
+    "divisionFill": "{{count}} / {{capacity}} graczy",
+    "champion": "Mistrz",
+    "completedAt": "Zakończono {{date}}",
+    "tournaments": "Turnieje",
+    "noTournaments": "Nie ma jeszcze turniejów IronClad",
+    "unavailable": "Dane IronClad są obecnie niedostępne, spróbuj ponownie później",
+    "bracket": {
+      "title": "Drabinka",
+      "bestOf": "Bo{{count}}",
+      "tbd": "Do ustalenia",
+      "bye": "Wolny los",
+      "forfeit": "w.o.",
+      "forfeitTooltip": "Walkower - mecz nie został rozegrany",
+      "live": "Na żywo",
+      "notGenerated": "Drabinka zostanie opublikowana, gdy dywizja się zapełni"
+    },
+    "participants": {
+      "title": "Uczestnicy",
+      "player": "Gracz",
+      "eventElo": "ELO turnieju",
+      "winsLosses": "W / P",
+      "winRate": "% wygranych",
+      "games": "Gry",
+      "gamesTooltip": "Gry wygrane / przegrane we wszystkich rozegranych meczach",
+      "ironcladProfile": "Profil IronClad"
     }
   }
 }

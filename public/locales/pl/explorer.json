@@ -245,7 +245,11 @@
     "detonationDelay": "Zapalnik",
     "detonationDelayTooltip": "Czas między trafieniem a detonacją",
     "projectileAvoidanceArcMax": "Omijanie przeszkód",
-    "projectileAvoidanceArcMaxTooltip": "Maksymalny kąt, jakiego broń może użyć, aby ominąć przeszkody. Bez przeszkód strzela pod kątem {{nonCollideMinAngle}}°."
+    "projectileAvoidanceArcMaxTooltip": "Maksymalny kąt, jakiego broń może użyć, aby ominąć przeszkody. Bez przeszkód strzela pod kątem {{nonCollideMinAngle}}°.",
+    "accuracyVsInfantry": "Celność przeciw piechocie",
+    "accuracyVsInfantryTooltip": "Bazowa szansa na pewne trafienie; w razie niepowodzenia pocisk ulega rozrzutowi. Mnożona przez \"rozmiar celu\".",
+    "accuracyVsTanks": "Celność przeciw czołgom",
+    "accuracyVsTanksTooltip": "Szansa na pewne trafienie w czołg średni; w razie niepowodzenia pocisk ulega rozrzutowi. Rozmiar celu 20."
   },
   "dps": {
     "meta": {
@@ -326,6 +330,113 @@
         "units": "{{raceId}} jednostki",
         "army": "{{raceId}} armia"
       }
+    }
+  },
+  "historicalPatch": {
+    "unitUnavailable": "Ta jednostka jest niedostępna w patchu {{patch}}.",
+    "failed": "Nie udało się wczytać patcha {{patch}}."
+  },
+  "dpsCompareUi": {
+    "patch": {
+      "label": "Wersja patcha",
+      "inherit": "Użyj patcha porównania",
+      "incompleteData": "Dane starszych patchy mogą być niekompletne.",
+      "unitUnavailable": "Ta jednostka jest niedostępna w {{requested}}. Wyświetlono {{loaded}}.",
+      "failed": "Nie udało się wczytać {{requested}}. Wyświetlono {{loaded}}.",
+      "retry": "Ponów"
+    },
+    "rangerPassive": "Pasywka Rangers: +20% celności · Ogień w ruchu",
+    "compare": {
+      "title": "Kalkulator DPS CoH3",
+      "vs": "Tryb VS",
+      "compare": "Tryb porównania",
+      "addUnit": "Dodaj jednostkę",
+      "estimate": "DPS jest wartością szacunkową; teren i losowość w grze mogą zmienić wyniki."
+    },
+    "target": {
+      "infantry": "Piechota",
+      "other": "Inne",
+      "fowShort": "Mgła",
+      "fogOfWar": "Cel we mgle wojny",
+      "noTarget": "Wybierz jednostkę docelową."
+    },
+    "modifiers": {
+      "effectiveWeaponStats": "Uwzględnia modyfikatory i doświadczenie tej jednostki.",
+      "effectiveMovingWeaponStats": "Uwzględnia modyfikatory i doświadczenie tej jednostki w ruchu.",
+      "receivedAccuracy": "Trudniejszy do trafienia",
+      "receivedAccuracyHelp": "Wartości dodatnie zmniejszają celność ognia przeciwnika.",
+      "receivedDamage": "Redukcja obrażeń",
+      "receivedDamageHelp": "Wartości dodatnie zmniejszają otrzymywane obrażenia.",
+      "scatterAccuracy": "Celność rozrzutu",
+      "scatterAccuracyHelp": "Zmniejsza kąt i odległość rozrzutu."
+    },
+    "settings": {
+      "scatter": "Rozrzut",
+      "samples": "Próbki rozrzutu",
+      "fast": "Szybki",
+      "balanced": "Zrównoważony",
+      "precise": "Dokładny"
+    },
+    "upgrades": {
+      "heavyBarrels": "Heavy Barrels",
+      "heavyBarrelsTip": "{{rate}} szybkostrzelności serii KM, {{range}} m zasięgu KM",
+      "armoredSupport": "Superior Fire Drills",
+      "armoredSupportTip": "{{damage}} obrażeń, punkty uzbrojenia 1 i 2"
+    },
+    "formation": {
+      "modes": {
+        "default": "Domyślna",
+        "cover": "Osłona",
+        "bunched": "Skupiona"
+      },
+      "directionalCover": "Osłona kierunkowa",
+      "directionalCoverNote": "Linia osłony nakłada tylko modyfikatory osłony. Nie ma hitboxa i nie blokuje ani nie pochłania strzałów.",
+      "title": "Formacja piechoty",
+      "previewWeapon": "Broń podglądu",
+      "previewRange": "Odległość podglądu",
+      "noWeapon": "Brak broni obszarowej",
+      "outOfRange": "Poza zasięgiem",
+      "presets": {
+        "riflemen_us": "Riflemen",
+        "panzergrenadier_ak": "DAK Panzergrenadiers",
+        "ranger_us": "Rangers",
+        "riflemen_cover": "Osłona"
+      },
+      "canvas": "Formacja piechoty i celowanie",
+      "model": "Model {{number}}",
+      "modelAria": "Celuj w model {{number}}; prawy przycisk przełącza",
+      "modelKeyboardHint": "Delete lub Backspace, aby przełączyć",
+      "keyboardControls": "Sterowanie klawiaturą",
+      "keyboardModelHelp": "Przejdź do modelu klawiszem Tab i naciśnij Enter lub Spację, aby w niego wycelować. Naciśnij Delete lub Backspace, aby go włączyć lub wyłączyć.",
+      "groundKeyboardHelp": "Ustaw fokus na diagramie i naciśnij Enter, aby celować w ziemię. Strzałki przesuwają punkt celowania o 1 m; przytrzymaj Shift, aby przesuwać o 0,1 m.",
+      "targeted": "namierzony",
+      "active": "aktywny",
+      "disabled": "wyłączony",
+      "hit": "Szansa na trafienie",
+      "avgDamage": "Średnie obrażenia / strzał",
+      "kill": "Szansa na zabicie / strzał",
+      "dragGunner": "Przeciągnij, aby zmienić kierunek",
+      "gunnerAngleAria": "Kierunek strzelca: {{angle}}° od przodu jednostki",
+      "gunnerDirection": "Kierunek strzelca",
+      "directionHelp": "Względem jednostki, która na podglądzie jest zwrócona w dół.",
+      "front": "Przód",
+      "rightFlank": "Prawa flanka",
+      "behind": "Tył",
+      "leftFlank": "Lewa flanka",
+      "right": "W prawo",
+      "up": "W górę",
+      "left": "W lewo",
+      "down": "W dół",
+      "help": "Kliknij model, aby celować · prawy przycisk przełącza model · kliknij ziemię, aby atakować teren · przeciągnij strzelca, aby go obrócić",
+      "restore": "Przywróć wszystkie",
+      "groundAim": "Punkt celowania na ziemi",
+      "unavailable": "Brak danych formacji; użyto przykładowego ustawienia {{unit}}.",
+      "approximateCrew": "Pozycje obsługi broni są przybliżone.",
+      "crewWeapon": "Broń zespołowa",
+      "operator": "Obsługa broni",
+      "activeModels": "{{active}} / {{total}} modeli",
+      "operatorAria": "Celuj w obsługę broni; prawy przycisk przełącza",
+      "metreGrid": "Siatka {{distance}} m"
     }
   }
 }

@@ -54,7 +54,10 @@
     "notInLobby": "로비에 없음",
     "notInLobbyTooltip": "이 맵은 게임 내 로비에서 선택할 수 없습니다.",
     "mapSize": "{{width}} × {{height}}",
-    "mapSizeTooltip": "맵 크기"
+    "mapSizeTooltip": "맵 크기",
+    "winRates_other": "추축군 {{axis}} · 연합군 {{allies}} · {{games}}게임",
+    "winRates_one": "추축군 {{axis}} · 연합군 {{allies}} · {{games}}게임",
+    "winRatesTooltip": "최신 패치 {{patch}} 기준 승률"
   },
   "points": {
     "victory": "승리 지점",
@@ -118,6 +121,9 @@
     "pointRevertTime": "중립화 시간: {{value}}초",
     "pointSecureRadius": "확보 반경: {{value}}",
     "startingPositionTooltip": "{{team}}팀 - 플레이어 {{position}}",
-    "playerPositionTooltip": "플레이어 {{position}}"
+    "playerPositionTooltip": "플레이어 {{position}}",
+    "teamComposition": "{{map}} - {{mode}} 팀 조합",
+    "teamCompositionInfo_other": "최신 패치 {{patch}} · {{games}}게임",
+    "teamCompositionInfo_one": "최신 패치 {{patch}} · {{games}}게임"
   }
 }

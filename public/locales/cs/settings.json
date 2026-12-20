@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "title": "{{section}} - Nastavení",
+    "description": "Spravujte svůj účet COH3 Stats, co zobrazuje vaše karta hráče, a své odkazy na sociální sítě.",
+    "keywords": []
+  },
+  "sections": {
+    "account": "Účet",
+    "privacy": "Soukromí",
+    "socials": "Sociální sítě",
+    "background": "Pozadí profilu"
+  },
+  "menu": {
+    "label": "Sekce nastavení",
+    "viewCard": "Zobrazit moji kartu hráče",
+    "profileFallback": "Profil {{profileID}}"
+  },
+  "load": {
+    "failedTitle": "Nastavení se nepodařilo načíst",
+    "failedMessage": "Při načítání nastavení se něco pokazilo.",
+    "retry": "Zkusit znovu"
+  },
+  "notIndexed": {
+    "title": "Profil zatím není zaindexován",
+    "message": "Váš profil zatím nebyl zaindexován. Odehrajte hodnocený zápas a zkuste to později znovu."
+  },
+  "form": {
+    "save": "Uložit",
+    "savedTitle": "Nastavení uloženo",
+    "savedMessage": "Vaše změny byly uloženy.",
+    "saveFailed": "Uložení se nezdařilo. Zkuste to prosím znovu.",
+    "errorTitle": "Vaše změny nebyly uloženy",
+    "publicDelay": "Uložené změny se na vaší veřejné kartě hráče projeví do 15 minut.",
+    "unsavedChanges": "Máte neuložené změny. Opustit stránku bez uložení?"
+  },
+  "account": {
+    "intro": "Účet Steam, kterým jste přihlášeni, a k němu propojený profil Company of Heroes 3.",
+    "viewCard": "Zobrazit moji kartu hráče",
+    "steamId": "Steam ID",
+    "profileId": "ID profilu",
+    "logoutTitle": "Odhlásit se",
+    "logoutDescription": "Ukončí vaši relaci v tomto prohlížeči. Použijte na sdíleném nebo veřejném počítači.",
+    "logout": "Odhlásit se"
+  },
+  "privacy": {
+    "intro": "Vyberte, co zobrazuje vaše karta hráče.",
+    "switchOn": "ZOBRAZENO",
+    "switchOff": "SKRYTO",
+    "groups": {
+      "playerCard": "Karta hráče a statistiky",
+      "matches": "Zápasy"
+    },
+    "note": "Tato nastavení určují, co coh3stats.com zobrazuje na vaší kartě hráče, a to pro všechny. Data zápasů a žebříčků pocházejí z veřejného API společnosti Relic a mohou být stále viditelná jinde.",
+    "keys": {
+      "activity": {
+        "label": "Zobrazit grafy aktivity",
+        "description": "Záložka Aktivita a widget na hlavní kartě."
+      },
+      "nemesis": {
+        "label": "Zobrazit Nemesis",
+        "description": "Záložka Nemesis a widget na hlavní kartě."
+      },
+      "detailedStats": {
+        "label": "Zobrazit podrobné statistiky",
+        "description": "Záložka Podrobné statistiky a widgety počítadel a map."
+      },
+      "teamStandings": {
+        "label": "Zobrazit týmové žebříčky",
+        "description": "Záložka Týmové žebříčky a nejlepší týmy na hlavní kartě."
+      },
+      "customMatches": {
+        "label": "Zobrazit vlastní zápasy",
+        "description": "Hry mimo automatch ve vašich nedávných zápasech.",
+        "note": "Vypněte, pokud potřebujete skrýt výsledky v turnajích."
+      }
+    }
+  },
+  "socials": {
+    "intro": "Propojte své kanály a profily se svou kartou hráče.",
+    "placeholder": "uživatelské jméno",
+    "pasteHint": "Zadejte své uživatelské jméno nebo vložte odkaz na svůj profil. Pro odstranění odkazu pole vymažte a uložte.",
+    "discordHint": "Uživatelské jméno, zobrazené jako text",
+    "openProfile": "Otevřít profil",
+    "openProfileTitle": "Otevřít váš profil {{platform}} na nové kartě",
+    "rules": {
+      "twitch": "4 až 25 znaků: písmena, číslice a podtržítka.",
+      "youtube": "3 až 30 znaků: písmena, číslice, tečky, pomlčky a podtržítka.",
+      "x": "1 až 15 znaků: písmena, číslice a podtržítka.",
+      "reddit": "3 až 20 znaků: písmena, číslice, pomlčky a podtržítka.",
+      "discord": "2 až 32 znaků: malá písmena, číslice, tečky a podtržítka.",
+      "tiktok": "2 až 24 znaků: písmena, číslice, tečky a podtržítka.",
+      "instagram": "1 až 30 znaků: písmena, číslice, tečky a podtržítka.",
+      "bluesky": "3 až 64 znaků: písmena, číslice, tečky a pomlčky, např. name.bsky.social."
+    }
+  },
+  "background": {
+    "intro": "Zobrazuje se po stranách vaší karty hráče na širokých obrazovkách.",
+    "label": "Vyberte pozadí",
+    "none": {
+      "label": "Žádné",
+      "description": "Bez pozadí"
+    },
+    "custom": {
+      "label": "Vlastní",
+      "description": "Vlastní dvojice obrázků"
+    },
+    "preview": "Náhled"
+  }
+}

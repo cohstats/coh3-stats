@@ -54,7 +54,10 @@
     "notInLobby": "Nicht in der Lobby",
     "notInLobbyTooltip": "Diese Karte ist in der Spiel-Lobby nicht auswählbar.",
     "mapSize": "{{width}} × {{height}}",
-    "mapSizeTooltip": "Kartengröße"
+    "mapSizeTooltip": "Kartengröße",
+    "winRates_one": "Achse {{axis}} · Alliierte {{allies}} · {{games}} Spiel",
+    "winRates_other": "Achse {{axis}} · Alliierte {{allies}} · {{games}} Spiele",
+    "winRatesTooltip": "Siegquoten im neuesten Patch {{patch}}"
   },
   "points": {
     "victory": "Siegpunkte",
@@ -118,6 +121,9 @@
     "pointRevertTime": "Rückfallzeit: {{value}}s",
     "pointSecureRadius": "Sicherungsradius: {{value}}",
     "startingPositionTooltip": "Team {{team}} - Spieler {{position}}",
-    "playerPositionTooltip": "Spieler {{position}}"
+    "playerPositionTooltip": "Spieler {{position}}",
+    "teamComposition": "{{map}} - {{mode}} Teamzusammensetzung",
+    "teamCompositionInfo_one": "Neuester Patch {{patch}} · {{games}} Spiel",
+    "teamCompositionInfo_other": "Neuester Patch {{patch}} · {{games}} Spiele"
   }
 }

@@ -42,7 +42,8 @@
     },
     "players_one": "{{count}} jugador",
     "players_other": "{{count}} jugadores",
-    "community": "Comunidad"
+    "community": "Comunidad",
+    "players_many": "{{count}} jugadores"
   },
   "info": {
     "firstResults": "Solo se muestran los primeros 50 resultados. Por favor, refina tu búsqueda.",

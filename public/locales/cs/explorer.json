@@ -245,7 +245,11 @@
     "detonationDelay": "Zpoždění",
     "detonationDelayTooltip": "Doba mezi dopadem a detonací",
     "projectileAvoidanceArcMax": "Vyhýbání se překážkám",
-    "projectileAvoidanceArcMaxTooltip": "Maximální úhel, který zbraň může použít k vyhnutí se překážkám. Bez překážek střílí pod úhlem {{nonCollideMinAngle}}°."
+    "projectileAvoidanceArcMaxTooltip": "Maximální úhel, který zbraň může použít k vyhnutí se překážkám. Bez překážek střílí pod úhlem {{nonCollideMinAngle}}°.",
+    "accuracyVsInfantry": "Přesnost proti pěchotě",
+    "accuracyVsInfantryTooltip": "Základní šance na jistý zásah, pokud selže, dojde k rozptylu. Násobeno \"velikostí cíle\" cíle.",
+    "accuracyVsTanks": "Přesnost proti tankům",
+    "accuracyVsTanksTooltip": "Šance na jistý zásah středního tanku, pokud selže, dojde k rozptylu. Velikost cíle 20."
   },
   "dps": {
     "meta": {
@@ -326,6 +330,113 @@
         "units": "{{raceId}} jednotky",
         "army": "{{raceId}} armáda"
       }
+    }
+  },
+  "historicalPatch": {
+    "unitUnavailable": "Tato jednotka není v patchi {{patch}} dostupná.",
+    "failed": "Patch {{patch}} se nepodařilo načíst."
+  },
+  "dpsCompareUi": {
+    "patch": {
+      "label": "Verze patche",
+      "inherit": "Použít patch porovnání",
+      "incompleteData": "Data starších patchů mohou být neúplná.",
+      "unitUnavailable": "Tato jednotka není v {{requested}} dostupná. Zobrazuje se {{loaded}}.",
+      "failed": "{{requested}} se nepodařilo načíst. Zobrazuje se {{loaded}}.",
+      "retry": "Zkusit znovu"
+    },
+    "rangerPassive": "Pasivní schopnost Rangers: +20 % přesnost · Střelba za pohybu",
+    "compare": {
+      "title": "CoH3 DPS kalkulačka",
+      "vs": "Režim VS",
+      "compare": "Režim porovnání",
+      "addUnit": "Přidat jednotku",
+      "estimate": "DPS je odhad; terén a náhoda ve hře mohou výsledky změnit."
+    },
+    "target": {
+      "infantry": "Pěchota",
+      "other": "Ostatní",
+      "fowShort": "Mlha",
+      "fogOfWar": "Cíl v mlze války",
+      "noTarget": "Vyberte cílovou jednotku."
+    },
+    "modifiers": {
+      "effectiveWeaponStats": "Zahrnuje modifikátory a veteránství této jednotky.",
+      "effectiveMovingWeaponStats": "Zahrnuje modifikátory a veteránství této jednotky za pohybu.",
+      "receivedAccuracy": "Hůře zasažitelný",
+      "receivedAccuracyHelp": "Kladné hodnoty snižují přesnost příchozí palby.",
+      "receivedDamage": "Snížení poškození",
+      "receivedDamageHelp": "Kladné hodnoty snižují příchozí poškození.",
+      "scatterAccuracy": "Přesnost rozptylu",
+      "scatterAccuracyHelp": "Snižuje úhel a vzdálenost rozptylu."
+    },
+    "settings": {
+      "scatter": "Rozptyl",
+      "samples": "Vzorky rozptylu",
+      "fast": "Rychlé",
+      "balanced": "Vyvážené",
+      "precise": "Přesné"
+    },
+    "upgrades": {
+      "heavyBarrels": "Heavy Barrels",
+      "heavyBarrelsTip": "{{rate}} kadence dávky kulometu, {{range}} m dosah kulometu",
+      "armoredSupport": "Superior Fire Drills",
+      "armoredSupportTip": "{{damage}} poškození, zbraňové pozice 1 a 2"
+    },
+    "formation": {
+      "modes": {
+        "default": "Výchozí",
+        "cover": "Kryt",
+        "bunched": "Shluk"
+      },
+      "directionalCover": "Směrový kryt",
+      "directionalCoverNote": "Linie krytu uplatňuje pouze modifikátory krytu. Nemá hitbox a neblokuje ani nepohlcuje výstřely.",
+      "title": "Formace pěchoty",
+      "previewWeapon": "Zbraň pro náhled",
+      "previewRange": "Vzdálenost pro náhled",
+      "noWeapon": "Žádná AoE zbraň",
+      "outOfRange": "Mimo dosah",
+      "presets": {
+        "riflemen_us": "Riflemen",
+        "panzergrenadier_ak": "DAK Panzergrenadiers",
+        "ranger_us": "Rangers",
+        "riflemen_cover": "Kryt"
+      },
+      "canvas": "Formace pěchoty a míření",
+      "model": "Model {{number}}",
+      "modelAria": "Mířit na model {{number}}; pravým kliknutím přepnout",
+      "modelKeyboardHint": "Delete nebo Backspace pro přepnutí",
+      "keyboardControls": "Ovládání klávesnicí",
+      "keyboardModelHelp": "Klávesou Tab přejděte na model a stiskem Enter nebo mezerníku na něj zamiřte. Stiskem Delete nebo Backspace jej zapnete nebo vypnete.",
+      "groundKeyboardHelp": "Přesuňte fokus na diagram a stiskem Enter zamiřte na zem. Šipky posouvají zaměřovací bod o 1 m; se Shiftem po 0,1 m.",
+      "targeted": "zaměřený",
+      "active": "aktivní",
+      "disabled": "vypnutý",
+      "hit": "Šance na zásah",
+      "avgDamage": "Průměrné poškození / výstřel",
+      "kill": "Šance na zabití / výstřel",
+      "dragGunner": "Přetažením změníte směr",
+      "gunnerAngleAria": "Směr střelce: {{angle}}° od čela jednotky",
+      "gunnerDirection": "Směr střelce",
+      "directionHelp": "Vzhledem k jednotce, která v náhledu směřuje dolů.",
+      "front": "Zepředu",
+      "rightFlank": "Pravý bok",
+      "behind": "Zezadu",
+      "leftFlank": "Levý bok",
+      "right": "Doprava",
+      "up": "Nahoru",
+      "left": "Doleva",
+      "down": "Dolů",
+      "help": "Kliknutím na model zamíříte · pravým kliknutím model přepnete · kliknutím na zem útočíte na zem · přetažením střelce jej otočíte",
+      "restore": "Obnovit vše",
+      "groundAim": "Zaměřovací bod na zemi",
+      "unavailable": "Data formace nejsou dostupná; použito ukázkové rozestavení {{unit}}.",
+      "approximateCrew": "Pozice obsluhy zbraně jsou přibližné.",
+      "crewWeapon": "Obsluhovaná zbraň",
+      "operator": "Obsluha zbraně",
+      "activeModels": "{{active}} / {{total}} modelů",
+      "operatorAria": "Mířit na obsluhu zbraně; pravým kliknutím přepnout",
+      "metreGrid": "Mřížka {{distance}} m"
     }
   }
 }

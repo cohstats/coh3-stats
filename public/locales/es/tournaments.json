@@ -5,7 +5,11 @@
     "leagueTitle": "Ladder Tournament - Standings & Casts",
     "leagueDescription": "Standings, champions and casted matches of the Ladder Tournament, a Company of Heroes 3 community team ladder.",
     "seasonTitle": "Ladder Tournament Season {{season}} - Standings & Casts",
-    "seasonDescription": "Standings, champions and casted matches of the Ladder Tournament Season {{season}}, a Company of Heroes 3 community team ladder."
+    "seasonDescription": "Standings, champions and casted matches of the Ladder Tournament Season {{season}}, a Company of Heroes 3 community team ladder.",
+    "ironcladTitle": "Torneos IronClad - Cuadros y campeones",
+    "ironcladDescription": "Divisiones, cuadros y campeones de los torneos IronClad, torneos 1v1 de Company of Heroes 3 con divisiones de ELO verificadas.",
+    "ironcladTournamentTitle": "{{name}} - Cuadros del torneo IronClad",
+    "ironcladTournamentDescription": "Divisiones, cuadros, resultados y participantes del torneo IronClad {{name}}, un torneo 1v1 de Company of Heroes 3 con divisiones de ELO verificadas."
   },
   "hub": {
     "title": "Tournaments",
@@ -25,7 +29,16 @@
     "recentSeasons": "Recent seasons",
     "openSeason": "Open season",
     "allSeasons": "All seasons",
-    "ladderDates": "Ladder {{dates}}"
+    "ladderDates": "Ladder {{dates}}",
+    "openTournament": "Abrir torneo",
+    "allTournaments": "Todos los torneos",
+    "register": "Inscribirse",
+    "currentTournament": "Torneo actual",
+    "latestTournament": "Último torneo",
+    "lastChampions": "Campeones de {{name}}",
+    "recentTournaments": "Torneos recientes",
+    "playersCount_many": "{{count}} jugadores",
+    "castsCount_many": "{{count}} partidas retransmitidas"
   },
   "tournaments": {
     "ladderTournament": {
@@ -112,6 +125,59 @@
       "challenge": "Teams can challenge up to {{positions}} positions above, have {{hours}} hours to respond and {{days}} days to play the match.",
       "rematch": "A rematch is possible after {{days}} days or {{matches}} other matches, a team is inactive after {{inactivity}} days without a match.",
       "formatShortValue": "Ladder Bo{{ladder}} · playoffs Bo{{playoffs}}"
+    }
+  },
+  "metadata": {
+    "oneVsOne": "1v1",
+    "verifiedEloDivisions": "Divisiones de ELO verificadas"
+  },
+  "ironclad": {
+    "verifiedEloDivisions": "Torneos 1v1 con divisiones de ELO verificadas",
+    "officialSite": "Sitio oficial",
+    "status": {
+      "upcoming": "Próximamente",
+      "registration_open": "Inscripción abierta",
+      "in_progress": "En curso",
+      "completed": "Finalizado",
+      "unknown": "Desconocido"
+    },
+    "registrationOpen": "Inscripción abierta",
+    "registrationClosed": "Inscripción cerrada",
+    "playersCount_one": "{{count}} jugador",
+    "playersCount_many": "{{count}} jugadores",
+    "playersCount_other": "{{count}} jugadores",
+    "divisionState": {
+      "filling": "Llenándose",
+      "ready": "Lista",
+      "in_progress": "Cuadro en juego",
+      "completed": "Finalizada",
+      "unknown": "Desconocido"
+    },
+    "divisionFill": "{{count}} / {{capacity}} jugadores",
+    "champion": "Campeón",
+    "completedAt": "Finalizado el {{date}}",
+    "tournaments": "Torneos",
+    "noTournaments": "Aún no hay torneos IronClad",
+    "unavailable": "Los datos de IronClad no están disponibles ahora mismo, inténtalo más tarde",
+    "bracket": {
+      "title": "Cuadro",
+      "bestOf": "Bo{{count}}",
+      "tbd": "Por definir",
+      "bye": "Pase libre",
+      "forfeit": "W.O.",
+      "forfeitTooltip": "Victoria por incomparecencia - la partida no se jugó",
+      "live": "En directo",
+      "notGenerated": "El cuadro se publicará cuando la división esté completa"
+    },
+    "participants": {
+      "title": "Participantes",
+      "player": "Jugador",
+      "eventElo": "ELO del torneo",
+      "winsLosses": "V / D",
+      "winRate": "Tasa de victorias",
+      "games": "Partidas",
+      "gamesTooltip": "Partidas ganadas / perdidas en todos los enfrentamientos jugados",
+      "ironcladProfile": "Perfil de IronClad"
     }
   }
 }

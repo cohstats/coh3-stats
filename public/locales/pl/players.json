@@ -27,7 +27,12 @@
       "teamsStandings": "Karta gracza - {{name}} - drużyny",
       "teamDetails": "Karta gracza - {{name}} - szczegóły drużyny",
       "tournaments": "Karta gracza - {{name}} - Turnieje"
-    }
+    },
+    "hiddenByPlayer": {
+      "label": "Prywatne",
+      "message": "Gracz ukrył tę część swojego profilu."
+    },
+    "tabDataError": "Nie udało się wczytać tych danych, spróbuj ponownie później."
   },
   "tabs": {
     "standings": "Pozycje gracza",
@@ -36,7 +41,9 @@
     "activity": "Aktywność",
     "nemesis": "Nemezis",
     "teamsStandings": "Drużyny",
-    "tournaments": "Turnieje"
+    "tournaments": "Turnieje",
+    "settings": "Ustawienia",
+    "private": "Gracz ustawił to jako prywatne"
   },
   "playerInfo": {
     "bestElo": {
@@ -376,6 +383,43 @@
     },
     "ladderTournament": {
       "title": "Turniej Ladder"
+    },
+    "ironclad": {
+      "title": "Turnieje IronClad",
+      "columns": {
+        "tournament": "Turniej",
+        "division": "Dywizja",
+        "eventElo": "ELO turnieju",
+        "result": "Wynik",
+        "winsLosses": "W / P"
+      },
+      "aggregate": {
+        "tournaments_one": "{{count}} turniej",
+        "tournaments_few": "{{count}} turnieje",
+        "tournaments_many": "{{count}} turniejów",
+        "tournaments_other": "{{count}} turnieju"
+      },
+      "result": {
+        "champion": "Mistrz",
+        "runnerUp": "Wicemistrz",
+        "eliminated": "Odpadnięcie: {{round}}",
+        "inProgress": "W toku",
+        "registered": "Zapisany(-a)"
+      },
+      "match": {
+        "vs": "vs",
+        "won": "W",
+        "lost": "P",
+        "forfeit": "w.o.",
+        "pending": "Oczekuje",
+        "tbd": "Do ustalenia",
+        "bye": "Wolny los"
+      },
+      "showMatches_one": "Pokaż {{count}} mecz",
+      "showMatches_few": "Pokaż {{count}} mecze",
+      "showMatches_many": "Pokaż {{count}} meczów",
+      "showMatches_other": "Pokaż {{count}} meczu",
+      "hideMatches": "Ukryj mecze"
     }
   }
 }

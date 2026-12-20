@@ -54,7 +54,10 @@
     "notInLobby": "ロビー対象外",
     "notInLobbyTooltip": "このマップはゲーム内ロビーでは選択できません。",
     "mapSize": "{{width}} × {{height}}",
-    "mapSizeTooltip": "マップサイズ"
+    "mapSizeTooltip": "マップサイズ",
+    "winRates_other": "枢軸軍 {{axis}} · 連合軍 {{allies}} · {{games}} 試合",
+    "winRates_one": "枢軸軍 {{axis}} · 連合軍 {{allies}} · {{games}} 試合",
+    "winRatesTooltip": "最新パッチ {{patch}} での勝率"
   },
   "points": {
     "victory": "勝利ポイント",
@@ -118,6 +121,9 @@
     "pointRevertTime": "中立化時間: {{value}} 秒",
     "pointSecureRadius": "確保範囲: {{value}}",
     "startingPositionTooltip": "チーム {{team}} - プレイヤー {{position}}",
-    "playerPositionTooltip": "プレイヤー {{position}}"
+    "playerPositionTooltip": "プレイヤー {{position}}",
+    "teamComposition": "{{map}} - {{mode}} チーム編成",
+    "teamCompositionInfo_other": "最新パッチ {{patch}} · {{games}} 試合",
+    "teamCompositionInfo_one": "最新パッチ {{patch}} · {{games}} 試合"
   }
 }

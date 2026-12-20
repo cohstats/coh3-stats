@@ -27,7 +27,12 @@
       "teamsStandings": "プレイヤーカード - {{name}} - チーム成績",
       "teamDetails": "プレイヤーカード - {{name}} - チーム詳細",
       "tournaments": "プレイヤーカード - {{name}} - トーナメント"
-    }
+    },
+    "hiddenByPlayer": {
+      "label": "非公開",
+      "message": "このプレイヤーはプロフィールのこの部分を非公開にしています。"
+    },
+    "tabDataError": "このデータを読み込めませんでした。後でもう一度お試しください。"
   },
   "tabs": {
     "standings": "プレイヤー成績",
@@ -36,7 +41,9 @@
     "activity": "アクティビティ",
     "nemesis": "宿敵",
     "teamsStandings": "チーム成績",
-    "tournaments": "トーナメント"
+    "tournaments": "トーナメント",
+    "settings": "設定",
+    "private": "このプレイヤーは非公開にしています"
   },
   "playerInfo": {
     "bestElo": {
@@ -364,6 +371,39 @@
     },
     "ladderTournament": {
       "title": "Ladder トーナメント"
+    },
+    "ironclad": {
+      "title": "IronClad トーナメント",
+      "columns": {
+        "tournament": "トーナメント",
+        "division": "ディビジョン",
+        "eventElo": "大会 ELO",
+        "result": "結果",
+        "winsLosses": "勝 / 敗"
+      },
+      "aggregate": {
+        "tournaments_other": "{{count}} トーナメント",
+        "tournaments_one": "{{count}} トーナメント"
+      },
+      "result": {
+        "champion": "優勝",
+        "runnerUp": "準優勝",
+        "eliminated": "{{round}} で敗退",
+        "inProgress": "進行中",
+        "registered": "登録済み"
+      },
+      "match": {
+        "vs": "vs",
+        "won": "勝",
+        "lost": "敗",
+        "forfeit": "不戦",
+        "pending": "未実施",
+        "tbd": "未定",
+        "bye": "シード"
+      },
+      "showMatches_other": "{{count}} 試合を表示",
+      "showMatches_one": "{{count}} 試合を表示",
+      "hideMatches": "試合を隠す"
     }
   }
 }

@@ -27,7 +27,12 @@
       "teamsStandings": "玩家 card - {{name}} - 团队排名",
       "teamDetails": "玩家 card - {{name}} - 团队详情",
       "tournaments": "玩家卡片 - {{name}} - 锦标赛"
-    }
+    },
+    "hiddenByPlayer": {
+      "label": "私密",
+      "message": "该玩家已将其档案的这部分设为私密。"
+    },
+    "tabDataError": "无法加载此数据，请稍后再试。"
   },
   "tabs": {
     "standings": "玩家排名",
@@ -36,7 +41,9 @@
     "activity": "活动",
     "nemesis": "宿敌",
     "teamsStandings": "团队排名",
-    "tournaments": "锦标赛"
+    "tournaments": "锦标赛",
+    "settings": "设置",
+    "private": "该玩家已将此设为私密"
   },
   "playerInfo": {
     "bestElo": {
@@ -364,6 +371,39 @@
     },
     "ladderTournament": {
       "title": "Ladder 锦标赛"
+    },
+    "ironclad": {
+      "title": "IronClad 锦标赛",
+      "columns": {
+        "tournament": "锦标赛",
+        "division": "分组",
+        "eventElo": "赛事 ELO",
+        "result": "成绩",
+        "winsLosses": "胜 / 负"
+      },
+      "aggregate": {
+        "tournaments_other": "{{count}} 场锦标赛",
+        "tournaments_one": "{{count}} 场锦标赛"
+      },
+      "result": {
+        "champion": "冠军",
+        "runnerUp": "亚军",
+        "eliminated": "止步 {{round}}",
+        "inProgress": "进行中",
+        "registered": "已报名"
+      },
+      "match": {
+        "vs": "vs",
+        "won": "胜",
+        "lost": "负",
+        "forfeit": "不战",
+        "pending": "待进行",
+        "tbd": "待定",
+        "bye": "轮空"
+      },
+      "showMatches_other": "显示 {{count}} 场比赛",
+      "showMatches_one": "显示 {{count}} 场比赛",
+      "hideMatches": "隐藏比赛"
     }
   }
 }

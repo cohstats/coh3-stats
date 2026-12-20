@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "title": "{{section}} - Configuración",
+    "description": "Gestiona tu cuenta de COH3 Stats, lo que muestra tu tarjeta de jugador y tus enlaces a redes sociales.",
+    "keywords": []
+  },
+  "sections": {
+    "account": "Cuenta",
+    "privacy": "Privacidad",
+    "socials": "Redes sociales",
+    "background": "Fondo del perfil"
+  },
+  "menu": {
+    "label": "Secciones de configuración",
+    "viewCard": "Ver mi tarjeta de jugador",
+    "profileFallback": "Perfil {{profileID}}"
+  },
+  "load": {
+    "failedTitle": "No se pudo cargar tu configuración",
+    "failedMessage": "Algo salió mal al cargar tu configuración.",
+    "retry": "Intentar de nuevo"
+  },
+  "notIndexed": {
+    "title": "Perfil aún no indexado",
+    "message": "Tu perfil aún no ha sido indexado. Juega una partida clasificatoria y vuelve más tarde."
+  },
+  "form": {
+    "save": "Guardar",
+    "savedTitle": "Configuración guardada",
+    "savedMessage": "Tus cambios se han guardado.",
+    "saveFailed": "Error al guardar. Inténtalo de nuevo.",
+    "errorTitle": "Tus cambios no se han guardado",
+    "publicDelay": "Los cambios guardados aparecen en tu tarjeta de jugador pública en un plazo de 15 minutos.",
+    "unsavedChanges": "Tienes cambios sin guardar. ¿Salir de esta página sin guardarlos?"
+  },
+  "account": {
+    "intro": "La cuenta de Steam con la que has iniciado sesión y el perfil de Company of Heroes 3 vinculado a ella.",
+    "viewCard": "Ver mi tarjeta de jugador",
+    "steamId": "ID de Steam",
+    "profileId": "ID de perfil",
+    "logoutTitle": "Cerrar sesión",
+    "logoutDescription": "Cierra tu sesión en este navegador. Úsalo en un ordenador compartido o público.",
+    "logout": "Cerrar sesión"
+  },
+  "privacy": {
+    "intro": "Elige lo que muestra tu tarjeta de jugador.",
+    "switchOn": "VISIBLE",
+    "switchOff": "OCULTO",
+    "groups": {
+      "playerCard": "Tarjeta de jugador y estadísticas",
+      "matches": "Partidas"
+    },
+    "note": "Estos ajustes controlan lo que coh3stats.com muestra en tu tarjeta de jugador, para todos. Los datos de partidas y clasificaciones provienen de la API pública de Relic y pueden seguir siendo visibles en otros sitios.",
+    "keys": {
+      "activity": {
+        "label": "Mostrar gráficos de actividad",
+        "description": "Pestaña de actividad y widget de la tarjeta principal."
+      },
+      "nemesis": {
+        "label": "Mostrar nemesis",
+        "description": "Pestaña de nemesis y widget de la tarjeta principal."
+      },
+      "detailedStats": {
+        "label": "Mostrar stats detallados",
+        "description": "Pestaña de stats detallados y widgets de counters y mapas."
+      },
+      "teamStandings": {
+        "label": "Mostrar clasificación de equipos",
+        "description": "Pestaña de clasificación de equipos y mejores equipos en la tarjeta principal."
+      },
+      "customMatches": {
+        "label": "Mostrar partidas personalizadas",
+        "description": "Partidas fuera del emparejamiento automático en tus partidas recientes.",
+        "note": "Desactiva esto si necesitas ocultar los resultados en torneos."
+      }
+    }
+  },
+  "socials": {
+    "intro": "Vincula tus canales y perfiles a tu tarjeta de jugador.",
+    "placeholder": "usuario",
+    "pasteHint": "Introduce tu nombre de usuario o pega el enlace a tu perfil. Vacía un campo y guarda para eliminar el enlace.",
+    "discordHint": "Nombre de usuario, mostrado como texto",
+    "openProfile": "Abrir perfil",
+    "openProfileTitle": "Abrir tu perfil de {{platform}} en una nueva pestaña",
+    "rules": {
+      "twitch": "De 4 a 25 caracteres: letras, números y guiones bajos.",
+      "youtube": "De 3 a 30 caracteres: letras, números, puntos, guiones y guiones bajos.",
+      "x": "De 1 a 15 caracteres: letras, números y guiones bajos.",
+      "reddit": "De 3 a 20 caracteres: letras, números, guiones y guiones bajos.",
+      "discord": "De 2 a 32 caracteres: letras minúsculas, números, puntos y guiones bajos.",
+      "tiktok": "De 2 a 24 caracteres: letras, números, puntos y guiones bajos.",
+      "instagram": "De 1 a 30 caracteres: letras, números, puntos y guiones bajos.",
+      "bluesky": "De 3 a 64 caracteres: letras, números, puntos y guiones, p. ej. name.bsky.social."
+    }
+  },
+  "background": {
+    "intro": "Se muestra a los lados de tu tarjeta de jugador en pantallas anchas.",
+    "label": "Elige un fondo",
+    "none": {
+      "label": "Ninguno",
+      "description": "Sin fondo"
+    },
+    "custom": {
+      "label": "Personalizado",
+      "description": "Tu propio par de imágenes"
+    },
+    "preview": "Vista previa"
+  }
+}
