@@ -245,7 +245,11 @@
     "detonationDelay": "Взрыватель",
     "detonationDelayTooltip": "Время между попаданием и детонацией",
     "projectileAvoidanceArcMax": "Обход препятствий",
-    "projectileAvoidanceArcMaxTooltip": "Максимальный угол, который оружие может использовать для обхода препятствий. Без препятствий стреляет под углом {{nonCollideMinAngle}}°."
+    "projectileAvoidanceArcMaxTooltip": "Максимальный угол, который оружие может использовать для обхода препятствий. Без препятствий стреляет под углом {{nonCollideMinAngle}}°.",
+    "accuracyVsInfantry": "Точность против пехоты",
+    "accuracyVsInfantryTooltip": "Базовый шанс гарантированного попадания, при неудаче — разброс. Умножается на \"размер цели\" цели.",
+    "accuracyVsTanks": "Точность против танков",
+    "accuracyVsTanksTooltip": "Шанс гарантированного попадания по среднему танку, при неудаче — разброс. Размер цели 20."
   },
   "dps": {
     "meta": {
@@ -326,6 +330,113 @@
         "units": "{{raceId}} юниты",
         "army": "{{raceId}} армия"
       }
+    }
+  },
+  "historicalPatch": {
+    "unitUnavailable": "Это подразделение недоступно в патче {{patch}}.",
+    "failed": "Не удалось загрузить патч {{patch}}."
+  },
+  "dpsCompareUi": {
+    "patch": {
+      "label": "Версия патча",
+      "inherit": "Использовать патч сравнения",
+      "incompleteData": "Данные старых патчей могут быть неполными.",
+      "unitUnavailable": "Это подразделение недоступно в {{requested}}. Показан {{loaded}}.",
+      "failed": "Не удалось загрузить {{requested}}. Показан {{loaded}}.",
+      "retry": "Повторить"
+    },
+    "rangerPassive": "Пассивка Rangers: +20% точности · Стрельба на ходу",
+    "compare": {
+      "title": "Калькулятор DPS CoH3",
+      "vs": "Режим VS",
+      "compare": "Режим сравнения",
+      "addUnit": "Добавить подразделение",
+      "estimate": "DPS — это оценка; местность и случайность в игре могут изменить результат."
+    },
+    "target": {
+      "infantry": "Пехота",
+      "other": "Другое",
+      "fowShort": "Туман",
+      "fogOfWar": "Цель в тумане войны",
+      "noTarget": "Выберите целевое подразделение."
+    },
+    "modifiers": {
+      "effectiveWeaponStats": "Учитывает модификаторы и ветеранство этого подразделения.",
+      "effectiveMovingWeaponStats": "Учитывает модификаторы и ветеранство этого подразделения в движении.",
+      "receivedAccuracy": "Сложнее попасть",
+      "receivedAccuracyHelp": "Положительные значения снижают точность входящего огня.",
+      "receivedDamage": "Снижение урона",
+      "receivedDamageHelp": "Положительные значения снижают входящий урон.",
+      "scatterAccuracy": "Точность разброса",
+      "scatterAccuracyHelp": "Уменьшает угол и дистанцию разброса."
+    },
+    "settings": {
+      "scatter": "Разброс",
+      "samples": "Выборки разброса",
+      "fast": "Быстро",
+      "balanced": "Сбалансированно",
+      "precise": "Точно"
+    },
+    "upgrades": {
+      "heavyBarrels": "Heavy Barrels",
+      "heavyBarrelsTip": "{{rate}} к скорострельности очереди пулемёта, {{range}} м к дальности пулемёта",
+      "armoredSupport": "Superior Fire Drills",
+      "armoredSupportTip": "{{damage}} урона, огневые точки 1 и 2"
+    },
+    "formation": {
+      "modes": {
+        "default": "По умолчанию",
+        "cover": "Укрытие",
+        "bunched": "Плотное"
+      },
+      "directionalCover": "Направленное укрытие",
+      "directionalCoverNote": "Линия укрытия применяет только модификаторы укрытия. У неё нет хитбокса, и она не блокирует и не поглощает выстрелы.",
+      "title": "Построение пехоты",
+      "previewWeapon": "Оружие для предпросмотра",
+      "previewRange": "Дистанция предпросмотра",
+      "noWeapon": "Нет оружия с AoE",
+      "outOfRange": "Вне досягаемости",
+      "presets": {
+        "riflemen_us": "Riflemen",
+        "panzergrenadier_ak": "DAK Panzergrenadiers",
+        "ranger_us": "Rangers",
+        "riflemen_cover": "Укрытие"
+      },
+      "canvas": "Построение пехоты и прицеливание",
+      "model": "Модель {{number}}",
+      "modelAria": "Прицелиться в модель {{number}}; правый клик — переключить",
+      "modelKeyboardHint": "Delete или Backspace — переключить",
+      "keyboardControls": "Управление с клавиатуры",
+      "keyboardModelHelp": "Перейдите к модели клавишей Tab и нажмите Enter или Пробел, чтобы прицелиться в неё. Нажмите Delete или Backspace, чтобы включить или отключить её.",
+      "groundKeyboardHelp": "Установите фокус на схеме и нажмите Enter, чтобы прицелиться в землю. Стрелки сдвигают точку прицеливания на 1 м; удерживайте Shift для шага 0,1 м.",
+      "targeted": "цель",
+      "active": "активна",
+      "disabled": "отключена",
+      "hit": "Шанс попадания",
+      "avgDamage": "Средний урон / выстрел",
+      "kill": "Шанс убийства / выстрел",
+      "dragGunner": "Перетащите, чтобы изменить направление",
+      "gunnerAngleAria": "Направление стрелка: {{angle}}° от фронта подразделения",
+      "gunnerDirection": "Направление стрелка",
+      "directionHelp": "Относительно подразделения, которое в предпросмотре смотрит вниз.",
+      "front": "Спереди",
+      "rightFlank": "Правый фланг",
+      "behind": "Сзади",
+      "leftFlank": "Левый фланг",
+      "right": "Вправо",
+      "up": "Вверх",
+      "left": "Влево",
+      "down": "Вниз",
+      "help": "Клик по модели — прицелиться · правый клик — переключить модель · клик по земле — атака по земле · перетащите стрелка, чтобы повернуть",
+      "restore": "Восстановить все",
+      "groundAim": "Точка прицеливания на земле",
+      "unavailable": "Данные о построении недоступны; используется пример расстановки {{unit}}.",
+      "approximateCrew": "Позиции расчёта приблизительны.",
+      "crewWeapon": "Оружие расчёта",
+      "operator": "Номер расчёта",
+      "activeModels": "{{active}} / {{total}} моделей",
+      "operatorAria": "Прицелиться в номер расчёта; правый клик — переключить",
+      "metreGrid": "Сетка {{distance}} м"
     }
   }
 }

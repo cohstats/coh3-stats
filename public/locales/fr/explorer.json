@@ -245,7 +245,11 @@
     "detonationDelay": "Fusée",
     "detonationDelayTooltip": "Temps entre l'impact et la détonation",
     "projectileAvoidanceArcMax": "Évitement d'obstacles",
-    "projectileAvoidanceArcMaxTooltip": "Angle maximal que l'arme peut utiliser pour franchir les obstacles. Sans obstacle, elle tire à {{nonCollideMinAngle}}°."
+    "projectileAvoidanceArcMaxTooltip": "Angle maximal que l'arme peut utiliser pour franchir les obstacles. Sans obstacle, elle tire à {{nonCollideMinAngle}}°.",
+    "accuracyVsInfantry": "Précision contre infanterie",
+    "accuracyVsInfantryTooltip": "Chance de base de toucher à coup sûr ; en cas d'échec, le tir est dispersé. Multipliée par la « taille de cible » de la cible.",
+    "accuracyVsTanks": "Précision contre chars",
+    "accuracyVsTanksTooltip": "Chance de toucher à coup sûr un char moyen ; en cas d'échec, le tir est dispersé. Taille de cible 20."
   },
   "dps": {
     "meta": {
@@ -326,6 +330,113 @@
         "units": "unités {{raceId}}",
         "army": "armée {{raceId}}"
       }
+    }
+  },
+  "historicalPatch": {
+    "unitUnavailable": "Cette unité n'est pas disponible dans le patch {{patch}}.",
+    "failed": "Impossible de charger le patch {{patch}}."
+  },
+  "dpsCompareUi": {
+    "patch": {
+      "label": "Version du patch",
+      "inherit": "Utiliser le patch de comparaison",
+      "incompleteData": "Les données des anciens patchs peuvent être incomplètes.",
+      "unitUnavailable": "Cette unité n'est pas disponible dans {{requested}}. Affichage de {{loaded}}.",
+      "failed": "Impossible de charger {{requested}}. Affichage de {{loaded}}.",
+      "retry": "Réessayer"
+    },
+    "rangerPassive": "Passif Ranger : +20 % de précision · Tir en mouvement",
+    "compare": {
+      "title": "Calculateur de DPS CoH3",
+      "vs": "Mode VS",
+      "compare": "Mode comparaison",
+      "addUnit": "Ajouter une unité",
+      "estimate": "Le DPS est une estimation ; le terrain et l'aléatoire du jeu peuvent modifier les résultats."
+    },
+    "target": {
+      "infantry": "Infanterie",
+      "other": "Autre",
+      "fowShort": "Brouillard",
+      "fogOfWar": "Cible dans le brouillard de guerre",
+      "noTarget": "Sélectionnez une unité cible."
+    },
+    "modifiers": {
+      "effectiveWeaponStats": "Inclut les modificateurs et la vétérance de cette unité.",
+      "effectiveMovingWeaponStats": "Inclut les modificateurs et la vétérance de cette unité en mouvement.",
+      "receivedAccuracy": "Plus difficile à toucher",
+      "receivedAccuracyHelp": "Les valeurs positives réduisent la précision des tirs reçus.",
+      "receivedDamage": "Réduction des dégâts",
+      "receivedDamageHelp": "Les valeurs positives réduisent les dégâts reçus.",
+      "scatterAccuracy": "Précision de dispersion",
+      "scatterAccuracyHelp": "Réduit l'angle et la distance de dispersion."
+    },
+    "settings": {
+      "scatter": "Dispersion",
+      "samples": "Échantillons de dispersion",
+      "fast": "Rapide",
+      "balanced": "Équilibré",
+      "precise": "Précis"
+    },
+    "upgrades": {
+      "heavyBarrels": "Heavy Barrels",
+      "heavyBarrelsTip": "{{rate}} cadence de rafale MG, {{range}} m de portée MG",
+      "armoredSupport": "Superior Fire Drills",
+      "armoredSupportTip": "{{damage}} dégâts, emplacements d'arme 1 et 2"
+    },
+    "formation": {
+      "modes": {
+        "default": "Par défaut",
+        "cover": "À couvert",
+        "bunched": "Groupée"
+      },
+      "directionalCover": "Couvert directionnel",
+      "directionalCoverNote": "La ligne de couvert applique uniquement les modificateurs de couvert. Elle n'a pas de hitbox et ne bloque ni n'absorbe les tirs.",
+      "title": "Formation d'infanterie",
+      "previewWeapon": "Arme de l'aperçu",
+      "previewRange": "Distance de l'aperçu",
+      "noWeapon": "Aucune arme à effet de zone",
+      "outOfRange": "Hors de portée",
+      "presets": {
+        "riflemen_us": "Riflemen",
+        "panzergrenadier_ak": "DAK Panzergrenadiers",
+        "ranger_us": "Rangers",
+        "riflemen_cover": "À couvert"
+      },
+      "canvas": "Formation d'infanterie et visée",
+      "model": "Modèle {{number}}",
+      "modelAria": "Viser le modèle {{number}} ; clic droit pour l'activer ou le désactiver",
+      "modelKeyboardHint": "Suppr ou Retour arrière pour activer ou désactiver",
+      "keyboardControls": "Commandes clavier",
+      "keyboardModelHelp": "Utilisez Tab pour atteindre un modèle et appuyez sur Entrée ou Espace pour le viser. Appuyez sur Suppr ou Retour arrière pour l'activer ou le désactiver.",
+      "groundKeyboardHelp": "Sélectionnez le schéma et appuyez sur Entrée pour viser le sol. Les flèches déplacent la visée de 1 m ; maintenez Maj pour des pas de 0,1 m.",
+      "targeted": "ciblé",
+      "active": "actif",
+      "disabled": "désactivé",
+      "hit": "Chance de toucher",
+      "avgDamage": "Dégâts moyens / tir",
+      "kill": "Chance d'élimination / tir",
+      "dragGunner": "Faites glisser pour changer la direction",
+      "gunnerAngleAria": "Direction du tireur : {{angle}}° par rapport à l'avant de l'unité",
+      "gunnerDirection": "Direction du tireur",
+      "directionHelp": "Par rapport à l'unité, orientée vers le bas dans l'aperçu.",
+      "front": "Avant",
+      "rightFlank": "Flanc droit",
+      "behind": "Arrière",
+      "leftFlank": "Flanc gauche",
+      "right": "Droite",
+      "up": "Haut",
+      "left": "Gauche",
+      "down": "Bas",
+      "help": "Cliquez sur un modèle pour viser · clic droit pour activer/désactiver un modèle · cliquez au sol pour attaquer le sol · faites glisser le tireur pour le faire pivoter",
+      "restore": "Tout rétablir",
+      "groundAim": "Point de visée au sol",
+      "unavailable": "Données de formation indisponibles ; utilisation de la disposition d'exemple de {{unit}}.",
+      "approximateCrew": "Les positions des servants sont approximatives.",
+      "crewWeapon": "Arme collective",
+      "operator": "Servant",
+      "activeModels": "{{active}} / {{total}} modèles",
+      "operatorAria": "Viser le servant ; clic droit pour l'activer ou le désactiver",
+      "metreGrid": "Grille de {{distance}} m"
     }
   }
 }

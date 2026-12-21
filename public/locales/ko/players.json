@@ -27,7 +27,12 @@
       "teamsStandings": "플레이어 카드 - {{name}} - 팀 순위",
       "teamDetails": "플레이어 카드 - {{name}} - 팀 상세",
       "tournaments": "플레이어 카드 - {{name}} - 토너먼트"
-    }
+    },
+    "hiddenByPlayer": {
+      "label": "비공개",
+      "message": "플레이어가 프로필의 이 부분을 비공개로 설정했습니다."
+    },
+    "tabDataError": "이 데이터를 불러올 수 없습니다. 나중에 다시 시도해 주세요."
   },
   "tabs": {
     "standings": "플레이어 순위",
@@ -36,7 +41,9 @@
     "activity": "활동",
     "nemesis": "천적",
     "teamsStandings": "팀 순위",
-    "tournaments": "토너먼트"
+    "tournaments": "토너먼트",
+    "settings": "설정",
+    "private": "플레이어가 비공개로 설정했습니다"
   },
   "playerInfo": {
     "bestElo": {
@@ -364,6 +371,39 @@
     },
     "ladderTournament": {
       "title": "Ladder 토너먼트"
+    },
+    "ironclad": {
+      "title": "IronClad 토너먼트",
+      "columns": {
+        "tournament": "토너먼트",
+        "division": "디비전",
+        "eventElo": "대회 ELO",
+        "result": "결과",
+        "winsLosses": "승 / 패"
+      },
+      "aggregate": {
+        "tournaments_other": "토너먼트 {{count}}회",
+        "tournaments_one": "토너먼트 {{count}}회"
+      },
+      "result": {
+        "champion": "우승",
+        "runnerUp": "준우승",
+        "eliminated": "{{round}} 탈락",
+        "inProgress": "진행 중",
+        "registered": "등록됨"
+      },
+      "match": {
+        "vs": "vs",
+        "won": "승",
+        "lost": "패",
+        "forfeit": "부전",
+        "pending": "대기 중",
+        "tbd": "미정",
+        "bye": "부전승"
+      },
+      "showMatches_other": "매치 {{count}}개 보기",
+      "showMatches_one": "매치 {{count}}개 보기",
+      "hideMatches": "매치 숨기기"
     }
   }
 }

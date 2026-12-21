@@ -11,7 +11,7 @@ BackgroundSettingsPage.getLayout = getSettingsLayout;
 export const getStaticProps = async ({ locale = "en" }) => {
   return {
     props: {
-      // The settings texts are English only, other locales fall back to English
+      // The settings texts are translated in public/locales/<locale>/settings.json
       ...(await serverSideTranslations(locale, ["common", "settings"])),
     },
   };

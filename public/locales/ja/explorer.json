@@ -245,7 +245,11 @@
     "detonationDelay": "信管",
     "detonationDelayTooltip": "着弾から爆発までの時間",
     "projectileAvoidanceArcMax": "障害物回避",
-    "projectileAvoidanceArcMaxTooltip": "武器が障害物を越えるために使用できる最大角度。障害物がない場合は {{nonCollideMinAngle}}° で射撃します。"
+    "projectileAvoidanceArcMaxTooltip": "武器が障害物を越えるために使用できる最大角度。障害物がない場合は {{nonCollideMinAngle}}° で射撃します。",
+    "accuracyVsInfantry": "対歩兵命中率",
+    "accuracyVsInfantryTooltip": "確実に命中する基本確率です。失敗した場合は代わりに散布されます。標的の「標的サイズ」が乗算されます。",
+    "accuracyVsTanks": "対戦車命中率",
+    "accuracyVsTanksTooltip": "中戦車に確実に命中する確率です。失敗した場合は代わりに散布されます。標的サイズ 20。"
   },
   "dps": {
     "meta": {
@@ -326,6 +330,113 @@
         "units": "{{raceId}} ユニット",
         "army": "{{raceId}} 軍"
       }
+    }
+  },
+  "historicalPatch": {
+    "unitUnavailable": "このユニットはパッチ {{patch}} では使用できません。",
+    "failed": "パッチ {{patch}} を読み込めませんでした。"
+  },
+  "dpsCompareUi": {
+    "patch": {
+      "label": "パッチバージョン",
+      "inherit": "比較パッチを使用",
+      "incompleteData": "古いパッチのデータは不完全な場合があります。",
+      "unitUnavailable": "このユニットは {{requested}} では使用できません。{{loaded}} を表示しています。",
+      "failed": "{{requested}} を読み込めませんでした。{{loaded}} を表示しています。",
+      "retry": "再試行"
+    },
+    "rangerPassive": "Ranger パッシブ: 命中率 +20% · 移動中射撃",
+    "compare": {
+      "title": "CoH3 DPS 計算機",
+      "vs": "対戦モード",
+      "compare": "比較モード",
+      "addUnit": "ユニットを追加",
+      "estimate": "DPS は推定値です。地形やゲーム内のばらつきにより結果が変わることがあります。"
+    },
+    "target": {
+      "infantry": "歩兵",
+      "other": "その他",
+      "fowShort": "FoW",
+      "fogOfWar": "標的が戦場の霧の中にいる",
+      "noTarget": "標的ユニットを選択してください。"
+    },
+    "modifiers": {
+      "effectiveWeaponStats": "このユニットの修正値と練度を含みます。",
+      "effectiveMovingWeaponStats": "移動中のこのユニットの修正値と練度を含みます。",
+      "receivedAccuracy": "被命中率低下",
+      "receivedAccuracyHelp": "正の値は受ける攻撃の命中率を下げます。",
+      "receivedDamage": "ダメージ軽減",
+      "receivedDamageHelp": "正の値は受けるダメージを軽減します。",
+      "scatterAccuracy": "散布精度",
+      "scatterAccuracyHelp": "散布の角度と距離を減らします。"
+    },
+    "settings": {
+      "scatter": "散布",
+      "samples": "散布サンプル数",
+      "fast": "高速",
+      "balanced": "バランス",
+      "precise": "高精度"
+    },
+    "upgrades": {
+      "heavyBarrels": "Heavy Barrels",
+      "heavyBarrelsTip": "MG バースト連射速度 {{rate}}、MG 射程 {{range}}m",
+      "armoredSupport": "Superior Fire Drills",
+      "armoredSupportTip": "ダメージ {{damage}}、ハードポイント 1 と 2"
+    },
+    "formation": {
+      "modes": {
+        "default": "標準",
+        "cover": "遮蔽",
+        "bunched": "密集"
+      },
+      "directionalCover": "方向性遮蔽",
+      "directionalCoverNote": "遮蔽線は遮蔽の修正値のみを適用します。当たり判定はなく、射撃を遮ったり吸収したりしません。",
+      "title": "歩兵の隊形",
+      "previewWeapon": "プレビュー武器",
+      "previewRange": "プレビュー射程",
+      "noWeapon": "範囲攻撃武器なし",
+      "outOfRange": "射程外",
+      "presets": {
+        "riflemen_us": "Riflemen",
+        "panzergrenadier_ak": "DAK Panzergrenadiers",
+        "ranger_us": "Rangers",
+        "riflemen_cover": "遮蔽"
+      },
+      "canvas": "歩兵の隊形と照準",
+      "model": "モデル {{number}}",
+      "modelAria": "モデル {{number}} を狙う。右クリックで切り替え",
+      "modelKeyboardHint": "Delete または Backspace で切り替え",
+      "keyboardControls": "キーボード操作",
+      "keyboardModelHelp": "Tab でモデルに移動し、Enter または Space を押すとそのモデルを狙います。Delete または Backspace で有効/無効を切り替えます。",
+      "groundKeyboardHelp": "図にフォーカスして Enter を押すと地面を狙います。矢印キーで照準を 1m ずつ移動します。Shift を押しながらで 0.1m ずつ移動します。",
+      "targeted": "標的",
+      "active": "有効",
+      "disabled": "無効",
+      "hit": "命中確率",
+      "avgDamage": "平均ダメージ / 発",
+      "kill": "撃破確率 / 発",
+      "dragGunner": "ドラッグして向きを変更",
+      "gunnerAngleAria": "射手の方向: ユニット正面から {{angle}}°",
+      "gunnerDirection": "射手の方向",
+      "directionHelp": "ユニットを基準とした方向です。プレビューではユニットは下を向いています。",
+      "front": "正面",
+      "rightFlank": "右側面",
+      "behind": "背面",
+      "leftFlank": "左側面",
+      "right": "右",
+      "up": "上",
+      "left": "左",
+      "down": "下",
+      "help": "モデルをクリックで照準 · 右クリックでモデルを切り替え · 地面をクリックで地面攻撃 · 射手をドラッグで回転",
+      "restore": "すべて元に戻す",
+      "groundAim": "地面の照準点",
+      "unavailable": "隊形データがありません。{{unit}} の配置例を使用しています。",
+      "approximateCrew": "操作員の位置はおおよそです。",
+      "crewWeapon": "操作員付き武器",
+      "operator": "操作員",
+      "activeModels": "{{active}} / {{total}} モデル",
+      "operatorAria": "操作員を狙う。右クリックで切り替え",
+      "metreGrid": "{{distance}}m グリッド"
     }
   }
 }

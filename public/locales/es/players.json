@@ -27,7 +27,12 @@
       "teamsStandings": "Tarjeta del jugador - {{name}} - Clasificación de equipos",
       "teamDetails": "Tarjeta del jugador - {{name}} - Detalles del equipo",
       "tournaments": "Tarjeta de jugador - {{name}} - Torneos"
-    }
+    },
+    "hiddenByPlayer": {
+      "label": "Privado",
+      "message": "El jugador ha hecho privada esta parte de su perfil."
+    },
+    "tabDataError": "No se pudieron cargar estos datos, inténtalo de nuevo más tarde."
   },
   "tabs": {
     "standings": "Posición del jugador",
@@ -36,7 +41,9 @@
     "activity": "Actividad",
     "nemesis": "Nemesis",
     "teamsStandings": "Clasificación de equipos",
-    "tournaments": "Torneos"
+    "tournaments": "Torneos",
+    "settings": "Configuración",
+    "private": "El jugador ha hecho esto privado"
   },
   "playerInfo": {
     "bestElo": {
@@ -329,14 +336,19 @@
       "seasons_one": "{{count}} temporada",
       "seasons_other": "{{count}} temporadas",
       "titles_one": "{{count}} título",
-      "titles_other": "{{count}} títulos"
+      "titles_other": "{{count}} títulos",
+      "tournaments_many": "{{count}} torneos",
+      "seasons_many": "{{count}} temporadas",
+      "titles_many": "{{count}} títulos"
     },
     "aggregate": {
       "seasons_one": "{{count}} temporada",
       "seasons_other": "{{count}} temporadas",
       "matches_one": "{{count}} partida",
       "matches_other": "{{count}} partidas",
-      "winRate": "{{winRate}} de victorias"
+      "winRate": "{{winRate}} de victorias",
+      "seasons_many": "{{count}} temporadas",
+      "matches_many": "{{count}} partidas"
     },
     "communityTournament": "Torneo de la comunidad",
     "visitSite": "Visitar sitio",
@@ -364,6 +376,42 @@
     },
     "ladderTournament": {
       "title": "Torneo Ladder"
-    }
+    },
+    "ironclad": {
+      "title": "Torneos IronClad",
+      "columns": {
+        "tournament": "Torneo",
+        "division": "División",
+        "eventElo": "ELO del torneo",
+        "result": "Resultado",
+        "winsLosses": "V / D"
+      },
+      "aggregate": {
+        "tournaments_one": "{{count}} torneo",
+        "tournaments_many": "{{count}} torneos",
+        "tournaments_other": "{{count}} torneos"
+      },
+      "result": {
+        "champion": "Campeón",
+        "runnerUp": "Subcampeón",
+        "eliminated": "Eliminado en {{round}}",
+        "inProgress": "En curso",
+        "registered": "Inscrito"
+      },
+      "match": {
+        "vs": "vs",
+        "won": "V",
+        "lost": "D",
+        "forfeit": "W.O.",
+        "pending": "Pendiente",
+        "tbd": "Por definir",
+        "bye": "Pase libre"
+      },
+      "showMatches_one": "Mostrar {{count}} partida",
+      "showMatches_many": "Mostrar {{count}} partidas",
+      "showMatches_other": "Mostrar {{count}} partidas",
+      "hideMatches": "Ocultar partidas"
+    },
+    "casts_many": "{{count}} retransmisiones"
   }
 }

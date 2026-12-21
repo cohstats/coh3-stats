@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "title": "{{section}} - 设置",
+    "description": "管理你的 COH3 Stats 账户、玩家卡片显示的内容以及社交链接。",
+    "keywords": []
+  },
+  "sections": {
+    "account": "账户",
+    "privacy": "隐私",
+    "socials": "社交链接",
+    "background": "档案背景"
+  },
+  "menu": {
+    "label": "设置分区",
+    "viewCard": "查看我的玩家卡片",
+    "profileFallback": "档案 {{profileID}}"
+  },
+  "load": {
+    "failedTitle": "无法加载你的设置",
+    "failedMessage": "加载设置时出现问题。",
+    "retry": "重试"
+  },
+  "notIndexed": {
+    "title": "档案尚未收录",
+    "message": "你的档案尚未被收录。请进行一场排位赛，稍后再来查看。"
+  },
+  "form": {
+    "save": "保存",
+    "savedTitle": "设置已保存",
+    "savedMessage": "你的更改已保存。",
+    "saveFailed": "保存失败，请重试。",
+    "errorTitle": "你的更改未保存",
+    "publicDelay": "已保存的更改将在 15 分钟内显示在你的公开玩家卡片上。",
+    "unsavedChanges": "你有未保存的更改。确定不保存就离开此页面吗？"
+  },
+  "account": {
+    "intro": "你当前登录的 Steam 账户及其关联的英雄连3档案。",
+    "viewCard": "查看我的玩家卡片",
+    "steamId": "Steam ID",
+    "profileId": "档案 ID",
+    "logoutTitle": "退出登录",
+    "logoutDescription": "结束你在此浏览器中的会话。在共享或公共电脑上请使用此功能。",
+    "logout": "退出登录"
+  },
+  "privacy": {
+    "intro": "选择你的玩家卡片显示哪些内容。",
+    "switchOn": "显示",
+    "switchOff": "隐藏",
+    "groups": {
+      "playerCard": "玩家卡片与统计",
+      "matches": "比赛"
+    },
+    "note": "这些设置控制 coh3stats.com 在你的玩家卡片上向所有人显示的内容。比赛和排行榜数据来自 Relic 的公开 API，可能仍会在其他地方可见。",
+    "keys": {
+      "activity": {
+        "label": "显示活动图表",
+        "description": "活动标签页和主卡片小组件。"
+      },
+      "nemesis": {
+        "label": "显示宿敌",
+        "description": "宿敌标签页和主卡片小组件。"
+      },
+      "detailedStats": {
+        "label": "显示详细统计",
+        "description": "详细统计标签页以及克制和地图小组件。"
+      },
+      "teamStandings": {
+        "label": "显示队伍排名",
+        "description": "队伍排名标签页和主卡片上的顶尖队伍。"
+      },
+      "customMatches": {
+        "label": "显示自定义比赛",
+        "description": "最近比赛中非自动匹配的游戏。",
+        "note": "如果需要隐藏锦标赛中的结果，请关闭此项。"
+      }
+    }
+  },
+  "socials": {
+    "intro": "将你的频道和档案链接到玩家卡片。",
+    "placeholder": "用户名",
+    "pasteHint": "输入你的用户名，或粘贴你的档案链接。清空字段并保存即可移除链接。",
+    "discordHint": "用户名，以文本形式显示",
+    "openProfile": "打开档案",
+    "openProfileTitle": "在新标签页中打开你的 {{platform}} 档案",
+    "rules": {
+      "twitch": "4 至 25 个字符：英文字母、数字和下划线。",
+      "youtube": "3 至 30 个字符：英文字母、数字、点、连字符和下划线。",
+      "x": "1 至 15 个字符：英文字母、数字和下划线。",
+      "reddit": "3 至 20 个字符：英文字母、数字、连字符和下划线。",
+      "discord": "2 至 32 个字符：小写英文字母、数字、点和下划线。",
+      "tiktok": "2 至 24 个字符：英文字母、数字、点和下划线。",
+      "instagram": "1 至 30 个字符：英文字母、数字、点和下划线。",
+      "bluesky": "3 至 64 个字符：英文字母、数字、点和连字符，例如 name.bsky.social。"
+    }
+  },
+  "background": {
+    "intro": "在宽屏上显示于玩家卡片的两侧。",
+    "label": "选择背景",
+    "none": {
+      "label": "无",
+      "description": "无背景"
+    },
+    "custom": {
+      "label": "自定义",
+      "description": "你自己的一对图片"
+    },
+    "preview": "预览"
+  }
+}

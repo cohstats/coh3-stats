@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "title": "{{section}} - Einstellungen",
+    "description": "Verwalte dein COH3 Stats-Konto, was deine Spielerkarte anzeigt und deine Social-Media-Links.",
+    "keywords": []
+  },
+  "sections": {
+    "account": "Konto",
+    "privacy": "Privatsphäre",
+    "socials": "Social-Media-Links",
+    "background": "Profilhintergrund"
+  },
+  "menu": {
+    "label": "Einstellungsbereiche",
+    "viewCard": "Meine Spielerkarte ansehen",
+    "profileFallback": "Profil {{profileID}}"
+  },
+  "load": {
+    "failedTitle": "Deine Einstellungen konnten nicht geladen werden",
+    "failedMessage": "Beim Laden deiner Einstellungen ist etwas schiefgelaufen.",
+    "retry": "Erneut versuchen"
+  },
+  "notIndexed": {
+    "title": "Profil noch nicht indexiert",
+    "message": "Dein Profil wurde noch nicht indexiert. Spiele ein Ranglistenspiel und schau später wieder vorbei."
+  },
+  "form": {
+    "save": "Speichern",
+    "savedTitle": "Einstellungen gespeichert",
+    "savedMessage": "Deine Änderungen wurden gespeichert.",
+    "saveFailed": "Speichern fehlgeschlagen. Bitte versuche es erneut.",
+    "errorTitle": "Deine Änderungen wurden nicht gespeichert",
+    "publicDelay": "Gespeicherte Änderungen erscheinen innerhalb von 15 Minuten auf deiner öffentlichen Spielerkarte.",
+    "unsavedChanges": "Du hast ungespeicherte Änderungen. Diese Seite verlassen, ohne sie zu speichern?"
+  },
+  "account": {
+    "intro": "Das Steam-Konto, mit dem du angemeldet bist, und das damit verknüpfte Company of Heroes 3-Profil.",
+    "viewCard": "Meine Spielerkarte ansehen",
+    "steamId": "Steam-ID",
+    "profileId": "Profil-ID",
+    "logoutTitle": "Abmelden",
+    "logoutDescription": "Beendet deine Sitzung in diesem Browser. Nutze dies an einem gemeinsam genutzten oder öffentlichen Computer.",
+    "logout": "Abmelden"
+  },
+  "privacy": {
+    "intro": "Wähle aus, was deine Spielerkarte anzeigt.",
+    "switchOn": "SICHTBAR",
+    "switchOff": "VERBORGEN",
+    "groups": {
+      "playerCard": "Spielerkarte & Statistiken",
+      "matches": "Spiele"
+    },
+    "note": "Diese Einstellungen legen fest, was coh3stats.com auf deiner Spielerkarte für alle anzeigt. Spiel- und Ranglistendaten stammen aus der öffentlichen API von Relic und können anderswo weiterhin sichtbar sein.",
+    "keys": {
+      "activity": {
+        "label": "Aktivitätsdiagramme anzeigen",
+        "description": "Aktivitäts-Tab und Widget auf der Hauptkarte."
+      },
+      "nemesis": {
+        "label": "Nemesis anzeigen",
+        "description": "Nemesis-Tab und Widget auf der Hauptkarte."
+      },
+      "detailedStats": {
+        "label": "Detaillierte Statistiken anzeigen",
+        "description": "Tab mit detaillierten Statistiken sowie Konter- und Karten-Widgets."
+      },
+      "teamStandings": {
+        "label": "Team-Ranglisten anzeigen",
+        "description": "Team-Ranglisten-Tab und Top-Teams auf der Hauptkarte."
+      },
+      "customMatches": {
+        "label": "Benutzerdefinierte Spiele anzeigen",
+        "description": "Spiele außerhalb des Automatch in deinen letzten Spielen.",
+        "note": "Deaktiviere dies, wenn du die Ergebnisse in Turnieren verbergen musst."
+      }
+    }
+  },
+  "socials": {
+    "intro": "Verknüpfe deine Kanäle und Profile mit deiner Spielerkarte.",
+    "placeholder": "Benutzername",
+    "pasteHint": "Gib deinen Benutzernamen ein oder füge den Link zu deinem Profil ein. Leere ein Feld und speichere, um den Link zu entfernen.",
+    "discordHint": "Benutzername, als Text angezeigt",
+    "openProfile": "Profil öffnen",
+    "openProfileTitle": "Dein {{platform}}-Profil in einem neuen Tab öffnen",
+    "rules": {
+      "twitch": "4 bis 25 Zeichen: Buchstaben A–Z, Zahlen und Unterstriche.",
+      "youtube": "3 bis 30 Zeichen: Buchstaben A–Z, Zahlen, Punkte, Bindestriche und Unterstriche.",
+      "x": "1 bis 15 Zeichen: Buchstaben A–Z, Zahlen und Unterstriche.",
+      "reddit": "3 bis 20 Zeichen: Buchstaben A–Z, Zahlen, Bindestriche und Unterstriche.",
+      "discord": "2 bis 32 Zeichen: Kleinbuchstaben a–z, Zahlen, Punkte und Unterstriche.",
+      "tiktok": "2 bis 24 Zeichen: Buchstaben A–Z, Zahlen, Punkte und Unterstriche.",
+      "instagram": "1 bis 30 Zeichen: Buchstaben A–Z, Zahlen, Punkte und Unterstriche.",
+      "bluesky": "3 bis 64 Zeichen: Buchstaben A–Z, Zahlen, Punkte und Bindestriche, z. B. name.bsky.social."
+    }
+  },
+  "background": {
+    "intro": "Wird auf breiten Bildschirmen an den Seiten deiner Spielerkarte angezeigt.",
+    "label": "Hintergrund wählen",
+    "none": {
+      "label": "Keiner",
+      "description": "Kein Hintergrund"
+    },
+    "custom": {
+      "label": "Eigener",
+      "description": "Dein eigenes Bilderpaar"
+    },
+    "preview": "Vorschau"
+  }
+}

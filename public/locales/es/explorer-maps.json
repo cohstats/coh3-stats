@@ -28,7 +28,8 @@
     "searchPlaceholder": "Buscar mapas",
     "lobbyOnly": "En la sala actual",
     "mapCount_one": "{{count}} mapa",
-    "mapCount_other": "{{count}} mapas"
+    "mapCount_other": "{{count}} mapas",
+    "mapCount_many": "{{count}} mapas"
   },
   "modes": {
     "1v1": "1vs1",
@@ -54,7 +55,12 @@
     "notInLobby": "No está en la sala",
     "notInLobbyTooltip": "Este mapa no se puede seleccionar en la sala de espera del juego.",
     "mapSize": "{{width}} × {{height}}",
-    "mapSizeTooltip": "Tamaño del mapa"
+    "mapSizeTooltip": "Tamaño del mapa",
+    "players_many": "{{count}} jugadores",
+    "winRates_one": "Eje {{axis}} · Aliados {{allies}} · {{games}} partida",
+    "winRates_many": "Eje {{axis}} · Aliados {{allies}} · {{games}} partidas",
+    "winRates_other": "Eje {{axis}} · Aliados {{allies}} · {{games}} partidas",
+    "winRatesTooltip": "Tasa de victorias en el último parche {{patch}}"
   },
   "points": {
     "victory": "Puntos de victoria",
@@ -118,6 +124,10 @@
     "pointRevertTime": "Tiempo de reversión: {{value}}s",
     "pointSecureRadius": "Radio seguro: {{value}}",
     "startingPositionTooltip": "Equipo {{team}} - jugador {{position}}",
-    "playerPositionTooltip": "Jugador {{position}}"
+    "playerPositionTooltip": "Jugador {{position}}",
+    "teamComposition": "{{map}} - {{mode}} Composición de equipos",
+    "teamCompositionInfo_one": "Último parche {{patch}} · {{games}} partida",
+    "teamCompositionInfo_many": "Último parche {{patch}} · {{games}} partidas",
+    "teamCompositionInfo_other": "Último parche {{patch}} · {{games}} partidas"
   }
 }

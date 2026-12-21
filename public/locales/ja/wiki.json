@@ -77,5 +77,7 @@
     "accuracy-scatter": "命中率と散布の解説",
     "cover": "遮蔽物の仕組み",
     "territory-capture": "プロのように領域を占領する"
-  }
+  },
+  "articleCount_one": "{{count}} 件の記事",
+  "tipCount_one": "{{count}} 件のヒント"
 }

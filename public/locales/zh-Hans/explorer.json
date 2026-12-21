@@ -240,7 +240,11 @@
     "detonationDelay": "引信",
     "detonationDelayTooltip": "命中与引爆之间的时间",
     "projectileAvoidanceArcMax": "障碍规避",
-    "projectileAvoidanceArcMaxTooltip": "武器用于规避障碍物的最大角度。没有障碍物时以 {{nonCollideMinAngle}}° 开火。"
+    "projectileAvoidanceArcMaxTooltip": "武器用于规避障碍物的最大角度。没有障碍物时以 {{nonCollideMinAngle}}° 开火。",
+    "accuracyVsInfantry": "对步兵精度",
+    "accuracyVsInfantryTooltip": "保证命中的基础几率，如果失败则改为散布。乘以目标的\"目标大小\"。",
+    "accuracyVsTanks": "对坦克精度",
+    "accuracyVsTanksTooltip": "对中型坦克保证命中的几率，如果失败则改为散布。目标大小为 20。"
   },
   "dps": {
     "meta": {
@@ -321,6 +325,113 @@
         "units": "{{raceId}} 单位",
         "army": "{{raceId}} 军队"
       }
+    }
+  },
+  "historicalPatch": {
+    "unitUnavailable": "该单位在补丁 {{patch}} 中不可用。",
+    "failed": "无法加载补丁 {{patch}}。"
+  },
+  "dpsCompareUi": {
+    "patch": {
+      "label": "补丁版本",
+      "inherit": "使用对比补丁",
+      "incompleteData": "旧补丁的数据可能不完整。",
+      "unitUnavailable": "该单位在 {{requested}} 中不可用。正在显示 {{loaded}}。",
+      "failed": "无法加载 {{requested}}。正在显示 {{loaded}}。",
+      "retry": "重试"
+    },
+    "rangerPassive": "Ranger 被动：精度 +20% · 移动中射击",
+    "compare": {
+      "title": "CoH3 DPS计算器",
+      "vs": "对战模式",
+      "compare": "对比模式",
+      "addUnit": "添加单位",
+      "estimate": "DPS 为估算值；地形和游戏内的随机性可能会改变结果。"
+    },
+    "target": {
+      "infantry": "步兵",
+      "other": "其他",
+      "fowShort": "迷雾",
+      "fogOfWar": "目标位于战争迷雾中",
+      "noTarget": "请选择目标单位。"
+    },
+    "modifiers": {
+      "effectiveWeaponStats": "包含该单位的修正值和老兵等级。",
+      "effectiveMovingWeaponStats": "包含该单位移动时的修正值和老兵等级。",
+      "receivedAccuracy": "更难被命中",
+      "receivedAccuracyHelp": "正值会降低受到攻击的精度。",
+      "receivedDamage": "伤害减免",
+      "receivedDamageHelp": "正值会降低受到的伤害。",
+      "scatterAccuracy": "散布精度",
+      "scatterAccuracyHelp": "降低散布角度和距离。"
+    },
+    "settings": {
+      "scatter": "散布",
+      "samples": "散布采样数",
+      "fast": "快速",
+      "balanced": "均衡",
+      "precise": "精确"
+    },
+    "upgrades": {
+      "heavyBarrels": "Heavy Barrels",
+      "heavyBarrelsTip": "机枪连发射速 {{rate}}，机枪射程 {{range}}m",
+      "armoredSupport": "Superior Fire Drills",
+      "armoredSupportTip": "伤害 {{damage}}，武器槽 1 和 2"
+    },
+    "formation": {
+      "modes": {
+        "default": "默认",
+        "cover": "掩体",
+        "bunched": "密集"
+      },
+      "directionalCover": "方向性掩体",
+      "directionalCoverNote": "掩体线仅应用掩体修正值。它没有碰撞体积，不会阻挡或吸收射击。",
+      "title": "步兵阵型",
+      "previewWeapon": "预览武器",
+      "previewRange": "预览距离",
+      "noWeapon": "无范围伤害武器",
+      "outOfRange": "超出射程",
+      "presets": {
+        "riflemen_us": "Riflemen",
+        "panzergrenadier_ak": "DAK Panzergrenadiers",
+        "ranger_us": "Rangers",
+        "riflemen_cover": "掩体"
+      },
+      "canvas": "步兵阵型与瞄准",
+      "model": "模型 {{number}}",
+      "modelAria": "瞄准模型 {{number}}；右键切换",
+      "modelKeyboardHint": "按 Delete 或 Backspace 切换",
+      "keyboardControls": "键盘操作",
+      "keyboardModelHelp": "按 Tab 移到模型上，按 Enter 或 Space 进行瞄准。按 Delete 或 Backspace 启用或禁用该模型。",
+      "groundKeyboardHelp": "聚焦图示后按 Enter 瞄准地面。方向键每次移动瞄准点 1m；按住 Shift 则每次移动 0.1m。",
+      "targeted": "已瞄准",
+      "active": "启用",
+      "disabled": "禁用",
+      "hit": "命中几率",
+      "avgDamage": "平均伤害 / 发",
+      "kill": "击杀几率 / 发",
+      "dragGunner": "拖动以改变方向",
+      "gunnerAngleAria": "射手方向：距单位正面 {{angle}}°",
+      "gunnerDirection": "射手方向",
+      "directionHelp": "相对于单位，预览中单位朝下。",
+      "front": "正面",
+      "rightFlank": "右侧",
+      "behind": "背面",
+      "leftFlank": "左侧",
+      "right": "右",
+      "up": "上",
+      "left": "左",
+      "down": "下",
+      "help": "点击模型瞄准 · 右键切换模型 · 点击地面攻击地面 · 拖动射手旋转",
+      "restore": "全部恢复",
+      "groundAim": "地面瞄准点",
+      "unavailable": "阵型数据不可用；正在使用 {{unit}} 的示例布局。",
+      "approximateCrew": "操作手位置为近似值。",
+      "crewWeapon": "班组武器",
+      "operator": "操作手",
+      "activeModels": "{{active}} / {{total}} 个模型",
+      "operatorAria": "瞄准操作手；右键切换",
+      "metreGrid": "{{distance}}m 网格"
     }
   }
 }

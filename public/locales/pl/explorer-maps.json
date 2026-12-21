@@ -58,7 +58,12 @@
     "notInLobby": "Poza lobby",
     "notInLobbyTooltip": "Tej mapy nie można wybrać w lobby w grze.",
     "mapSize": "{{width}} × {{height}}",
-    "mapSizeTooltip": "Rozmiar mapy"
+    "mapSizeTooltip": "Rozmiar mapy",
+    "winRates_one": "Oś {{axis}} · Alianci {{allies}} · {{games}} gra",
+    "winRates_few": "Oś {{axis}} · Alianci {{allies}} · {{games}} gry",
+    "winRates_many": "Oś {{axis}} · Alianci {{allies}} · {{games}} gier",
+    "winRates_other": "Oś {{axis}} · Alianci {{allies}} · {{games}} gry",
+    "winRatesTooltip": "Procent wygranych w najnowszym patchu {{patch}}"
   },
   "points": {
     "victory": "Punkty zwycięstwa",
@@ -122,6 +127,11 @@
     "pointRevertTime": "Czas neutralizacji: {{value}} s",
     "pointSecureRadius": "Promień zabezpieczenia: {{value}}",
     "startingPositionTooltip": "Drużyna {{team}} - gracz {{position}}",
-    "playerPositionTooltip": "Gracz {{position}}"
+    "playerPositionTooltip": "Gracz {{position}}",
+    "teamComposition": "{{map}} - {{mode}} Skład drużyn",
+    "teamCompositionInfo_one": "Najnowszy patch {{patch}} · {{games}} gra",
+    "teamCompositionInfo_few": "Najnowszy patch {{patch}} · {{games}} gry",
+    "teamCompositionInfo_many": "Najnowszy patch {{patch}} · {{games}} gier",
+    "teamCompositionInfo_other": "Najnowszy patch {{patch}} · {{games}} gry"
   }
 }

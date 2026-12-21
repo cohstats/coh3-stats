@@ -27,7 +27,12 @@
       "teamsStandings": "Karta hráče - {{name}} - Týmové žebříčky",
       "teamDetails": "Karta hráče - {{name}} - Detaily týmu",
       "tournaments": "Karta hráče - {{name}} - Turnaje"
-    }
+    },
+    "hiddenByPlayer": {
+      "label": "Soukromé",
+      "message": "Hráč nastavil tuto část svého profilu jako soukromou."
+    },
+    "tabDataError": "Tato data se nepodařilo načíst, zkuste to prosím později."
   },
   "tabs": {
     "standings": "Žebříčky hráče",
@@ -36,7 +41,9 @@
     "activity": "Aktivita",
     "nemesis": "Nemesis",
     "teamsStandings": "Týmové žebříčky",
-    "tournaments": "Turnaje"
+    "tournaments": "Turnaje",
+    "settings": "Nastavení",
+    "private": "Hráč toto nastavil jako soukromé"
   },
   "playerInfo": {
     "bestElo": {
@@ -376,6 +383,43 @@
     },
     "ladderTournament": {
       "title": "Ladder turnaj"
+    },
+    "ironclad": {
+      "title": "Turnaje IronClad",
+      "columns": {
+        "tournament": "Turnaj",
+        "division": "Divize",
+        "eventElo": "ELO turnaje",
+        "result": "Výsledek",
+        "winsLosses": "V / P"
+      },
+      "aggregate": {
+        "tournaments_one": "{{count}} turnaj",
+        "tournaments_few": "{{count}} turnaje",
+        "tournaments_many": "{{count}} turnaje",
+        "tournaments_other": "{{count}} turnajů"
+      },
+      "result": {
+        "champion": "Šampion",
+        "runnerUp": "Finalista",
+        "eliminated": "Vyřazení: {{round}}",
+        "inProgress": "Probíhá",
+        "registered": "Přihlášen(a)"
+      },
+      "match": {
+        "vs": "vs",
+        "won": "V",
+        "lost": "P",
+        "forfeit": "Kont.",
+        "pending": "Čeká",
+        "tbd": "Neurčeno",
+        "bye": "Volný los"
+      },
+      "showMatches_one": "Zobrazit {{count}} zápas",
+      "showMatches_few": "Zobrazit {{count}} zápasy",
+      "showMatches_many": "Zobrazit {{count}} zápasu",
+      "showMatches_other": "Zobrazit {{count}} zápasů",
+      "hideMatches": "Skrýt zápasy"
     }
   }
 }

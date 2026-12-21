@@ -77,5 +77,7 @@
     "accuracy-scatter": "명중률과 탄 퍼짐 설명",
     "cover": "엄폐의 작동 방식",
     "territory-capture": "프로처럼 영토 점령하기"
-  }
+  },
+  "articleCount_one": "기사 {{count}}개",
+  "tipCount_one": "팁 {{count}}개"
 }

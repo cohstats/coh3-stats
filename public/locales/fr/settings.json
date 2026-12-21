@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "title": "{{section}} - Paramètres",
+    "description": "Gérez votre compte COH3 Stats, ce qu'affiche votre fiche joueur et vos liens vers les réseaux sociaux.",
+    "keywords": []
+  },
+  "sections": {
+    "account": "Compte",
+    "privacy": "Confidentialité",
+    "socials": "Réseaux sociaux",
+    "background": "Arrière-plan du profil"
+  },
+  "menu": {
+    "label": "Sections des paramètres",
+    "viewCard": "Voir ma fiche joueur",
+    "profileFallback": "Profil {{profileID}}"
+  },
+  "load": {
+    "failedTitle": "Impossible de charger vos paramètres",
+    "failedMessage": "Une erreur s'est produite lors du chargement de vos paramètres.",
+    "retry": "Réessayer"
+  },
+  "notIndexed": {
+    "title": "Profil pas encore indexé",
+    "message": "Votre profil n'a pas encore été indexé. Jouez une partie classée et revenez plus tard."
+  },
+  "form": {
+    "save": "Enregistrer",
+    "savedTitle": "Paramètres enregistrés",
+    "savedMessage": "Vos modifications ont été enregistrées.",
+    "saveFailed": "L'enregistrement a échoué. Veuillez réessayer.",
+    "errorTitle": "Vos modifications n'ont pas été enregistrées",
+    "publicDelay": "Les modifications enregistrées apparaissent sur votre fiche joueur publique sous 15 minutes.",
+    "unsavedChanges": "Vous avez des modifications non enregistrées. Quitter cette page sans les enregistrer ?"
+  },
+  "account": {
+    "intro": "Le compte Steam avec lequel vous êtes connecté et le profil Company of Heroes 3 qui y est associé.",
+    "viewCard": "Voir ma fiche joueur",
+    "steamId": "ID Steam",
+    "profileId": "ID du profil",
+    "logoutTitle": "Se déconnecter",
+    "logoutDescription": "Met fin à votre session dans ce navigateur. À utiliser sur un ordinateur partagé ou public.",
+    "logout": "Se déconnecter"
+  },
+  "privacy": {
+    "intro": "Choisissez ce qu'affiche votre fiche joueur.",
+    "switchOn": "AFFICHÉ",
+    "switchOff": "MASQUÉ",
+    "groups": {
+      "playerCard": "Fiche joueur et statistiques",
+      "matches": "Parties"
+    },
+    "note": "Ces paramètres déterminent ce que coh3stats.com affiche sur votre fiche joueur, pour tout le monde. Les données de parties et de classement proviennent de l'API publique de Relic et peuvent rester visibles ailleurs.",
+    "keys": {
+      "activity": {
+        "label": "Afficher les graphiques d'activité",
+        "description": "Onglet Activité et widget de la fiche principale."
+      },
+      "nemesis": {
+        "label": "Afficher la némésis",
+        "description": "Onglet Némésis et widget de la fiche principale."
+      },
+      "detailedStats": {
+        "label": "Afficher les stats détaillées",
+        "description": "Onglet Stats détaillées et widgets de contres et de cartes."
+      },
+      "teamStandings": {
+        "label": "Afficher les classements d'équipe",
+        "description": "Onglet Équipes et meilleures équipes sur la fiche principale."
+      },
+      "customMatches": {
+        "label": "Afficher les parties personnalisées",
+        "description": "Parties hors automatch dans vos parties récentes.",
+        "note": "Désactivez cette option si vous devez masquer vos résultats en tournoi."
+      }
+    }
+  },
+  "socials": {
+    "intro": "Associez vos chaînes et profils à votre fiche joueur.",
+    "placeholder": "identifiant",
+    "pasteHint": "Saisissez votre identifiant ou collez le lien vers votre profil. Videz un champ et enregistrez pour supprimer le lien.",
+    "discordHint": "Nom d'utilisateur, affiché sous forme de texte",
+    "openProfile": "Ouvrir le profil",
+    "openProfileTitle": "Ouvrir votre profil {{platform}} dans un nouvel onglet",
+    "rules": {
+      "twitch": "4 à 25 caractères : lettres A–Z, chiffres et tirets bas.",
+      "youtube": "3 à 30 caractères : lettres A–Z, chiffres, points, tirets et tirets bas.",
+      "x": "1 à 15 caractères : lettres A–Z, chiffres et tirets bas.",
+      "reddit": "3 à 20 caractères : lettres A–Z, chiffres, tirets et tirets bas.",
+      "discord": "2 à 32 caractères : lettres minuscules a–z, chiffres, points et tirets bas.",
+      "tiktok": "2 à 24 caractères : lettres A–Z, chiffres, points et tirets bas.",
+      "instagram": "1 à 30 caractères : lettres A–Z, chiffres, points et tirets bas.",
+      "bluesky": "3 à 64 caractères : lettres A–Z, chiffres, points et tirets, par ex. name.bsky.social."
+    }
+  },
+  "background": {
+    "intro": "Affiché sur les côtés de votre fiche joueur sur les écrans larges.",
+    "label": "Choisir un arrière-plan",
+    "none": {
+      "label": "Aucun",
+      "description": "Pas d'arrière-plan"
+    },
+    "custom": {
+      "label": "Personnalisé",
+      "description": "Votre propre paire d'images"
+    },
+    "preview": "Aperçu"
+  }
+}

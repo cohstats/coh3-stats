@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "title": "{{section}} - 設定",
+    "description": "COH3 Stats のアカウント、プレイヤーカードの表示内容、ソーシャルリンクを管理します。",
+    "keywords": []
+  },
+  "sections": {
+    "account": "アカウント",
+    "privacy": "プライバシー",
+    "socials": "ソーシャルリンク",
+    "background": "プロフィール背景"
+  },
+  "menu": {
+    "label": "設定セクション",
+    "viewCard": "自分のプレイヤーカードを見る",
+    "profileFallback": "プロフィール {{profileID}}"
+  },
+  "load": {
+    "failedTitle": "設定を読み込めませんでした",
+    "failedMessage": "設定の読み込み中に問題が発生しました。",
+    "retry": "再試行"
+  },
+  "notIndexed": {
+    "title": "プロフィールはまだ登録されていません",
+    "message": "あなたのプロフィールはまだ登録されていません。ランクマッチをプレイして、後でもう一度確認してください。"
+  },
+  "form": {
+    "save": "保存",
+    "savedTitle": "設定を保存しました",
+    "savedMessage": "変更を保存しました。",
+    "saveFailed": "保存に失敗しました。もう一度お試しください。",
+    "errorTitle": "変更は保存されませんでした",
+    "publicDelay": "保存した変更は 15 分以内に公開プレイヤーカードに反映されます。",
+    "unsavedChanges": "保存されていない変更があります。保存せずにこのページを離れますか？"
+  },
+  "account": {
+    "intro": "ログイン中の Steam アカウントと、それに紐付けられた Company of Heroes 3 のプロフィールです。",
+    "viewCard": "自分のプレイヤーカードを見る",
+    "steamId": "Steam ID",
+    "profileId": "プロフィール ID",
+    "logoutTitle": "ログアウト",
+    "logoutDescription": "このブラウザーでのセッションを終了します。共有または公共のコンピューターで使用してください。",
+    "logout": "ログアウト"
+  },
+  "privacy": {
+    "intro": "プレイヤーカードに表示する内容を選択します。",
+    "switchOn": "表示",
+    "switchOff": "非表示",
+    "groups": {
+      "playerCard": "プレイヤーカードと統計",
+      "matches": "試合"
+    },
+    "note": "これらの設定は、coh3stats.com があなたのプレイヤーカードに表示する内容を全員に対して制御します。試合とリーダーボードのデータは Relic の公開 API から取得されるため、他の場所では引き続き閲覧できる場合があります。",
+    "keys": {
+      "activity": {
+        "label": "アクティビティのグラフを表示",
+        "description": "アクティビティタブとメインカードのウィジェット。"
+      },
+      "nemesis": {
+        "label": "宿敵を表示",
+        "description": "宿敵タブとメインカードのウィジェット。"
+      },
+      "detailedStats": {
+        "label": "詳細統計を表示",
+        "description": "詳細統計タブ、カウンターとマップのウィジェット。"
+      },
+      "teamStandings": {
+        "label": "チーム成績を表示",
+        "description": "チーム成績タブとメインカードの上位チーム。"
+      },
+      "customMatches": {
+        "label": "カスタムマッチを表示",
+        "description": "最近の試合に含まれるオートマッチ以外の試合。",
+        "note": "トーナメントの結果を隠す必要がある場合は無効にしてください。"
+      }
+    }
+  },
+  "socials": {
+    "intro": "チャンネルやプロフィールをプレイヤーカードにリンクします。",
+    "placeholder": "ハンドル",
+    "pasteHint": "ハンドルを入力するか、プロフィールのリンクを貼り付けてください。リンクを削除するには、フィールドを空にして保存します。",
+    "discordHint": "ユーザー名（テキストとして表示）",
+    "openProfile": "プロフィールを開く",
+    "openProfileTitle": "{{platform}} のプロフィールを新しいタブで開く",
+    "rules": {
+      "twitch": "4〜25 文字：英字、数字、アンダースコア。",
+      "youtube": "3〜30 文字：英字、数字、ドット、ハイフン、アンダースコア。",
+      "x": "1〜15 文字：英字、数字、アンダースコア。",
+      "reddit": "3〜20 文字：英字、数字、ハイフン、アンダースコア。",
+      "discord": "2〜32 文字：英小文字、数字、ドット、アンダースコア。",
+      "tiktok": "2〜24 文字：英字、数字、ドット、アンダースコア。",
+      "instagram": "1〜30 文字：英字、数字、ドット、アンダースコア。",
+      "bluesky": "3〜64 文字：英字、数字、ドット、ハイフン（例: name.bsky.social）。"
+    }
+  },
+  "background": {
+    "intro": "ワイド画面ではプレイヤーカードの両側に表示されます。",
+    "label": "背景を選択",
+    "none": {
+      "label": "なし",
+      "description": "背景なし"
+    },
+    "custom": {
+      "label": "カスタム",
+      "description": "自分で用意した画像のペア"
+    },
+    "preview": "プレビュー"
+  }
+}

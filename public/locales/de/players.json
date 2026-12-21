@@ -27,7 +27,12 @@
       "teamsStandings": "Spielerkarte - {{name}} - Team-Ranglisten",
       "teamDetails": "Spielerkarte - {{name}} - Team-Details",
       "tournaments": "Spielerkarte - {{name}} - Turniere"
-    }
+    },
+    "hiddenByPlayer": {
+      "label": "Privat",
+      "message": "Der Spieler hat diesen Teil seines Profils auf privat gestellt."
+    },
+    "tabDataError": "Diese Daten konnten nicht geladen werden, bitte versuche es später erneut."
   },
   "tabs": {
     "standings": "Spieler-Ranglisten",
@@ -36,7 +41,9 @@
     "activity": "Aktivität",
     "nemesis": "Nemesis",
     "teamsStandings": "Team-Ranglisten",
-    "tournaments": "Turniere"
+    "tournaments": "Turniere",
+    "settings": "Einstellungen",
+    "private": "Der Spieler hat dies auf privat gestellt"
   },
   "playerInfo": {
     "bestElo": {
@@ -364,6 +371,39 @@
     },
     "ladderTournament": {
       "title": "Ladder-Turnier"
+    },
+    "ironclad": {
+      "title": "IronClad-Turniere",
+      "columns": {
+        "tournament": "Turnier",
+        "division": "Division",
+        "eventElo": "Turnier-ELO",
+        "result": "Ergebnis",
+        "winsLosses": "S / N"
+      },
+      "aggregate": {
+        "tournaments_one": "{{count}} Turnier",
+        "tournaments_other": "{{count}} Turniere"
+      },
+      "result": {
+        "champion": "Champion",
+        "runnerUp": "Zweiter Platz",
+        "eliminated": "Ausgeschieden in {{round}}",
+        "inProgress": "Läuft",
+        "registered": "Angemeldet"
+      },
+      "match": {
+        "vs": "vs",
+        "won": "S",
+        "lost": "N",
+        "forfeit": "W/O",
+        "pending": "Ausstehend",
+        "tbd": "Offen",
+        "bye": "Freilos"
+      },
+      "showMatches_one": "{{count}} Spiel anzeigen",
+      "showMatches_other": "{{count}} Spiele anzeigen",
+      "hideMatches": "Spiele ausblenden"
     }
   }
 }

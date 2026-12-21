@@ -79,5 +79,7 @@
     "accuracy-scatter": "Précision et dispersion expliquées",
     "cover": "Comment fonctionne le couvert",
     "territory-capture": "Capturer le territoire comme un pro"
-  }
+  },
+  "articleCount_many": "{{count}} articles",
+  "tipCount_many": "{{count}} astuces"
 }

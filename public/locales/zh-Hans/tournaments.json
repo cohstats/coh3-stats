@@ -5,7 +5,11 @@
     "leagueTitle": "Ladder Tournament - Standings & Casts",
     "leagueDescription": "Standings, champions and casted matches of the Ladder Tournament, a Company of Heroes 3 community team ladder.",
     "seasonTitle": "Ladder Tournament Season {{season}} - Standings & Casts",
-    "seasonDescription": "Standings, champions and casted matches of the Ladder Tournament Season {{season}}, a Company of Heroes 3 community team ladder."
+    "seasonDescription": "Standings, champions and casted matches of the Ladder Tournament Season {{season}}, a Company of Heroes 3 community team ladder.",
+    "ironcladTitle": "IronClad 锦标赛 - 对阵表与冠军",
+    "ironcladDescription": "IronClad 锦标赛的分组、对阵表和冠军。这是采用经验证 ELO 分组的英雄连3 1v1 锦标赛。",
+    "ironcladTournamentTitle": "{{name}} - IronClad 锦标赛对阵表",
+    "ironcladTournamentDescription": "IronClad 锦标赛 {{name}} 的分组、对阵表、结果和参赛者。这是采用经验证 ELO 分组的英雄连3 1v1 锦标赛。"
   },
   "hub": {
     "title": "Tournaments",
@@ -25,7 +29,14 @@
     "recentSeasons": "Recent seasons",
     "openSeason": "Open season",
     "allSeasons": "All seasons",
-    "ladderDates": "Ladder {{dates}}"
+    "ladderDates": "Ladder {{dates}}",
+    "openTournament": "打开锦标赛",
+    "allTournaments": "所有锦标赛",
+    "register": "报名",
+    "currentTournament": "当前锦标赛",
+    "latestTournament": "最新锦标赛",
+    "lastChampions": "{{name}} 冠军",
+    "recentTournaments": "近期锦标赛"
   },
   "tournaments": {
     "ladderTournament": {
@@ -112,6 +123,58 @@
       "challenge": "Teams can challenge up to {{positions}} positions above, have {{hours}} hours to respond and {{days}} days to play the match.",
       "rematch": "A rematch is possible after {{days}} days or {{matches}} other matches, a team is inactive after {{inactivity}} days without a match.",
       "formatShortValue": "Ladder Bo{{ladder}} · playoffs Bo{{playoffs}}"
+    }
+  },
+  "metadata": {
+    "oneVsOne": "1v1",
+    "verifiedEloDivisions": "经验证的 ELO 分组"
+  },
+  "ironclad": {
+    "verifiedEloDivisions": "采用经验证 ELO 分组的 1v1 锦标赛",
+    "officialSite": "官方网站",
+    "status": {
+      "upcoming": "即将开始",
+      "registration_open": "报名中",
+      "in_progress": "进行中",
+      "completed": "已结束",
+      "unknown": "未知"
+    },
+    "registrationOpen": "报名中",
+    "registrationClosed": "报名已截止",
+    "playersCount_other": "{{count}} 名玩家",
+    "playersCount_one": "{{count}} 名玩家",
+    "divisionState": {
+      "filling": "招募中",
+      "ready": "已就绪",
+      "in_progress": "对阵进行中",
+      "completed": "已结束",
+      "unknown": "未知"
+    },
+    "divisionFill": "{{count}} / {{capacity}} 名玩家",
+    "champion": "冠军",
+    "completedAt": "结束于 {{date}}",
+    "tournaments": "锦标赛",
+    "noTournaments": "目前还没有 IronClad 锦标赛",
+    "unavailable": "IronClad 数据暂时不可用，请稍后再试",
+    "bracket": {
+      "title": "对阵表",
+      "bestOf": "Bo{{count}}",
+      "tbd": "待定",
+      "bye": "轮空",
+      "forfeit": "不战",
+      "forfeitTooltip": "不战而胜 - 该比赛未进行",
+      "live": "进行中",
+      "notGenerated": "分组满员后将公布对阵表"
+    },
+    "participants": {
+      "title": "参赛者",
+      "player": "玩家",
+      "eventElo": "赛事 ELO",
+      "winsLosses": "胜 / 负",
+      "winRate": "胜率",
+      "games": "局数",
+      "gamesTooltip": "所有已进行比赛中的胜 / 负局数",
+      "ironcladProfile": "IronClad 档案"
     }
   }
 }

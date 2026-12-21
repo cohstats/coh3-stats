@@ -32,8 +32,8 @@ row. The pages are hidden from search engines.
   `/settings/privacy`, `/settings/socials`. The URL never contains a Profile ID.
 - `getSettingsRoute(section?)` in `src/routes.ts`.
 - Thin pages in `pages/settings/*`, components in `screens/settings/*`. Fully client-rendered,
-  static props only for translations (`common` + `settings`, English only; other locales fall
-  back to English).
+  static props only for translations (`common` + `settings`; every locale has its own
+  `public/locales/<locale>/settings.json`).
 - The pages use `getLayout` (`src/page-layout.ts`, honoured by `_app`), so `SettingsLayout` stays
   mounted while switching sections and the settings are loaded once.
 
@@ -166,7 +166,7 @@ never the active tab.
 
 A user menu behind the header avatar (it links straight to `/settings/account`); showing Social Links and honouring Privacy Settings on the player card
 (player card follow-up); log out of all Sessions, Session list, account deletion; cache purging
-after a save; translations other than English; syncing login state between tabs; backend changes.
+after a save; syncing login state between tabs; backend changes.
 Browser back/forward with unsaved changes is not asked about.
 
 ## Notes

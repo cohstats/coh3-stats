@@ -58,7 +58,12 @@
     "notInLobby": "Není v lobby",
     "notInLobbyTooltip": "Tato mapa není vybratelná v herní lobby.",
     "mapSize": "{{width}} × {{height}}",
-    "mapSizeTooltip": "Velikost mapy"
+    "mapSizeTooltip": "Velikost mapy",
+    "winRates_one": "Osa {{axis}} · Spojenci {{allies}} · {{games}} hra",
+    "winRates_few": "Osa {{axis}} · Spojenci {{allies}} · {{games}} hry",
+    "winRates_many": "Osa {{axis}} · Spojenci {{allies}} · {{games}} hry",
+    "winRates_other": "Osa {{axis}} · Spojenci {{allies}} · {{games}} her",
+    "winRatesTooltip": "Úspěšnost v posledním patchi {{patch}}"
   },
   "points": {
     "victory": "Vítězné body",
@@ -122,6 +127,11 @@
     "pointRevertTime": "Doba návratu: {{value}}s",
     "pointSecureRadius": "Bezpečný poloměr: {{value}}",
     "startingPositionTooltip": "Tým {{team}} - hráč {{position}}",
-    "playerPositionTooltip": "Hráč {{position}}"
+    "playerPositionTooltip": "Hráč {{position}}",
+    "teamComposition": "{{map}} - {{mode}} Složení týmů",
+    "teamCompositionInfo_one": "Poslední patch {{patch}} · {{games}} hra",
+    "teamCompositionInfo_few": "Poslední patch {{patch}} · {{games}} hry",
+    "teamCompositionInfo_many": "Poslední patch {{patch}} · {{games}} hry",
+    "teamCompositionInfo_other": "Poslední patch {{patch}} · {{games}} her"
   }
 }

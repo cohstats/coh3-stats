@@ -22,7 +22,10 @@
     "levels_other": "{{count}} niveles",
     "levelsTooltip": "Niveles de ventajas en el árbol: la cantidad de compras necesarias para maximizarlo todo",
     "tiers_one": "{{count}} rango",
-    "tiers_other": "{{count}} rangos"
+    "tiers_other": "{{count}} rangos",
+    "perks_many": "{{count}} ventajas",
+    "levels_many": "{{count}} niveles",
+    "tiers_many": "{{count}} rangos"
   },
   "tier": {
     "title": "Rango {{tier}}",
@@ -40,7 +43,9 @@
     "noEffect": "Sin texto de efecto en los archivos del juego",
     "noDescription": "Sin descripción en los archivos del juego",
     "modifiers": "Modificadores",
-    "modifierRange": "{{from}} → {{to}}"
+    "modifierRange": "{{from}} → {{to}}",
+    "levels_many": "{{count}} niveles",
+    "cost_many": "{{count}} puntos de ventaja"
   },
   "table": {
     "level": "Nv.",

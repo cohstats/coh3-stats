@@ -27,7 +27,12 @@
       "teamsStandings": "Карточка игрока - {{name}} - Рейтинг команд",
       "teamDetails": "Карточка игрока - {{name}} - Детали команды",
       "tournaments": "Карточка игрока - {{name}} - Турниры"
-    }
+    },
+    "hiddenByPlayer": {
+      "label": "Скрыто",
+      "message": "Игрок скрыл эту часть своего профиля."
+    },
+    "tabDataError": "Не удалось загрузить данные, попробуйте позже."
   },
   "tabs": {
     "standings": "Рейтинг игрока",
@@ -36,7 +41,9 @@
     "activity": "Активность",
     "nemesis": "Закляты враг",
     "teamsStandings": "Рейтинг команд",
-    "tournaments": "Турниры"
+    "tournaments": "Турниры",
+    "settings": "Настройки",
+    "private": "Игрок скрыл этот раздел"
   },
   "playerInfo": {
     "bestElo": {
@@ -376,6 +383,43 @@
     },
     "ladderTournament": {
       "title": "Турнир Ladder"
+    },
+    "ironclad": {
+      "title": "Турниры IronClad",
+      "columns": {
+        "tournament": "Турнир",
+        "division": "Дивизион",
+        "eventElo": "ELO турнира",
+        "result": "Результат",
+        "winsLosses": "В / П"
+      },
+      "aggregate": {
+        "tournaments_one": "{{count}} турнир",
+        "tournaments_few": "{{count}} турнира",
+        "tournaments_many": "{{count}} турниров",
+        "tournaments_other": "{{count}} турнира"
+      },
+      "result": {
+        "champion": "Чемпион",
+        "runnerUp": "Финалист",
+        "eliminated": "Вылет: {{round}}",
+        "inProgress": "Идёт",
+        "registered": "Зарегистрирован(а)"
+      },
+      "match": {
+        "vs": "vs",
+        "won": "В",
+        "lost": "П",
+        "forfeit": "Тех.",
+        "pending": "Ожидается",
+        "tbd": "Не определено",
+        "bye": "Без соперника"
+      },
+      "showMatches_one": "Показать {{count}} матч",
+      "showMatches_few": "Показать {{count}} матча",
+      "showMatches_many": "Показать {{count}} матчей",
+      "showMatches_other": "Показать {{count}} матча",
+      "hideMatches": "Скрыть матчи"
     }
   }
 }

@@ -245,7 +245,11 @@
     "detonationDelay": "Espoleta",
     "detonationDelayTooltip": "Tiempo entre el impacto y la detonación",
     "projectileAvoidanceArcMax": "Evasión de Obstáculos",
-    "projectileAvoidanceArcMaxTooltip": "Ángulo máximo que el arma puede usar para esquivar obstáculos. Sin obstáculos dispara a {{nonCollideMinAngle}}°."
+    "projectileAvoidanceArcMaxTooltip": "Ángulo máximo que el arma puede usar para esquivar obstáculos. Sin obstáculos dispara a {{nonCollideMinAngle}}°.",
+    "accuracyVsInfantry": "Precisión contra infantería",
+    "accuracyVsInfantryTooltip": "Probabilidad base de garantizar un impacto; si falla, se produce dispersión en su lugar. Multiplicado por el \"tamaño del objetivo\" del objetivo.",
+    "accuracyVsTanks": "Precisión contra tanques",
+    "accuracyVsTanksTooltip": "Probabilidad de garantizar un impacto contra un tanque medio; si falla, se produce dispersión en su lugar. Tamaño del objetivo 20."
   },
   "dps": {
     "meta": {
@@ -326,6 +330,113 @@
         "units": "{{raceId}} unidades",
         "army": "{{raceId}} ejército"
       }
+    }
+  },
+  "historicalPatch": {
+    "unitUnavailable": "Esta unidad no está disponible en el parche {{patch}}.",
+    "failed": "No se pudo cargar el parche {{patch}}."
+  },
+  "dpsCompareUi": {
+    "patch": {
+      "label": "Versión del parche",
+      "inherit": "Usar el parche de comparación",
+      "incompleteData": "Los datos de parches antiguos pueden estar incompletos.",
+      "unitUnavailable": "Esta unidad no está disponible en {{requested}}. Mostrando {{loaded}}.",
+      "failed": "No se pudo cargar {{requested}}. Mostrando {{loaded}}.",
+      "retry": "Reintentar"
+    },
+    "rangerPassive": "Pasiva de Ranger: +20 % de precisión · Disparo en movimiento",
+    "compare": {
+      "title": "Calculadora de DPS de CoH3",
+      "vs": "Modo VS",
+      "compare": "Modo comparación",
+      "addUnit": "Añadir unidad",
+      "estimate": "El DPS es una estimación; el terreno y la variación aleatoria del juego pueden cambiar los resultados."
+    },
+    "target": {
+      "infantry": "Infantería",
+      "other": "Otros",
+      "fowShort": "Niebla",
+      "fogOfWar": "Objetivo en la niebla de guerra",
+      "noTarget": "Selecciona una unidad objetivo."
+    },
+    "modifiers": {
+      "effectiveWeaponStats": "Incluye los modificadores y la veteranía de esta unidad.",
+      "effectiveMovingWeaponStats": "Incluye los modificadores y la veteranía de esta unidad en movimiento.",
+      "receivedAccuracy": "Más difícil de alcanzar",
+      "receivedAccuracyHelp": "Los valores positivos reducen la precisión recibida.",
+      "receivedDamage": "Reducción de daño",
+      "receivedDamageHelp": "Los valores positivos reducen el daño recibido.",
+      "scatterAccuracy": "Precisión de dispersión",
+      "scatterAccuracyHelp": "Reduce el ángulo y la distancia de dispersión."
+    },
+    "settings": {
+      "scatter": "Dispersión",
+      "samples": "Muestras de dispersión",
+      "fast": "Rápido",
+      "balanced": "Equilibrado",
+      "precise": "Preciso"
+    },
+    "upgrades": {
+      "heavyBarrels": "Heavy Barrels",
+      "heavyBarrelsTip": "{{rate}} cadencia de ráfaga de ametralladora, {{range}} m de alcance de ametralladora",
+      "armoredSupport": "Superior Fire Drills",
+      "armoredSupportTip": "{{damage}} de daño, posiciones de arma 1 y 2"
+    },
+    "formation": {
+      "modes": {
+        "default": "Predeterminada",
+        "cover": "Cobertura",
+        "bunched": "Agrupada"
+      },
+      "directionalCover": "Cobertura direccional",
+      "directionalCoverNote": "La línea de cobertura solo aplica modificadores de cobertura. No tiene hitbox y no bloquea ni absorbe disparos.",
+      "title": "Formación de infantería",
+      "previewWeapon": "Arma de la vista previa",
+      "previewRange": "Distancia de la vista previa",
+      "noWeapon": "Sin arma de área (AoE)",
+      "outOfRange": "Fuera de alcance",
+      "presets": {
+        "riflemen_us": "Riflemen",
+        "panzergrenadier_ak": "DAK Panzergrenadiers",
+        "ranger_us": "Rangers",
+        "riflemen_cover": "Cobertura"
+      },
+      "canvas": "Formación de infantería y puntería",
+      "model": "Modelo {{number}}",
+      "modelAria": "Apuntar al modelo {{number}}; clic derecho para activar o desactivar",
+      "modelKeyboardHint": "Supr o Retroceso para activar o desactivar",
+      "keyboardControls": "Controles de teclado",
+      "keyboardModelHelp": "Usa Tab para llegar a un modelo y pulsa Intro o Espacio para apuntarle. Pulsa Supr o Retroceso para activarlo o desactivarlo.",
+      "groundKeyboardHelp": "Selecciona el diagrama y pulsa Intro para apuntar al suelo. Las flechas mueven el punto de mira 1 m; mantén Mayús para pasos de 0,1 m.",
+      "targeted": "apuntado",
+      "active": "activo",
+      "disabled": "desactivado",
+      "hit": "Probabilidad de impacto",
+      "avgDamage": "Daño medio / disparo",
+      "kill": "Probabilidad de baja / disparo",
+      "dragGunner": "Arrastra para cambiar la dirección",
+      "gunnerAngleAria": "Dirección del tirador: {{angle}}° desde el frente de la unidad",
+      "gunnerDirection": "Dirección del tirador",
+      "directionHelp": "Relativa a la unidad, que mira hacia abajo en la vista previa.",
+      "front": "Frente",
+      "rightFlank": "Flanco derecho",
+      "behind": "Retaguardia",
+      "leftFlank": "Flanco izquierdo",
+      "right": "Derecha",
+      "up": "Arriba",
+      "left": "Izquierda",
+      "down": "Abajo",
+      "help": "Haz clic en un modelo para apuntar · clic derecho para activar/desactivar el modelo · haz clic en el suelo para atacar el suelo · arrastra al tirador para girarlo",
+      "restore": "Restaurar todo",
+      "groundAim": "Punto de mira en el suelo",
+      "unavailable": "Datos de formación no disponibles; se usa la disposición de ejemplo de {{unit}}.",
+      "approximateCrew": "Las posiciones de los operadores del arma son aproximadas.",
+      "crewWeapon": "Arma de dotación",
+      "operator": "Operador del arma",
+      "activeModels": "{{active}} / {{total}} modelos",
+      "operatorAria": "Apuntar al operador del arma; clic derecho para activar o desactivar",
+      "metreGrid": "Cuadrícula de {{distance}} m"
     }
   }
 }

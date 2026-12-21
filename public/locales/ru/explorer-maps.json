@@ -58,7 +58,12 @@
     "notInLobby": "Не в лобби",
     "notInLobbyTooltip": "Эта карта недоступна для выбора в игровом лобби.",
     "mapSize": "{{width}} × {{height}}",
-    "mapSizeTooltip": "Размер карты"
+    "mapSizeTooltip": "Размер карты",
+    "winRates_one": "Ось {{axis}} · Союзники {{allies}} · {{games}} игра",
+    "winRates_few": "Ось {{axis}} · Союзники {{allies}} · {{games}} игры",
+    "winRates_many": "Ось {{axis}} · Союзники {{allies}} · {{games}} игр",
+    "winRates_other": "Ось {{axis}} · Союзники {{allies}} · {{games}} игры",
+    "winRatesTooltip": "Процент побед в последнем патче {{patch}}"
   },
   "points": {
     "victory": "Точки победы",
@@ -122,6 +127,11 @@
     "pointRevertTime": "Время возврата: {{value}}с",
     "pointSecureRadius": "Радиус безопасности: {{value}}",
     "startingPositionTooltip": "Команда {{team}} - игрок {{position}}",
-    "playerPositionTooltip": "Игрок {{position}}"
+    "playerPositionTooltip": "Игрок {{position}}",
+    "teamComposition": "{{map}} - {{mode}} Состав команд",
+    "teamCompositionInfo_one": "Последний патч {{patch}} · {{games}} игра",
+    "teamCompositionInfo_few": "Последний патч {{patch}} · {{games}} игры",
+    "teamCompositionInfo_many": "Последний патч {{patch}} · {{games}} игр",
+    "teamCompositionInfo_other": "Последний патч {{patch}} · {{games}} игры"
   }
 }

@@ -56,7 +56,11 @@
     "notInLobby": "Hors salon",
     "notInLobbyTooltip": "Cette carte ne peut pas être sélectionnée dans le salon du jeu.",
     "mapSize": "{{width}} × {{height}}",
-    "mapSizeTooltip": "Taille de la carte"
+    "mapSizeTooltip": "Taille de la carte",
+    "winRates_one": "Axe {{axis}} · Alliés {{allies}} · {{games}} partie",
+    "winRates_many": "Axe {{axis}} · Alliés {{allies}} · {{games}} parties",
+    "winRates_other": "Axe {{axis}} · Alliés {{allies}} · {{games}} parties",
+    "winRatesTooltip": "Taux de victoire sur le dernier patch {{patch}}"
   },
   "points": {
     "victory": "Points de victoire",
@@ -120,6 +124,10 @@
     "pointRevertTime": "Temps de neutralisation : {{value}} s",
     "pointSecureRadius": "Rayon de sécurisation : {{value}}",
     "startingPositionTooltip": "Équipe {{team}} - joueur {{position}}",
-    "playerPositionTooltip": "Joueur {{position}}"
+    "playerPositionTooltip": "Joueur {{position}}",
+    "teamComposition": "{{map}} - {{mode}} Composition des équipes",
+    "teamCompositionInfo_one": "Dernier patch {{patch}} · {{games}} partie",
+    "teamCompositionInfo_many": "Dernier patch {{patch}} · {{games}} parties",
+    "teamCompositionInfo_other": "Dernier patch {{patch}} · {{games}} parties"
   }
 }
