@@ -63,6 +63,47 @@ const localNews: LocalNewsItem[] = [
 `.trim(),
   },
   {
+    gid: "local-ladder-tournament-season-3-torch-and-burn",
+    title: "Ladder Tournament Season 3: Torch and Burn is officially on",
+    category: "tournaments",
+    author: "Ladder Tournament",
+    date: 1797897600, // 22 December 2026, 00:00 UTC
+    image: "https://laddertournament.com.br/assets/season-3-torch-and-burn-coh3stats.jpg",
+    imageOnly: true,
+    url: "https://laddertournament.com.br/",
+    contents: `
+[img]https://laddertournament.com.br/assets/season-3-torch-and-burn-coh3stats.jpg[/img]
+
+[p][b]Season 3 of the Ladder Tournament – Torch and Burn is officially on![/b][/p]
+
+[p]This season is all about 1v1, where every match is a chance to climb the ladder. The tournament is open to players between 1300 and 1599 ELO and is expected to kick off around January 25th.[/p]
+
+[p][b][url=https://laddertournament.com.br/]REGISTER ON LADDER TOURNAMENT[/url][/b][/p]
+
+[h2]Season details[/h2]
+
+[list]
+[*][b]Format:[/b] 1v1
+[*][b]ELO range:[/b] 1300 to 1599
+[*][b]Start:[/b] expected around January 25th
+[*][b]Registration:[/b] now open
+[*][b]Prize pool:[/b] available on [url=https://laddertournament.com.br/]laddertournament.com.br[/url]
+[/list]
+
+[h2]Casting lineup[/h2]
+
+[p]We've also got an awesome casting lineup for this season: [b]Rather Splendid Cromwell[/b], [b]Mr. Dogo[/b], [b]Greyshot117[/b], [b]AlekelGames[/b], [b]Olvadi[/b], [b]PanzerWY[/b], [b]N7 Shark[/b] and [b]Valieriumborn[/b].[/p]
+
+[h2]Season 3 trailer[/h2]
+
+[p]Check out the Season 3 trailer. N7 Shark has a little message for you all![/p]
+
+[previewyoutube=IrIszbDx3FY;full][/previewyoutube]
+
+[p]Join our [url=https://discord.com/invite/HQxUnjcrNd]Discord[/url] to stay up to date with schedules, results, and everything happening throughout the tournament.[/p]
+`.trim(),
+  },
+  {
     gid: "local-never-surrender-open-for-all",
     title: "Never Surrender: Open for All — 2v2 for the German-speaking community",
     category: "tournaments",
