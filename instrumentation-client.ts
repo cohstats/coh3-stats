@@ -4,8 +4,10 @@
 
 import * as Sentry from "@sentry/nextjs";
 import { sentryDataCollection } from "./src/sentry/data-collection";
+import config from "./config";
 
 Sentry.init({
+  enabled: config.SENTRY_ENABLED,
   dsn: "https://963a73a12146449490c37b42cfc1419f@o4504995920543744.ingest.us.sentry.io/4504995924344832",
 
   // Keep the v10 (sendDefaultPii: false) data collection behaviour
@@ -64,7 +66,7 @@ const loadReplay = async () => {
   }
 };
 
-if (typeof window !== "undefined") {
+if (config.SENTRY_ENABLED && typeof window !== "undefined") {
   const scheduleReplay = () => {
     if ("requestIdleCallback" in window) {
       window.requestIdleCallback(() => loadReplay(), { timeout: 10000 });

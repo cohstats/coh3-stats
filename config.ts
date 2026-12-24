@@ -613,6 +613,8 @@ const config = {
   BASE_REPLAY_STORAGE_URL: "https://replays.coh3stats.com",
   SITE_URL: process.env.NEXT_PUBLIC_SITE_URL || "https://coh3stats.com",
   FULL_BUILD: process.env.FULL_BUILD === "true" || false,
+  // Set only by the dev / prod deploy workflows. Inlined at build time, changing it needs a rebuild.
+  SENTRY_ENABLED: process.env.NEXT_PUBLIC_SENTRY_ENABLED === "true",
 };
 
 export default config;

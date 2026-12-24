@@ -105,6 +105,7 @@ jobs:
           cache-to: type=gha,mode=max
           build-args: |
             BUILDKIT_INLINE_CACHE=1
+            NEXT_PUBLIC_SENTRY_ENABLED=true
           secrets: |
             ladder_tournament_api_token=${{ secrets.LADDER_TOURNAMENT_API_TOKEN }}
             ironclad_tournament_api_token=${{ secrets.IRONCLAD_TOURNAMENT_API_TOKEN }}
