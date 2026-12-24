@@ -26,7 +26,7 @@ const localNews: LocalNewsItem[] = [
     title: "Greyshot's 30-Hour Charity Stream Kicks Off January 2, 2027",
     category: "communityEvents",
     author: "Ladder Tournament",
-    date: 1797465600, // 17 December 2026, 00:00 UTC
+    date: 1798149918, // 17 December 2026, 00:00 UTC
     image: "/images/news/greyshot-charity-stream.webp",
     imageOnly: true,
     url: "https://unduemedicaldebt.org/",
