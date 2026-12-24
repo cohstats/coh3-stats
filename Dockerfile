@@ -29,6 +29,10 @@ COPY . .
 # Uncomment the following line in case you want to disable telemetry during the build.
 ENV NEXT_TELEMETRY_DISABLED=1
 
+# Sentry is off unless the deploy workflow passes "true". Inlined into the bundles at build time.
+ARG NEXT_PUBLIC_SENTRY_ENABLED=false
+ENV NEXT_PUBLIC_SENTRY_ENABLED=$NEXT_PUBLIC_SENTRY_ENABLED
+
 # Server-only tokens for the Ladder Tournament and IronClad APIs, needed by getStaticProps during the build.
 # Mounted as BuildKit secrets so they never end up in an image layer.
 RUN --mount=type=secret,id=ladder_tournament_api_token \

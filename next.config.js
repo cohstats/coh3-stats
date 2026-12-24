@@ -89,7 +89,10 @@ if (process.env.ANALYZE === "true") {
     enabled: process.env.ANALYZE === "true",
   });
   module.exports = withBundleAnalyzer(nextConfig);
-} else {
-  // Default config
+} else if (process.env.NEXT_PUBLIC_SENTRY_ENABLED === "true") {
+  // Set only by the dev / prod deploy workflows
   module.exports = withSentryConfig(nextConfig, sentryWebpackPluginOptions);
+} else {
+  // Previews, CI and local builds run without Sentry
+  module.exports = nextConfig;
 }
