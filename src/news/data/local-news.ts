@@ -74,25 +74,29 @@ const localNews: LocalNewsItem[] = [
     contents: `
 [img]https://laddertournament.com.br/assets/season-3-torch-and-burn-coh3stats.jpg[/img]
 
-[p][b]Season 3 of the Ladder Tournament – Torch and Burn is officially on![/b][/p]
+[p]Season 3 of the Ladder Tournament – Torch and Burn is officially on![/p]
 
 [p]This season is all about 1v1, where every match is a chance to climb the ladder. The tournament is open to players between 1300 and 1599 ELO and is expected to kick off around January 25th.[/p]
 
-[p][b][url=https://laddertournament.com.br/]REGISTER ON LADDER TOURNAMENT[/url][/b][/p]
+[p][url=https://laddertournament.com.br/]REGISTER ON LADDER TOURNAMENT[/url][/p]
 
 [h2]Season details[/h2]
 
-[list]
-[*][b]Format:[/b] 1v1
-[*][b]ELO range:[/b] 1300 to 1599
-[*][b]Start:[/b] expected around January 25th
-[*][b]Registration:[/b] now open
-[*][b]Prize pool:[/b] available on [url=https://laddertournament.com.br/]laddertournament.com.br[/url]
-[/list]
+[p]Format: 1v1[/p]
+
+[p]ELO range: 1300 to 1599[/p]
+
+[p]Start: expected around January 25th[/p]
+
+[p]Registration: now open[/p]
+
+[p]Prize pool: available on [url=https://laddertournament.com.br/]laddertournament.com.br[/url][/p]
 
 [h2]Casting lineup[/h2]
 
-[p]We've also got an awesome casting lineup for this season: [b]Rather Splendid Cromwell[/b], [b]Mr. Dogo[/b], [b]Greyshot117[/b], [b]AlekelGames[/b], [b]Olvadi[/b], [b]PanzerWY[/b], [b]N7 Shark[/b] and [b]Valieriumborn[/b].[/p]
+[p]We've also got an awesome casting lineup for this season: [url=https://www.youtube.com/@Rather.Splended.Cromwell]Rather Splendid Cromwell[/url], [url=https://www.youtube.com/@MR_DOGO]Mr. Dogo[/url], [url=https://www.youtube.com/@GreyshotProductions]Greyshot117[/url], [url=https://www.youtube.com/@Alekelgames]AlekelGames[/url], [url=https://www.youtube.com/@Olvadi]Olvadi[/url], [url=https://www.youtube.com/@panzerwy]PanzerWY[/url], [url=https://www.youtube.com/@N7-SHARK]N7 Shark[/url] and [url=https://www.twitch.tv/valieriumborn]Valieriumborn[/url].[/p]
+
+[p]Join our [url=https://discord.com/invite/HQxUnjcrNd]Discord[/url] to stay up to date with schedules, results, and everything happening throughout the tournament.[/p]
 
 [h2]Season 3 trailer[/h2]
 
@@ -100,7 +104,6 @@ const localNews: LocalNewsItem[] = [
 
 [previewyoutube=IrIszbDx3FY;full][/previewyoutube]
 
-[p]Join our [url=https://discord.com/invite/HQxUnjcrNd]Discord[/url] to stay up to date with schedules, results, and everything happening throughout the tournament.[/p]
 `.trim(),
   },
   {
