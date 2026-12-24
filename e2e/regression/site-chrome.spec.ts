@@ -159,8 +159,9 @@ test.describe("Site chrome - language switcher", () => {
 
     await chrome.languageSwitcher.click();
     const options = page.locator('[role="option"]:visible');
-    expect(await options.count()).toBeGreaterThan(5);
+    // The dropdown animates in, so wait for an option before counting them.
     await expect(options.filter({ hasText: "Deutsch" }).first()).toBeVisible();
+    expect(await options.count()).toBeGreaterThan(5);
     await expect(options.filter({ hasText: "Čeština" }).first()).toBeVisible();
   });
 });

@@ -1,0 +1,147 @@
+{
+  "match": {
+    "id": 76649318,
+    "creator_profile_id": 900000001,
+    "mapname": "lorraine_4p",
+    "maxplayers": 16,
+    "matchtype_id": 21,
+    "description": "AUTOMATCH",
+    "startgametime": 1798068850,
+    "completiontime": 1798070461,
+    "matchhistoryreportresults": [
+      {
+        "profile_id": 900000001,
+        "resulttype": 1,
+        "teamid": 0,
+        "race_id": 198437,
+        "counters": "{\"abil\":35,\"addonkill\":128,\"blost\":31,\"bprod\":6,\"cabil\":3,\"cflags\":0,\"cpearn\":16,\"dmgdone\":9435,\"edeaths\":109,\"ekills\":126,\"elitekill\":-2,\"erein\":43,\"gammaspnt\":0,\"gt\":1584,\"inactperiod\":24,\"lowintperiod\":0,\"objdmh\":0,\"pcap\":21,\"plost\":13,\"popmax\":0,\"powearn\":0,\"powmax\":0,\"powspnt\":0,\"precap\":16,\"reqearn\":0,\"reqmax\":0,\"reqspnt\":0,\"sqkill\":10,\"sqlost\":9,\"sqprod\":12,\"structdmg\":9,\"svetrank\":5,\"svetxp\":10800,\"totalcmds\":3747,\"unitprod\":31,\"upg\":917,\"vabnd\":0,\"vcap\":0,\"vkill\":3,\"vlost\":4,\"vp0\":0,\"vp1\":0,\"vprod\":7,\"vvetrank\":8,\"vvetxp\":10750,\"wpnpu\":4}",
+        "profile": {
+          "profile_id": 900000001,
+          "name": "/steam/76561198000000001",
+          "alias": "Axis One",
+          "personal_statgroup_id": 800000001,
+          "xp": 8921,
+          "level": 8921,
+          "leaderboardregion_id": 2074389,
+          "country": "ua"
+        },
+        "matchhistorymember": {
+          "statgroup_id": 800000001,
+          "wins": 94,
+          "losses": 103,
+          "streak": 2,
+          "arbitration": 1,
+          "outcome": 1,
+          "oldrating": 1176,
+          "newrating": 1192,
+          "reporttype": 1
+        }
+      },
+      {
+        "profile_id": 900000002,
+        "resulttype": 0,
+        "teamid": 1,
+        "race_id": 203852,
+        "counters": "{\"abil\":139,\"addonkill\":44,\"blost\":1,\"bprod\":16,\"cabil\":3,\"cflags\":0,\"cpearn\":5,\"dmgdone\":7216,\"edeaths\":109,\"ekills\":55,\"elitekill\":-3,\"erein\":74,\"gammaspnt\":0,\"gt\":1584,\"inactperiod\":15,\"lowintperiod\":0,\"objdmh\":0,\"pcap\":16,\"plost\":14,\"popmax\":0,\"powearn\":0,\"powmax\":0,\"powspnt\":0,\"precap\":12,\"reqearn\":0,\"reqmax\":0,\"reqspnt\":0,\"sqkill\":3,\"sqlost\":10,\"sqprod\":13,\"structdmg\":17,\"svetrank\":1,\"svetxp\":1000,\"totalcmds\":1237,\"unitprod\":62,\"upg\":1345,\"vabnd\":0,\"vcap\":0,\"vkill\":1,\"vlost\":2,\"vp0\":0,\"vp1\":0,\"vprod\":1,\"vvetrank\":11,\"vvetxp\":12250,\"wpnpu\":0}",
+        "profile": {
+          "profile_id": 900000002,
+          "name": "/steam/76561198000000002",
+          "alias": "Allied One",
+          "personal_statgroup_id": 800000002,
+          "xp": 13751,
+          "level": 13751,
+          "leaderboardregion_id": 2074390,
+          "country": "ca"
+        },
+        "matchhistorymember": {
+          "statgroup_id": 800000002,
+          "wins": 48,
+          "losses": 42,
+          "streak": -4,
+          "arbitration": 1,
+          "outcome": 0,
+          "oldrating": 946,
+          "newrating": 930,
+          "reporttype": 1
+        }
+      },
+      {
+        "profile_id": 900000003,
+        "resulttype": 1,
+        "teamid": 0,
+        "race_id": 198437,
+        "counters": "{\"abil\":48,\"addonkill\":74,\"blost\":1,\"bprod\":8,\"cabil\":11,\"cflags\":0,\"cpearn\":6,\"dmgdone\":6503,\"edeaths\":48,\"ekills\":74,\"elitekill\":0,\"erein\":24,\"gammaspnt\":0,\"gt\":1584,\"inactperiod\":29,\"lowintperiod\":0,\"objdmh\":0,\"pcap\":23,\"plost\":13,\"popmax\":0,\"powearn\":0,\"powmax\":0,\"powspnt\":0,\"precap\":20,\"reqearn\":0,\"reqmax\":0,\"reqspnt\":0,\"sqkill\":5,\"sqlost\":5,\"sqprod\":13,\"structdmg\":0,\"svetrank\":2,\"svetxp\":2700,\"totalcmds\":1448,\"unitprod\":49,\"upg\":991,\"vabnd\":0,\"vcap\":0,\"vkill\":0,\"vlost\":1,\"vp0\":0,\"vp1\":0,\"vprod\":3,\"vvetrank\":4,\"vvetxp\":4250,\"wpnpu\":6}",
+        "profile": {
+          "profile_id": 900000003,
+          "name": "/steam/76561198000000003",
+          "alias": "Axis Two",
+          "personal_statgroup_id": 800000003,
+          "xp": 14381,
+          "level": 14381,
+          "leaderboardregion_id": 2074389,
+          "country": "ua"
+        },
+        "matchhistorymember": {
+          "statgroup_id": 800000003,
+          "wins": 282,
+          "losses": 310,
+          "streak": 2,
+          "arbitration": 1,
+          "outcome": 1,
+          "oldrating": 987,
+          "newrating": 1003,
+          "reporttype": 1
+        }
+      },
+      {
+        "profile_id": 900000004,
+        "resulttype": 0,
+        "teamid": 1,
+        "race_id": 203852,
+        "counters": "{\"abil\":74,\"addonkill\":63,\"blost\":0,\"bprod\":7,\"cabil\":1,\"cflags\":0,\"cpearn\":8,\"dmgdone\":8946,\"edeaths\":107,\"ekills\":74,\"elitekill\":7,\"erein\":77,\"gammaspnt\":0,\"gt\":1584,\"inactperiod\":20,\"lowintperiod\":0,\"objdmh\":0,\"pcap\":23,\"plost\":22,\"popmax\":0,\"powearn\":0,\"powmax\":0,\"powspnt\":0,\"precap\":14,\"reqearn\":0,\"reqmax\":0,\"reqspnt\":0,\"sqkill\":10,\"sqlost\":7,\"sqprod\":10,\"structdmg\":26,\"svetrank\":1,\"svetxp\":1500,\"totalcmds\":2894,\"unitprod\":45,\"upg\":953,\"vabnd\":0,\"vcap\":0,\"vkill\":4,\"vlost\":1,\"vp0\":0,\"vp1\":0,\"vprod\":2,\"vvetrank\":14,\"vvetxp\":20350,\"wpnpu\":3}",
+        "profile": {
+          "profile_id": 900000004,
+          "name": "/steam/76561198000000004",
+          "alias": "Allied Two",
+          "personal_statgroup_id": 800000004,
+          "xp": 11271,
+          "level": 11271,
+          "leaderboardregion_id": 2074390,
+          "country": "ca"
+        },
+        "matchhistorymember": {
+          "statgroup_id": 800000004,
+          "wins": 52,
+          "losses": 32,
+          "streak": -2,
+          "arbitration": 1,
+          "outcome": 0,
+          "oldrating": 1223,
+          "newrating": 1207,
+          "reporttype": 1
+        }
+      }
+    ],
+    "matchhistoryitems": [],
+    "matchurls": [
+      {
+        "profile_id": 900000002,
+        "key": "e2e-replay-1"
+      },
+      {
+        "profile_id": 900000001,
+        "key": "e2e-replay-2"
+      },
+      {
+        "profile_id": 900000004,
+        "key": "e2e-replay-3"
+      },
+      {
+        "profile_id": 900000003,
+        "key": "e2e-replay-4"
+      }
+    ],
+    "platform": "steam",
+    "profile_ids": [900000001, 900000002, 900000003, 900000004]
+  }
+}

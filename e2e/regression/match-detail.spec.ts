@@ -1,12 +1,19 @@
 import { test, expect } from "@playwright/test";
 import { MatchDetailPage } from "../page-objects/match-detail-page";
 import { PlayerPage } from "../page-objects/player-page";
-import { matchRoute, MISSING, TEST_MATCH, TEST_PLAYER } from "../fixtures/test-data";
+import {
+  matchRoute,
+  MISSING,
+  mockTestMatch,
+  TEST_MATCH,
+  TEST_PLAYER,
+} from "../fixtures/test-data";
 
 /**
  * Regression tests for the Match Detail page - `/matches/[matchId]`
  *
- * Driven by a pinned, real match from `e2e/fixtures/test-data.ts`.
+ * The detailed assertions run against a recorded match (`mockTestMatch`), because the API evicts old
+ * matches. "Reached from the player page" covers the live API with whatever match is the latest.
  *
  * Note: matches are stored per participating profile, so `/matches/<id>` on its own resolves to
  * "No match found" - the `?profileIDs=[...]` param that `getMatchDetailRoute` adds is what makes
@@ -17,6 +24,7 @@ test.describe("Match Detail - pinned match", () => {
   let matchPage: MatchDetailPage;
 
   test.beforeEach(async ({ page }) => {
+    await mockTestMatch(page);
     matchPage = new MatchDetailPage(page);
     await matchPage.navigate();
     await matchPage.waitForSettled();
@@ -52,8 +60,8 @@ test.describe("Match Detail - pinned match", () => {
   });
 
   test("should show the result badge for each team", async () => {
-    await expect(matchPage.axisTable).toContainText("DEFEAT");
-    await expect(matchPage.alliesTable).toContainText("VICTORY");
+    await expect(matchPage.axisTable).toContainText("VICTORY");
+    await expect(matchPage.alliesTable).toContainText("DEFEAT");
   });
 
   test("should render the per-player stat columns with numbers", async () => {
@@ -107,6 +115,12 @@ test.describe("Match Detail - pinned match", () => {
 
 test.describe("Match Detail - profileIDs handling", () => {
   test("should resolve the match from the profileIDs query param", async ({ page }) => {
+    await mockTestMatch(page);
+    const lookups: string[] = [];
+    page.on("request", (request) => {
+      if (request.url().includes("/sharedAPIGen2Http/matches/")) lookups.push(request.url());
+    });
+
     const matchPage = new MatchDetailPage(page);
     // A single participating profile is enough for the lookup.
     await matchPage.navigate(TEST_MATCH.matchId, [TEST_MATCH.profileIds[0]]);
@@ -114,6 +128,10 @@ test.describe("Match Detail - profileIDs handling", () => {
 
     await expect(matchPage.matchDetail).toBeVisible();
     await expect(matchPage.title).toContainText(TEST_MATCH.mapName);
+
+    // A lookup without the ids answers 404 and could overwrite the match that was found.
+    expect(lookups.length).toBeGreaterThan(0);
+    for (const url of lookups) expect(url).toContain("profileIDs=");
   });
 
   test("should handle a match URL without profileIDs", async ({ page }) => {
@@ -143,8 +161,8 @@ test.describe("Match Detail - profileIDs handling", () => {
 
 test.describe("Match Detail - reached from the player page", () => {
   /**
-   * This is the real user path, and it is also what keeps the suite honest if the pinned match
-   * above ever ages out of the API.
+   * This is the real user path, and the only happy path here that talks to the live match API - it
+   * is what notices when the real response no longer matches the recorded one.
    */
   test("should open the latest match of the pinned player", async ({ page, context }) => {
     const playerPage = new PlayerPage(page);
@@ -214,6 +232,7 @@ test.describe("Match Detail - mobile", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
   test("should render the match on a small viewport", async ({ page }) => {
+    await mockTestMatch(page);
     const matchPage = new MatchDetailPage(page);
     await page.goto(matchRoute());
     await matchPage.waitForSettled();

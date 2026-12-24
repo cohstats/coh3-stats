@@ -1,4 +1,6 @@
+import type { Page } from "@playwright/test";
 import { getMatchDetailRoute } from "../../src/routes";
+import recordedMatch from "./match.json";
 
 /**
  * Shared, pinned test data for the e2e suite.
@@ -19,14 +21,9 @@ import { getMatchDetailRoute } from "../../src/routes";
  *   Prefer a *steam* player - the activity and nemesis tabs are only tracked for Steam.
  *
  * TEST_MATCH
- *   Matches are keyed by the profiles that took part in them, so `/matches/<id>` alone returns
- *   "No match found" - the `profileIDs` query param is required (that is what the links inside
- *   the app produce, see `getMatchDetailRoute`). To refresh:
- *     1. Open `/players/<TEST_PLAYER.profileId>?view=recentMatches`.
- *     2. Click any row to open the match detail drawer.
- *     3. Copy the URL out of the drawer - it already contains `matchId` + `profileIDs`.
- *   Then update the fields below to match the players shown in that match. Pick a *recent*
- *   match of that player; the API evicts the oldest matches of a profile first.
+ *   Never expires: it is a recorded API response (`match.json`, players anonymised) served by
+ *   `mockTestMatch()`. The API evicts old matches, so a real pinned id breaks after a few months.
+ *   Only re-record it when the API response shape changes, and keep the fields below in sync.
  *
  * TEST_MAP / TEST_UNIT
  *   Must exist in `screens/search/maps-search-data.json` / `units-search-data.json` and in
@@ -42,20 +39,18 @@ export const TEST_PLAYER = {
 };
 
 /**
- * A finished 2v2 automatch with 4 players, all of which have a replay available.
- * Axis lost, allies won - see the per-team expectations below.
+ * A finished 2v2 automatch with 4 players and replays available, recorded in `match.json`.
+ * Call `mockTestMatch(page)` before navigating to it. Axis won, allies lost.
  */
 export const TEST_MATCH = {
-  matchId: "76649318",
-  profileIds: [239532, 63213, 368017, 26631],
+  matchId: String(recordedMatch.match.id),
+  profileIds: recordedMatch.match.profile_ids,
   /** Rendered in the page title as `Match Detail - <type> - <mapName>`. */
-  matchType: "2v2",
-  mapId: "rural_castle_4p",
-  mapName: "Aere Perennius",
-  /** german + dak, `resulttype === 0` (defeat). */
-  axisAliases: ["Uberwarlord", "dr.farsh"],
-  /** american + american, `resulttype === 1` (victory). */
-  alliesAliases: ["Chefferson", "Thomas"],
+  mapName: "Lorraine",
+  /** `resulttype === 1` (victory). */
+  axisAliases: ["Axis One", "Axis Two"],
+  /** `resulttype === 0` (defeat). */
+  alliesAliases: ["Allied One", "Allied Two"],
 };
 
 /** Official 2v2 map, present in the maps search data and in the explorer. */
@@ -110,3 +105,24 @@ export const matchRoute = (
   profileIds && profileIds.length > 0
     ? getMatchDetailRoute(matchId, profileIds)
     : getMatchDetailRoute(matchId);
+
+/**
+ * Serve `TEST_MATCH` from the recorded response. Behaves like the API: the match is only found when
+ * the request names at least one of its participants, everything else is a 404.
+ */
+export const mockTestMatch = (page: Page) =>
+  page.route(
+    (url) => url.pathname.endsWith(`/sharedAPIGen2Http/matches/${TEST_MATCH.matchId}`),
+    (route) => {
+      const profileIds: number[] = JSON.parse(
+        new URL(route.request().url()).searchParams.get("profileIDs") ?? "[]",
+      );
+      const found = profileIds.some((id) => TEST_MATCH.profileIds.includes(id));
+
+      return route.fulfill({
+        status: found ? 200 : 404,
+        contentType: "application/json",
+        body: JSON.stringify(found ? recordedMatch : { error: "Match id not found" }),
+      });
+    },
+  );

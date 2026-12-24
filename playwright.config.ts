@@ -29,7 +29,9 @@ export default defineConfig({
   /* Run 2 tests in parallel on CI. */
   workers: process.env.CI ? 2 : undefined,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-  reporter: process.env.CI ? [["html"], ["github"], ["list"]] : [["html"], ["list"]],
+  reporter: process.env.CI
+    ? [["html"], ["./e2e/reporters/github-summary.ts"], ["list"]]
+    : [["html"], ["list"]],
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('/')`. */
