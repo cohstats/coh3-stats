@@ -68,11 +68,11 @@ const localNews: LocalNewsItem[] = [
     category: "tournaments",
     author: "Ladder Tournament",
     date: 1797897600, // 22 December 2026, 00:00 UTC
-    image: "https://laddertournament.com.br/assets/season-3-torch-and-burn-coh3stats.jpg",
+    image: "/images/news/season-3-torch-and-burn.webp",
     imageOnly: true,
     url: "https://laddertournament.com.br/",
     contents: `
-[img]https://laddertournament.com.br/assets/season-3-torch-and-burn-coh3stats.jpg[/img]
+[img]/images/news/season-3-torch-and-burn.webp[/img]
 
 [p]Season 3 of the Ladder Tournament – Torch and Burn is officially on![/p]
 
