@@ -37,6 +37,9 @@ const renderHome = (newsitems: NewsItem[]) =>
 const getCardOpeningTag = (html: string) =>
   html.match(/<div\b[^>]*background-image:[^>]*>/)?.[0] ?? "";
 
+const getArtworkTag = (html: string) =>
+  html.match(/<div\b[^>]*data-testid="news-card-artwork"[^>]*>/)?.[0] ?? "";
+
 const getHeadings = (html: string) =>
   Array.from(html.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/g), (match) => match[1]);
 
@@ -81,9 +84,9 @@ describe("NewsSection presentation", () => {
     expect(html).not.toContain(">News</p>");
     expect(html).toContain('aria-label="Another poster article"');
     expect(html).toContain('href="/news/local-another-poster"');
-    expect(getCardOpeningTag(html)).toContain("background-size:contain");
-    expect(getCardOpeningTag(html)).toContain("background-position:center");
-    expect(getCardOpeningTag(html)).toContain("background-repeat:no-repeat");
+    expect(getArtworkTag(html)).toContain("background-size:contain");
+    expect(getArtworkTag(html)).toContain("background-position:center");
+    expect(getArtworkTag(html)).toContain("background-repeat:no-repeat");
   });
 
   it("keeps the HOLD THE LINE card accessible and linked to its native news article", () => {
@@ -94,7 +97,7 @@ describe("NewsSection presentation", () => {
     expect(html).toContain('aria-label="' + item.title + '"');
     expect(getHeadings(html)).toEqual([]);
     expect(html).not.toContain(">News</p>");
-    expect(getCardOpeningTag(html)).toContain("ironclad-hold-the-line-carousel.webp");
+    expect(getArtworkTag(html)).toContain("ironclad-hold-the-line-carousel.webp");
   });
 
   it("retains the image-only article title and body on the native news page", () => {

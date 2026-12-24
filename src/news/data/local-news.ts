@@ -82,15 +82,13 @@ const localNews: LocalNewsItem[] = [
 
 [h2]Season details[/h2]
 
-[p]Format: 1v1[/p]
-
-[p]ELO range: 1300 to 1599[/p]
-
-[p]Start: expected around January 25th[/p]
-
-[p]Registration: now open[/p]
-
-[p]Prize pool: available on [url=https://laddertournament.com.br/]laddertournament.com.br[/url][/p]
+[list]
+[*][b]Format:[/b] 1v1[/*]
+[*][b]ELO range:[/b] 1300 to 1599[/*]
+[*][b]Start:[/b] expected around January 25th[/*]
+[*][b]Registration:[/b] now open[/*]
+[*][b]Prize pool:[/b] available on [url=https://laddertournament.com.br/]laddertournament.com.br[/url][/*]
+[/list]
 
 [h2]Casting lineup[/h2]
 
