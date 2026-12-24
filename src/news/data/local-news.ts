@@ -26,7 +26,7 @@ const localNews: LocalNewsItem[] = [
     title: "Greyshot's 30-Hour Charity Stream Kicks Off January 2, 2027",
     category: "communityEvents",
     author: "Ladder Tournament",
-    date: 1797465600, // 17 December 2026, 00:00 UTC
+    date: 1798149918, // 17 December 2026, 00:00 UTC
     image: "/images/news/greyshot-charity-stream.webp",
     imageOnly: true,
     url: "https://unduemedicaldebt.org/",
@@ -82,15 +82,13 @@ const localNews: LocalNewsItem[] = [
 
 [h2]Season details[/h2]
 
-[p]Format: 1v1[/p]
-
-[p]ELO range: 1300 to 1599[/p]
-
-[p]Start: expected around January 25th[/p]
-
-[p]Registration: now open[/p]
-
-[p]Prize pool: available on [url=https://laddertournament.com.br/]laddertournament.com.br[/url][/p]
+[list]
+[*][b]Format:[/b] 1v1[/*]
+[*][b]ELO range:[/b] 1300 to 1599[/*]
+[*][b]Start:[/b] expected around January 25th[/*]
+[*][b]Registration:[/b] now open[/*]
+[*][b]Prize pool:[/b] available on [url=https://laddertournament.com.br/]laddertournament.com.br[/url][/*]
+[/list]
 
 [h2]Casting lineup[/h2]
 

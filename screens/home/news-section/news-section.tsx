@@ -33,21 +33,42 @@ const NewsCard = ({ title, image, gid, imageOnly = false, t }: NewsCardProps) =>
         <Paper
           shadow="md"
           p={imageOnly ? 0 : "md"}
-          // Keep carousel indicators clear of image-only artwork.
-          pb={imageOnly ? 28 : undefined}
           radius="md"
           style={{
             height: "100%",
-            backgroundImage: `url('${image}')`,
-            backgroundSize: imageOnly ? "contain" : "cover",
-            ...(imageOnly && {
-              backgroundPosition: "center",
-              backgroundRepeat: "no-repeat",
-              backgroundColor: "#111111",
-              backgroundOrigin: "content-box",
-            }),
+            ...(imageOnly
+              ? { position: "relative", overflow: "hidden", backgroundColor: "#111111" }
+              : { backgroundImage: `url('${image}')`, backgroundSize: "cover" }),
           }}
         >
+          {imageOnly && (
+            <>
+              {/* Banners have different ratios, a blurred copy fills the space around the artwork. */}
+              <div
+                aria-hidden
+                style={{
+                  position: "absolute",
+                  // Overflow the card so the blur doesn't fade out at its edges.
+                  inset: -40,
+                  backgroundImage: `url('${image}')`,
+                  backgroundSize: "cover",
+                  backgroundPosition: "center",
+                  filter: "blur(20px) brightness(0.6)",
+                }}
+              />
+              <div
+                data-testid="news-card-artwork"
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  backgroundImage: `url('${image}')`,
+                  backgroundSize: "contain",
+                  backgroundPosition: "center",
+                  backgroundRepeat: "no-repeat",
+                }}
+              />
+            </>
+          )}
           {!imageOnly && (
             <>
               <Title
@@ -128,9 +149,14 @@ export const NewsSection: React.FC<NewsSectionProps> = ({ steamNewsData, t }) =>
         plugins={[autoplay.current]}
         data-testid="news-carousel"
         styles={{
+          // The indicators sit below the slides, on top of them they would cover the text in the artwork.
+          root: { paddingBottom: rem(20) },
+          indicators: { bottom: 0 },
           indicator: {
             width: rem(42),
             height: rem(10),
+            // White by default, which is invisible on the light theme background.
+            backgroundColor: "var(--mantine-color-text)",
             // transition: 'width 250ms ease',
 
             // '&[data-active]': {
