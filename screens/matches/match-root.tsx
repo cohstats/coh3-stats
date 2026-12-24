@@ -16,6 +16,7 @@ const MatchDetailRoot: NextPage = () => {
   const { t } = useTranslation(["common"]);
   const router = useRouter();
   const { locale = "en" } = router;
+  const { isReady } = router;
   const { matchId, profileIDs } = router.query;
   const [matchData, setMatchData] = useState<ProcessedMatch | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -24,7 +25,9 @@ const MatchDetailRoot: NextPage = () => {
 
   useEffect(() => {
     (async () => {
-      if (matchId) {
+      // The page is static, so the query string is missing from the first render. Fetching before the
+      // router is ready would look the match up without `profileIDs` and race the real request.
+      if (isReady && matchId) {
         try {
           setIsLoading(true);
           let parsedProfileIDs: string[] | undefined;
@@ -51,7 +54,7 @@ const MatchDetailRoot: NextPage = () => {
         }
       }
     })();
-  }, [matchId, profileIDs]);
+  }, [isReady, matchId, profileIDs]);
 
   if (isLoading)
     content = (

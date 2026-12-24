@@ -75,10 +75,13 @@ e2e/
 ├── data/
 │   └── mp-maps.spec.ts          # Integration tests of the mp maps mapping (no browser, no app)
 ├── fixtures/
-│   ├── test-data.ts             # Pinned real player / match / map / unit ids used by the specs
+│   ├── test-data.ts             # Pinned player / match / map / unit entities used by the specs
+│   ├── match.json               # Recorded match API response behind TEST_MATCH
 │   └── page-issues.ts           # console-error + failed-request collector fixture
 ├── helpers/
 │   └── test-utils.ts            # Common test utilities and helper functions
+├── reporters/
+│   └── github-summary.ts        # Job summary + failure annotations in GitHub Actions
 ├── page-objects/                # One page object per tested area (see page-objects/README.md)
 ├── regression/
 │   ├── home-new.spec.ts         # Home page
@@ -167,8 +170,11 @@ import { TEST_PLAYER, TEST_MATCH, TEST_MAP, TEST_UNIT, MISSING } from "../fixtur
 `MISSING` holds ids that are guaranteed _not_ to resolve - use them for the error-path tests.
 `test-data.ts` documents how to refresh each entity if one ever disappears upstream.
 
-Two things worth knowing about the pinned data:
+Things worth knowing about the pinned data:
 
+- `TEST_MATCH` is a recorded API response, because the API evicts old matches. Call
+  `await mockTestMatch(page)` before opening it. The live match API is covered by the test that opens
+  the latest match from the player page.
 - Matches are indexed per participating profile, so a match route needs the `?profileIDs=[...]`
   param that `getMatchDetailRoute` produces. Use the `matchRoute()` helper.
 - The COH3 Stats API rejects very low match ids with a `400` (error card) and answers `404` for
@@ -201,8 +207,8 @@ Most of the site renders live data from the COH3 Stats API. The policy the suite
   result set, or a row with known values. Intercept with a **predicate**
   (`(url) => url.href.includes("...")`), not a glob - the glob form does not reliably match the
   query strings these endpoints use.
-- Interception only works for requests the **browser** makes. The leaderboards, the player profile
-  and the match detail fetch in `getServerSideProps`, so their failure paths have to be provoked
+- Interception only works for requests the **browser** makes. The leaderboards and the player profile
+  fetch in `getServerSideProps`, so their failure paths have to be provoked
   with invalid input instead.
 - When a live endpoint can legitimately have nothing to show (no live games right now, no stats for
   the current patch), `test.skip(true, "...")` inside the test with a reason - do not weaken the
@@ -237,6 +243,11 @@ Tests are automatically run in GitHub Actions on:
 - Pushes to master
 
 See `.github/workflows/tests.yaml` for the CI configuration.
+
+The results are on the **Summary** page of the workflow run: the counts, every failed and flaky test
+with its error, the skipped tests with their reason, the slowest tests and a link to the HTML report.
+Each failed test is also annotated once in the PR diff. Both come from
+`e2e/reporters/github-summary.ts`.
 
 ## Debugging
 

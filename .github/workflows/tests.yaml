@@ -95,12 +95,19 @@ jobs:
         run: yarn test:e2e:data
 
       - name: Upload Playwright Report
+        id: upload-report
         uses: actions/upload-artifact@v7
         if: always()
         with:
           name: playwright-report-data
           path: playwright-report/
           retention-days: 30
+
+      - name: Link Playwright Report in the summary
+        if: always() && steps.upload-report.outputs.artifact-url
+        env:
+          REPORT_URL: ${{ steps.upload-report.outputs.artifact-url }}
+        run: echo "📦 [Download the full HTML report]($REPORT_URL) (traces, screenshots and videos)" >> "$GITHUB_STEP_SUMMARY"
 
   e2e-tests:
     name: E2E Tests (${{ matrix.test-type }})
@@ -178,12 +185,19 @@ jobs:
         run: npx playwright test ${{ matrix.projects }}
 
       - name: Upload Playwright Report
+        id: upload-report
         uses: actions/upload-artifact@v7
         if: always()
         with:
           name: playwright-report-${{ matrix.test-type }}
           path: playwright-report/
           retention-days: 30
+
+      - name: Link Playwright Report in the summary
+        if: always() && steps.upload-report.outputs.artifact-url
+        env:
+          REPORT_URL: ${{ steps.upload-report.outputs.artifact-url }}
+        run: echo "📦 [Download the full HTML report]($REPORT_URL) (traces, screenshots and videos)" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload test results
         uses: actions/upload-artifact@v7
