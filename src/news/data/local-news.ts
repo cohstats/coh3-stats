@@ -43,7 +43,7 @@ const localNews: LocalNewsItem[] = [
 
 [list]
 [*][b]Date:[/b] January 2nd, 2027[/*]
-[*][b]Start time:[/b] 6 AM CST (12:00 UTC)[/*]
+[*][b]Start time:[/b] 9 AM CST [/*]
 [*][b]Duration:[/b] 30 hours[/*]
 [/list]
 
