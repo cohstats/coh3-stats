@@ -1,0 +1,2 @@
+# Ignored files that Orca copies into each new worktree
+.env.local

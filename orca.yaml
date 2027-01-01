@@ -1,0 +1,4 @@
+# Runs when Orca creates a new worktree (Windows cmd syntax)
+scripts:
+  setup: |
+    yarn install --frozen-lockfile
