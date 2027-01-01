@@ -1,6 +1,6 @@
 /**
- * Background of the player card: battlegroup art on the sides of the card, see
- * docs/specs/player-card-background.md. Used by the settings page and the player card.
+ * Background of the player card: battlegroup art on the sides of the card.
+ * Used by the settings page and the player card.
  *
  * The frontend copy of the backend's catalog (`player-settings-types.ts` in coh3-stats-be).
  * Adding an image or a Preset = one entry here plus the same entry there; the backend accepts

@@ -1,5 +1,5 @@
 /**
- * In-memory auth state: the Access Token (never written to storage, ADR 0002), the user
+ * In-memory auth state: the Access Token (never written to storage), the user
  * derived from its claims, and a single in-flight refresh promise shared by all callers.
  *
  * Plain module state so it is usable outside React (authFetch); AuthProvider subscribes to it.

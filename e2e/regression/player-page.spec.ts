@@ -70,7 +70,7 @@ test.describe("Player Page - response headers", () => {
 });
 
 test.describe("Player Page - background", () => {
-  // The battlegroup art on the sides of the card, see docs/specs/player-card-background.md.
+  // The battlegroup art on the sides of the card.
   const hasHorizontalScroll = (page: Page) =>
     page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
 

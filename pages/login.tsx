@@ -15,7 +15,6 @@ import { consumeReturnPath } from "../src/auth/return-path";
 
 /**
  * Hidden Steam login page (not linked anywhere, English only).
- * See docs/specs/steam-login.md section 3.
  */
 
 type LoginError = { kind: "profile-not-found"; message: string } | { kind: "failed" };

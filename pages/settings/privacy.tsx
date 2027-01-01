@@ -3,7 +3,7 @@ import { NextPageWithLayout } from "../../src/page-layout";
 import { getSettingsLayout } from "../../screens/settings/settings-layout";
 import PrivacySection from "../../screens/settings/privacy-section";
 
-/** Client rendered, the logged-in User's own settings. See docs/specs/settings-pages.md */
+/** Client rendered, the logged-in User's own settings. */
 const PrivacySettingsPage: NextPageWithLayout = () => <PrivacySection />;
 
 PrivacySettingsPage.getLayout = getSettingsLayout;

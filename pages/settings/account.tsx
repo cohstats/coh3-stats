@@ -3,7 +3,7 @@ import { NextPageWithLayout } from "../../src/page-layout";
 import { getSettingsLayout } from "../../screens/settings/settings-layout";
 import AccountSection from "../../screens/settings/account-section";
 
-/** Client rendered, the logged-in User's own settings. See docs/specs/settings-pages.md */
+/** Client rendered, the logged-in User's own settings. */
 const AccountSettingsPage: NextPageWithLayout = () => <AccountSection />;
 
 AccountSettingsPage.getLayout = getSettingsLayout;

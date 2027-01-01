@@ -1,6 +1,5 @@
 /**
  * Cookie names and attribute builders, shared by the /api/auth routes and the client.
- * See docs/specs/steam-login.md section 4 and ADR 0002.
  */
 
 /** httpOnly cookie holding the Refresh Token, only sent to /api/auth/* */
