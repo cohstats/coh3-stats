@@ -8,7 +8,7 @@ import classes from "./player-card-background.module.css";
 /**
  * The Background of the player card: battlegroup art in the empty space on each side of the
  * content, fading out toward the content and down the page. Only rendered on wide screens (CSS),
- * below that the images are not downloaded at all. See docs/specs/player-card-background.md
+ * below that the images are not downloaded at all.
  */
 const PlayerCardBackground = ({ left, right }: BackgroundPair) => (
   <div className={classes.sides} aria-hidden data-testid="player-card-background">

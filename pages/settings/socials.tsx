@@ -3,7 +3,7 @@ import { NextPageWithLayout } from "../../src/page-layout";
 import { getSettingsLayout } from "../../screens/settings/settings-layout";
 import SocialsSection from "../../screens/settings/socials-section";
 
-/** Client rendered, the logged-in User's own settings. See docs/specs/settings-pages.md */
+/** Client rendered, the logged-in User's own settings. */
 const SocialsSettingsPage: NextPageWithLayout = () => <SocialsSection />;
 
 SocialsSettingsPage.getLayout = getSettingsLayout;

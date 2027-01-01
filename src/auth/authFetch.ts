@@ -1,6 +1,5 @@
 /**
  * Authorized `fetch` wrapper. Plain function, usable outside React (e.g. src/apis/*).
- * See docs/specs/steam-login.md section 6.
  */
 import { AuthRequiredError, getAuthState, refreshAccessToken } from "./auth-store";
 

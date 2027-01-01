@@ -3,7 +3,7 @@ import { NextPageWithLayout } from "../../src/page-layout";
 import { getSettingsLayout } from "../../screens/settings/settings-layout";
 import BackgroundSection from "../../screens/settings/background-section";
 
-/** Client rendered, the logged-in User's own settings. See docs/specs/settings-pages.md */
+/** Client rendered, the logged-in User's own settings. */
 const BackgroundSettingsPage: NextPageWithLayout = () => <BackgroundSection />;
 
 BackgroundSettingsPage.getLayout = getSettingsLayout;

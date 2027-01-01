@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { TEST_PLAYER } from "../fixtures/test-data";
 
 /**
- * Settings pages (docs/specs/settings-pages.md). Only the anonymous side is covered here, the
+ * Settings pages. Only the anonymous side is covered here, the
  * logged-in flows need a real Steam account and are covered by the Jest page tests.
  */
 
