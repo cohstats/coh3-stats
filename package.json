@@ -80,7 +80,7 @@
     "@octokit/rest": "22.0.1",
     "@scalar/api-reference-react": "0.9.107",
     "@sentry/nextjs": "11.28.0",
-    "@tabler/icons-react": "3.60.0",
+    "@tabler/icons-react": "3.63.0",
     "axios": "1.22.0",
     "axios-rate-limit": "1.9.0",
     "axios-retry": "4.5.0",
